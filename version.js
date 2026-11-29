@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.12';
+var APP_VERSION = '1.69.13';
 var APP_RELEASES = [
+  { v: '1.69.13', date: '2026-11-29', notes: ['Creator : en-tête d\'unité sur une seule ligne — ▲▼ à gauche, nom et (points), puis Dupliquer / Retirer à droite.'] },
   { v: '1.69.12', date: '2026-11-29', notes: ['Sécurité des listes : la synchronisation en ligne ne peut plus vider toutes les listes (elle est annulée, ou restaure la copie en ligne si l\'appareil est vide) ; copie de secours locale des listes.'] },
   { v: '1.69.11', date: '2026-11-29', notes: ['Creator : « Dupliquer » et « Retirer » remontés sous le nom de l\'unité, avec les flèches ▲▼, visibles sans déplier.'] },
   { v: '1.69.10', date: '2026-11-29', notes: ['Creator, options : armes de base et armes de chaque option affichées en tableaux alignés, comme dans les fiches.'] },
