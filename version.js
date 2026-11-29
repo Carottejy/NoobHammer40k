@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.10';
+var APP_VERSION = '1.69.11';
 var APP_RELEASES = [
+  { v: '1.69.11', date: '2026-11-29', notes: ['Creator : « Dupliquer » et « Retirer » remontés sous le nom de l\'unité, avec les flèches ▲▼, visibles sans déplier.'] },
   { v: '1.69.10', date: '2026-11-29', notes: ['Creator, options : armes de base et armes de chaque option affichées en tableaux alignés, comme dans les fiches.'] },
   { v: '1.69.9', date: '2026-11-29', notes: ['Creator, options : bouton « ⚙️ Cacher les options », retrait des aptitudes/équipement sous les options, « Armes de base » avec quantités entre parenthèses ajustées selon les options choisies.'] },
   { v: '1.69.8', date: '2026-11-29', notes: ['Fiche d\'unité unifiée (Codex, Creator, Mes listes, Adversaire) : pleine page avec retour, caractéristiques en cases, un bloc par profil, armes en tableaux alignés, Équipement avant Aptitudes.', 'Codex : suppression du doublon Équipement / Options d\'armement.'] },
