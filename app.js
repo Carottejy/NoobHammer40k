@@ -373,37 +373,8 @@
     h += `<button class="btn" data-act="gmValidate">${S.round >= GROUNDS && S.mine !== (g.first === 'me') ? 'Terminer la bataille 🏁' : 'Tour suivant ▶'}</button>`;
     return h;
   }
-  function enemyStratPanel() {
-    const e = S.enemy; if (!e || !(e.strats || []).length) return '';
-    const list = e.strats.filter((s) => (s.phases || []).includes(S.phase) && (stratTurn(s) === 'either' || (S.mine ? stratTurn(s) === 'opp' : stratTurn(s) === 'mine')));
-    if (!list.length) return '';
-    return `<div class="card"><h2>Stratagèmes de l'adversaire possibles</h2><p class="muted">${esc(e.name)} · ${phaseLabel(S.phase)}</p>` + list.map((s) => `<details class="note"><summary><b>${esc(s.name)}</b> · ${s.cp} PC${s.detachment ? ' · ' + esc(s.detachment) : ''}</summary><div class="muted"><b>Quand :</b> ${esc(s.when || '—')}</div>${s.target ? `<div class="muted"><b>Cible :</b> ${esc(s.target)}</div>` : ''}<div><b>Effet :</b> ${esc(s.effect || '—')}</div></details>`).join('') + '</div>';
-  }
 
-  function abilityMatches(ab, phase, defend) {
-    const ph = ab.phases || ['all'];
-    if (ph.includes('all')) return true;
-    if (defend) return ph.includes('def');
-    return ph.includes(phase);
-  }
   const ruleNote = (r) => { const nm = `<b>${esc(r.name)}</b>${r.srcLabel || r.from ? ' <span class="muted">(' + esc(r.srcLabel || r.from) + ')</span>' : ''}`; return r.text ? `<details class="note"><summary>${nm}</summary>${esc(r.text)}</details>` : `<div class="note">${nm}${r.text ? ' — ' + esc(r.text) : ''}</div>`; };
-  function remindersCard(u, defend) {
-    const rules = (S.armyRules[S.armyId] || []).filter((r) => abilityMatches(r, S.phase, defend));
-    const ruleNames = new Set(rules.map((r) => normT(r.name)));
-    const abs = (u.abilities || []).filter((r) => abilityMatches(r, S.phase, defend) && !ruleNames.has(normT(r.name)));
-    const open = !!S.ui.remOpen;
-    let h = `<div class="card"><div class="row sp" data-act="remToggle" style="cursor:pointer"><h2 style="margin:0">À ne pas oublier</h2><span class="muted">${open ? '▾' : '▸'}</span></div>`;
-    if (!open) return h + '</div>';
-    h += '<div style="margin-top:8px"></div>';
-    if (!defend) h += `<ul style="margin:0 0 8px;padding-left:18px">${(PHASE_REMINDERS[S.phase] || []).map((x) => `<li class="muted">${esc(x)}</li>`).join('')}</ul>`;
-    if (abs.length) {
-      const list = abs.map(ruleNote).join('');
-      h += `<h3>Règles de ${esc(u.name)}</h3>` + (abs.length > 4 ? `<details><summary>${abs.length} règles</summary>${list}</details>` : list);
-    }
-    else h += `<p class="muted">Aucune règle d'unité enregistrée pour cette phase. Ajoute-les dans l'éditeur d'unité.</p>`;
-    if (rules.length) h += `<h3>Règles d'armée / détachement</h3>` + rules.map(ruleNote).join('');
-    return h + '</div>';
-  }
 
   function attackCard(u, calc) {
     const melee = S.phase === 'fight';
@@ -631,58 +602,10 @@
     return h + '</div>';
   }
 
-  function defendCard(u) {
-    const sv = Engine.parseSkill(u.sv), inv = +u.inv || 0;
-    let h = `<div class="card"><h2>${esc(u.name)} se défend</h2>
-      <div class="exp"><div><b>${esc(u.T || '?')}</b><span>Endurance</span></div><div><b>${esc(u.sv || '?')}</b><span>Sauv.</span></div><div><b>${inv ? inv + '+' : '—'}</b><span>Invuln.</span></div><div><b>${u.fnp ? u.fnp + '+' : '—'}</b><span>Ign. douleur</span></div></div>
-      <h3>Sauvegarde à jeter selon la PA de l'arme adverse</h3><div class="grid g4">`;
-    [0, 1, 2, 3, 4, 5].forEach((ap) => {
-      const mod = sv ? sv + ap : null;
-      const useInv = inv && (!mod || inv < mod);
-      const fin = useInv ? inv : mod;
-      h += `<div class="step" style="margin:0;text-align:center"><div class="t">PA −${ap}</div><div class="big" style="font-size:1.2rem">${fin == null ? '?' : fin > 6 ? '—' : fin + '+'}</div><div class="muted">${useInv ? 'invuln.' : ''}</div></div>`;
-    });
-    h += `</div><div class="note" style="margin-top:10px">ℹ️ En 11e édition le couvert (et la Furtivité) pénalise la <b>touche</b> de l'attaquant (−1 CT) ; il ne change plus ta sauvegarde.</div>`;
-    if (u.fnp) h += `<div class="note">ℹ️ Ignorer la douleur ${u.fnp}+ : 1 dé par PV perdu, y compris sur blessures mortelles.</div>`;
-    if (u.leaders && u.leaders.length) h += `<div class="note">ℹ️ Unité attachée. Les attaques allouées à un meneur/appui utilisent son propre profil : ${u.leaders.map((l) => `<b>${esc(l.name)}</b> E${esc(l.T || '?')} Sv ${esc(l.sv || '?')}${l.inv ? '/' + esc(l.inv) + '++' : ''} PV ${esc(l.W || '?')}`).join(' ; ')}.</div>`;
-    return h + '</div>';
-  }
 
   /* ----- Stratagèmes ----- */
   function allStrats() { return CORE_STRATS.concat(S.customStrats.filter((s) => !s.armyId || s.armyId === S.armyId).map((s) => Object.assign({ custom: true }, s))); }
   const stratTurn = (s) => (s.turns && s.turns[S.phase]) || s.turn;
-  function stratPanel(u, defend) {
-    let list = allStrats().filter((s) => s.phases.includes(S.phase) && (stratTurn(s) === 'either' || (S.mine ? stratTurn(s) === 'mine' : stratTurn(s) === 'opp')));
-    const used = (S.used[stratKey()] || []);
-    let h = `<div class="card"><h2>Stratagèmes possibles maintenant</h2><p class="muted">${S.mine ? 'Ton tour' : 'Tour adverse'} · ${phaseLabel(S.phase)} · PC : ${S.cp}. Une unité ne peut bénéficier que d'<b>un</b> stratagème par phase, et un stratagème ne peut être joué qu'une fois par phase.</p>`;
-    if (!list.length) return h + '<p class="muted">Aucun stratagème de base à cette phase. Ajoute les stratagèmes de ton détachement dans l\'onglet « Stratagèmes ».</p></div>';
-    const okKw = (s) => !u || !s.target || Kw.ok(s.target, u, 'strat');
-    const bad = list.filter((s) => !okKw(s)); const showBad = !!S.ui.showKwNo;
-    list = list.filter((s) => okKw(s) || showBad); list.sort((a, b) => (okKw(b) ? 1 : 0) - (okKw(a) ? 1 : 0));
-    if (u && bad.length) h += `<div class="chips" style="margin-bottom:8px">${chip((showBad ? 'Masquer' : 'Afficher') + ' les ' + bad.length + ' stratagème(s) non compatibles avec les mots-clés de ' + esc(u.name), showBad, 'data-act="setUi" data-path="showKwNo" data-val="' + (showBad ? '' : '1') + '"')}</div>`;
-    h += list.map((s) => stratCard(s, u, used, okKw(s))).join('');
-    return h + '</div>';
-  }
-  function stratCard(s, u, used, kwOk) {
-    const onceDone = (s.once || s.id === 'insane_bravery') && S.once.includes(s.id);
-    const doneNow = used.find((x) => x.strat === s.id);
-    const mine = !!(doneNow && u && doneNow.unitId === u.id);
-    const unitHas = u && used.find((x) => x.unitId === u.id && x.strat !== s.id);
-    let status = '';
-    if (mine) status = '<div class="note">✓ Utilisé sur cette unité : son effet est pris en compte dans le calcul.</div>';
-    else if (onceDone) status = '<div class="warn">Déjà utilisé cette bataille (une fois par bataille).</div>';
-    else if (doneNow) status = '<div class="warn">Déjà joué cette phase : impossible de le rejouer.</div>';
-    else if (u && S.bs[u.id]) status = '<div class="warn">Unité en Choc de Bataille : elle ne peut pas être ciblée par un stratagème.</div>';
-    else if (unitHas) status = `<div class="warn">Cette unité a déjà bénéficié de « ${esc(unitHas.name)} » : un seul stratagème par unité et par phase.</div>`;
-    if (kwOk === false && !mine) status += '<div class="warn">Mots-clés : cette unité ne correspond pas à la cible du stratagème (« ' + esc(s.target) + ' »).</div>';
-    const disabled = !mine && (onceDone || doneNow || (u && S.bs[u.id]));
-    const sit0 = Effects.parseText(s.effect || '', { condText: (s.when || '') + ' ' + (s.target || ''), scope: s.phases && s.phases.length === 1 ? ({ shoot: 'ranged', fight: 'melee' })[s.phases[0]] : null });
-    const calc = sit0.filter((x) => x.side !== 'def').map((x) => Effects.describe(x)).filter(Boolean);
-    const calcDef = sit0.filter((x) => x.side === 'def').map((x) => Effects.describe(x)).filter(Boolean);
-    return `<div class="strat ${disabled || kwOk === false ? 'used' : ''}"><div class="row sp"><span class="nm">${esc(s.name)}</span><span><span class="cp">${s.cp} PC</span> ${s.verify ? '<span class="tag verify">à vérifier</span>' : ''}</span></div>
-      ${s.detachment ? `<div class="muted">${esc(s.detachment)}</div>` : ''}<div class="muted"><b>Quand :</b> ${esc(s.when || '—')}</div>${s.target ? `<div class="muted"><b>Cible :</b> ${esc(s.target)}</div>` : ''}<div><b>Effet :</b> ${esc(s.effect || '—')}</div>${calc.length ? `<div class="muted">⚙️ Pris en compte dans le calcul : ${esc(calc.join(' | '))}</div>` : ''}${calcDef.length ? `<div class="muted">🛡️ Effet défensif / sur l'adversaire : ${esc(calcDef.join(' | '))}</div>` : ''}${s.tip ? `<div class="muted">💡 ${esc(s.tip)}</div>` : ''}${status}
-      <div class="row" style="margin-top:8px"><button class="btn small ${mine ? 'ghost' : ''}" data-act="fxStrat" data-val="${esc(s.id)}" ${disabled ? 'disabled' : ''}>${mine ? 'Annuler (+' + s.cp + ' PC)' : 'Utiliser (−' + s.cp + ' PC)'}</button></div></div>`;
-  }
 
   function viewStrats() {
     const f = S.ui.stratPhase || 'all';
@@ -716,13 +639,6 @@
       if (att.length) h += `<div class="muted">Rattaché(s) : ${att.map((l) => esc(l.name)).join(', ')}</div>`;
     }
     return h;
-  }
-  function unitRow(who, ar, u, extra) {
-    const role = roleOf(u);
-    let h = `<div class="unit-item col${alive(u) ? '' : ' dead'}"><div class="row sp"><div><b>${alive(u) ? '' : '☠ '}${u.warlord ? '👑 ' : ''}${esc(u.name)}</b>${alive(u) ? '' : ' <span class="tag">détruite</span>'}<div class="muted">${u.pts ? esc(u.pts) + ' pts' + (u.ptsNote ? ' (' + esc(u.ptsNote) + ')' : '') + ' · ' : ''}${role ? (role === 'support' ? 'Appui' : 'Meneur') + ' · ' : ''}${u.hasProfile || (u.weapons || []).length ? '✅ ' + (u.weapons || []).length + ' arme(s)' : '⚠️ sans profil'}${u.T ? ' · E' + esc(u.T) + ' Sv' + esc(u.sv) : ''}</div></div>${who === 'mine' ? `<button class="btn small ghost" data-act="editUnit" data-val="${u.id}">Éditer</button>` : ''}</div>`;
-    h += (extra || '') + modelsCtl(who, u, 'Figurines');
-    h += attachHtml(who, ar, u, role);
-    return h + '</div>';
   }
 
   function enemyRow(e, u) {
@@ -971,7 +887,6 @@
       try { const l = readGames(); const g = l.find((x) => x.id === S.gameId); if (!g) return; g.at = Date.now(); g.state = snapshot(); localStorage.setItem(GKEY, JSON.stringify(l)); } catch (e) { /* ignoré */ }
     }, 1500);
   }
-  const hasQuick = () => S.round > 1 || S.cp > 0 || Object.keys(S.used).length > 0 || Object.keys(S.bs).length > 0;
   function freshGame() {
     S.battle = pendingBattle; pendingBattle = null;
     S.round = 1; S.cp = 0; S.gm = null; S.gh = []; S.mine = true; S.phase = 'command'; S.used = {}; S.once = []; S.bs = {}; S.gameId = null; S.gameName = '';
@@ -1064,13 +979,18 @@
     const rest = strats.filter((s) => !used.has(s.id));
     return out + (rest.length ? `<details class="note"><summary><b>Autres stratagèmes</b> · ${rest.length}</summary>${rest.map(sline).join('')}</details>` : '');
   }
+  /* Ligne d'unité de l'éditeur de liste : nom, points, profil, rattachement et boutons (sans compteurs de partie) */
+  function editRow(a, u) {
+    const role = roleOf(u);
+    const info = [u.pts ? esc(u.pts) + ' pts' + (u.ptsNote ? ' (' + esc(u.ptsNote) + ')' : '') : '', u.models ? esc(u.models) + ' fig.' : '', role ? (role === 'support' ? 'Appui' : 'Meneur') : '', u.hasProfile || (u.weapons || []).length ? '✅ ' + (u.weapons || []).length + ' arme(s)' : '⚠️ sans profil'].filter(Boolean).join(' · ');
+    return `<div class="unit-item col"><div class="row sp"><div><b>${u.warlord ? '👑 ' : ''}${esc(u.name)}</b>${u.enhancement ? ' <span class="tag">✦ ' + esc(u.enhancement) + '</span>' : ''}<div class="muted">${info}</div></div><button class="btn small ghost" data-act="editUnit" data-val="${u.id}">Éditer</button></div>${attachHtml('mine', a, u, role)}</div>`;
+  }
   function armyBody(a) {
     let h = '';
     if (S.editUnit) return unitEditor(a);
     if (a.detachments && a.detachments.length) h += `<div class="card"><h2>Détachements</h2>${detRecap(a)}${a.total ? `<p class="muted">Total : ${a.total.points} pts${a.total.models ? ' · ' + a.total.models + ' figurines' : ''}${a.total.units ? ' · ' + a.total.units + ' unités' : ''}</p>` : ''}</div>`;
     h += `<div class="card"><div class="row sp"><h2 style="margin:0">Unités (${a.units.length})</h2><button class="btn small" data-act="addUnit">+ Unité</button></div>
-      ${a.units.map((u) => unitRow('mine', a, u)).join('') || '<p class="muted">Aucune unité pour l\'instant.</p>'}
-      ${a.units.length ? '<button class="btn small ghost" style="margin-top:8px" data-act="resetModels" data-who="mine">↺ Rétablir tous les effectifs</button>' : ''}</div>`;
+      ${a.units.map((u) => editRow(a, u)).join('') || '<p class="muted">Aucune unité pour l\'instant.</p>'}</div>`;
     const rules = S.armyRules[a.id] || [];
     h += `<div class="card"><h2>Règles d'armée / détachement</h2><p class="muted">Une règle par ligne : <code>Nom | phases | texte</code> (phases : cmd, mvt, tir, charge, combat, def, all).</p>
       <textarea data-act-change="saveRules" data-bind-rules="1" placeholder="Oath of Moment | tir,combat | Relance les touches contre l'unité choisie">${esc(abilitiesToText(rules))}</textarea></div>`;
@@ -1785,46 +1705,7 @@
     return h + '</div></div>';
   }
   /* Texte YellowScribe (format application GW, noms anglais) depuis l'armée courante */
-  function yellowNeed(a) {
-    const ids = new Set(); a.units.forEach((u) => { if (u.wahapId) ids.add((Wahap.index().units.find((x) => x.id === u.wahapId) || {}).f); });
-    Wahap.facIds(a.faction).forEach((x) => ids.add(x)); return [...ids].filter(Boolean);
-  }
-  function yellowFromArmy(a) {
-    const ix = Wahap.index(); const en = (x) => (x && x.en) || (typeof x === 'string' ? x : '');
-    const cap = (t) => String(t || '').toLowerCase().replace(/(^|[\s'’(-])([a-zà-ÿ])/g, (m, p, c) => p + c.toUpperCase());
-    const find = (u) => { const e = u.wahapId && ix.units.find((x) => x.id === u.wahapId); const f = e && Wahap.cached(e.f); return f ? { f, d: f.units.find((x) => x.id === u.wahapId) } : null; };
-    const facId = Wahap.facIds(a.faction)[0]; const fn = (ix.factions.find((x) => x.id === facId) || {}).name || a.faction || '';
-    const fdata = facId && Wahap.cached(facId);
-    const detNames = (a.detachments || []).map((s) => { const n = s.replace(/\s*\(\d+ pts?\)\s*$/, ''); const d = fdata && fdata.detachments.find((x) => Wahap.norm(Wahap.T(x.name)) === Wahap.norm(n)); return d ? (d.e || en(d.name)) : n; });
-    const pts = a.units.reduce((t, u) => t + (+u.pts || 0), 0);
-    const L = [`${a.name} (${pts} points)`, '', fn, detNames.join(' / '), '', ''];
-    const sec = { Chefs: 'CHARACTERS', Appuis: 'SUPPORT', Troupes: 'BATTLELINE', 'Véhicules & monstres': 'OTHER DATASHEETS', Transports: 'DEDICATED TRANSPORTS', Autres: 'OTHER DATASHEETS' };
-    const grp = (u) => { const r = find(u); return r ? bgrp(r.d) : (roleOf(u) ? 'Chefs' : 'Autres'); };
-    const anyWl = a.units.some((u) => u.warlord); let warlord = false;
-    BGRPS.concat(['Autres']).forEach((g) => {
-      const us = a.units.filter((u) => grp(u) === g); if (!us.length) return; L.push(sec[g], '');
-      us.forEach((u) => {
-        const r = find(u); L.push(`${cap(r ? (r.d.en || en(r.d.name)) : u.name.replace(/\s*#\d+$/, ''))} (${+u.pts || 0} points)`);
-        if (g === 'Chefs' && !warlord && (anyWl ? u.warlord : true)) { warlord = true; L.push('  • Warlord'); }
-        if (u.enhancement) { let e = u.enhancement; if (fdata) fdata.detachments.forEach((d) => (d.enh || []).forEach((x) => { if (Wahap.norm(Wahap.T(x.name)) === Wahap.norm(u.enhancement)) e = x.e || en(x.name); })); L.push('  • Enhancements: ' + e); }
-        if (u.attachedTo) { const h = a.units.find((x) => x.id === u.attachedTo); if (h) { const rh = find(h); L.push('  • Attached to: ' + cap(rh ? (rh.d.en || en(rh.d.name)) : h.name.replace(/\s*#\d+$/, ''))); } }
-        const seen = new Set(); (u.weapons || []).forEach((w) => { let n = w.name; const m = r && r.d.weapons.find((x) => Wahap.T(x.name) === w.name); if (m && m.e) n = m.e; n = cap(String(n).split(/ [-–] /)[0]); if (n && !seen.has(n)) { seen.add(n); L.push('  • ' + n); } });
-        L.push('');
-      });
-    });
-    return L.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
-  }
   const ysState = { loading: false, err: '' };
-  function yellowCard(a) {
-    let body;
-    if (!Wahap.index()) { if (!ysState.loading && !ysState.err) { ysState.loading = true; Wahap.ready().then(() => { ysState.loading = false; render(); }).catch((e) => { ysState.loading = false; ysState.err = e.message; render(); }); } body = ysState.err ? '<div class="warn">' + esc(ysState.err) + '</div>' : '<p class="muted">Chargement de la base…</p>'; }
-    else {
-      const need = yellowNeed(a).filter((id) => !Wahap.cached(id));
-      if (need.length) { if (!ysState.loading) { ysState.loading = true; Promise.all(need.map((id) => Wahap.faction(id).catch(() => null))).then(() => { ysState.loading = false; need.forEach((id) => { if (!Wahap.cached(id)) ysState.err = 'Données de faction introuvables.'; }); render(); }); } body = '<p class="muted">Chargement des noms anglais…</p>'; }
-      else body = `<textarea id="ysTxt" rows="8" readonly style="width:100%;font-size:12px">${esc(yellowFromArmy(a))}</textarea><div class="row" style="margin-top:6px"><button class="btn small" data-act="bCopy">📋 Copier</button><a class="btn small ghost" href="https://yellowscribe.link" target="_blank" rel="noopener">Ouvrir YellowScribe</a></div>`;
-    }
-    return `<div class="card"><h2>Code YellowScribe</h2><p class="muted">Texte au format « application GW » (noms anglais), à coller dans <b>yellowscribe.link</b> pour obtenir le fichier Tabletop Simulator. Armes listées sans quantité ; le seigneur de bataille choisi (sinon le premier chef) est marqué Warlord.</p>${body}</div>`;
-  }
   function bBuildArmy(rid) {
     const f = bfac(); const ix = Wahap.index();
     const idmap = {}; const units = B.units.map((e) => {
@@ -1917,7 +1798,6 @@
     });
     return out;
   }
-  const aHasKw = (d, kw) => kwShow(d).some((k) => Wahap.norm(k) === Wahap.norm(kw));
   /* ---- champ libre : « beaucoup de terminators, sans aéronefs, 2 dreadnought… » ---- */
   const A_STYLEW = [[/corps a corps|melee|assaut/, 'melee'], [/\btir\b|a distance|tireurs?|artillerie/, 'tir'], [/objectifs?/, 'objectifs'], [/horde|nombreu|beaucoup de figurines|masse/, 'horde'], [/elite|peu de figurines/, 'elite'], [/blindes?|chars?\b|vehicules?|monstres?/, 'blindes'], [/mobil|rapide|vitesse|frappe en profondeur/, 'mobile'], [/resistan|durable|solide|encaiss/, 'durable']];
   function aParse(txt, f, o) {
@@ -2539,7 +2419,6 @@
     return { me, op };
   }
   const bwNames = () => ({ me: (army() || {}).name || 'Ma liste', op: S.enemy ? S.enemy.name : 'Adversaire' });
-  const bwRoleNames = (w) => { const n = bwNames(); return w.role === 'A' ? { a: n.me, d: n.op } : w.role === 'D' ? { a: n.op, d: n.me } : { a: 'Attaquant', d: 'Défenseur' }; };
   const bwHead = (w, title) => `<div class="bwh"><button class="bwi" data-act="bwBack" aria-label="Retour">←</button><div class="bwt"><b>${title}</b><span class="muted">Étape ${w.step + 1} sur 7</span></div><button class="bwi" data-act="bwClose" aria-label="Fermer">✕</button></div>` + (w.step >= 3 && w.fdMe && w.fdOpp ? primCard(bwPrim(w), bwNames()) : '');
   const bwNote = '<p class="muted" style="margin:6px 0 0">Résumé en français : en cas de doute, le texte officiel de la carte fait foi.</p>';
   /* Rappel constant des objectifs primaires des deux joueurs */
@@ -2710,11 +2589,6 @@
   /* Moteur du mode Cible : effectif, aptitudes, détachements, stratagèmes, améliorations, doctrines */
   const calcSize = (u) => { const z = (u.sizes || []).slice().sort((x, y) => x[0] - y[0]); if (!z.length) return { n: Math.max(1, parseInt(u.models, 10) || 1), pts: +u.pts || 0 }; const p = CALC.atkSize === 'min' ? z[0] : z[z.length - 1]; return { n: p[0], pts: p[1] }; };
   const calcIsChar = (u) => /personnage|character/i.test(u.section || '') || (u.keywords || []).some((k) => /^(personnage|character)$/i.test(k));
-  function calcFamilies(u, melee) {
-    const fam = new Map();
-    (u.weapons || []).filter((w) => (w.range === 'Mêlée') === melee).forEach((w) => { const k = String(w.name).split(' - ')[0]; if (!fam.has(k)) fam.set(k, { name: k, base: false, ws: [] }); const f = fam.get(k); f.ws.push(w); if (w.b) f.base = true; });
-    return [...fam.values()];
-  }
   function calcOne(w, melee, n, t, raw, ctx0) {
     const ctx = Object.assign({}, ctx0, { ab: Engine.parseAbilities(w.abilities), wname: w.name, wS: +w.S || 0, tT: +t.T || 0 });
     const act = (t.defRaw && t.defRaw.length ? raw.concat(t.defRaw) : raw).filter((x) => { const ev = Effects.evalItem(x.it, x.def ? Object.assign({}, ctx, { asTarget: true }) : ctx); return ev.applicable && (x.ideal || ev.manual.length === 0); }).map((x) => x.it);
@@ -2993,7 +2867,6 @@
   /* ---------- Actions ---------- */
   const gSnap = () => ({ gm: JSON.stringify(S.gm), round: S.round, mine: S.mine, cp: S.cp });
   const actions = {
-    remToggle() { S.ui.remOpen = !S.ui.remOpen; },
     enemyView(v) { if (v) { S.ui.enemyView = true; if (!window.__nhEnemyHist) { window.__nhEnemyHist = true; try { history.pushState({ nh: 1 }, ''); } catch (e) { /* ignoré */ } } } else { S.ui.enemyView = false; if (window.__nhEnemyHist) { window.__nhEnemyHist = false; try { history.back(); } catch (e) { /* ignoré */ } } } },
     tab(v) {
       if (v === 'calc' && S.tab !== 'calc' && S.tab !== 'game' && CALC.auto) { Object.assign(CALC, { src: 'manual', myLib: '', opLib: '', gameSel: '', enemy: null, armyId: null, open: true, msg: '', auto: false }); calcFresh(); }
@@ -3003,7 +2876,6 @@
     setUi(v, el) { S.ui[el.dataset.path] = v; },
     toggle(v, el) { setPath(el.dataset.path, !getPath(el.dataset.path)); },
     step(v, el) { setPath(el.dataset.path, (+getPath(el.dataset.path) || 0) + +v); },
-    toggleBs(id) { S.bs[id] = !S.bs[id]; },
     models(v, el) {
       if (liveEnemy(el.dataset.who)) return;
       const ar = el.dataset.who === 'enemy' ? S.enemy : army(); const u = ar && ar.units.find((x) => x.id === el.dataset.id); if (!u) return;
@@ -3032,7 +2904,6 @@
       S.enemy = Object.assign(makeArmy(r, null), { rules: [], strats: [] }); S.play.targetUnitId = null;
       S.ui.enemyMsg = `Armée adverse importée : ${S.enemy.units.length} unité(s). Sans profils : ajoute un PDF ALN pour avoir armes et aptitudes.`;
     },
-    ngToggle() { if (!S.inGame && S.enemy) { S.enemy = null; S.play.targetUnitId = null; S.ui.enemyMsg = ''; } const ng = S.ui.ng || {}; S.ui = Object.assign({}, S.ui, { ng: Object.assign({}, ng, { open: !ng.open }) }); },
     ngMode(v) { if (!S.inGame && S.enemy && v === 'local') { S.enemy = null; S.play.targetUnitId = null; S.ui.enemyMsg = ''; } S.ui = Object.assign({}, S.ui, { ng: Object.assign({}, S.ui.ng, { mode: v }) }); },
     ngEnemy(v) { S.ui = Object.assign({}, S.ui, { ng: Object.assign({}, S.ui.ng, { enemy: v }) }); },
     ngEnemyApp(id) { const src = libArmies().find((x) => x.id === id); if (!src) return; S.enemy = enemyFromArmy(src, S.armyRules[src.id], S.customStrats.filter((s) => s.armyId === src.id)); S.play.targetUnitId = null; S.ui.enemyMsg = `Armée adverse : « ${src.name} » (liste de l'appli).`; },
@@ -3069,11 +2940,6 @@
       } catch (e) { CALC.msg = 'Chargement impossible (' + (e.message || 'erreur') + ').'; }
       render();
     },
-    calcDefPick(v) {
-      const d = (CALC.defUnits || []).find((x) => x.id === v); if (!d) return;
-      CALC.defUnit = v; const u = calcUnitFrom(d); CALC.opLib = '';
-      calcSetEnemy({ id: uid(), name: Wahap.factionName(CALC.defFac) + ' — ' + u.name, detachments: [], units: [u], rules: [], strats: [] }); CALC.open = !CALC.armyId;
-    },
     async calcTgtFac(v) {
       CALC.tgtFac = v; CALC.tgtUnits = []; CALC.tgtUnit = ''; CALC.tgtMsg = ''; if (!v) { render(); return; }
       CALC.tgtMsg = 'Chargement…'; render();
@@ -3089,7 +2955,6 @@
       try { const f = await Wahap.faction(v); CALC.atkUnits = f.units.filter((x) => x.fac === v).map(calcUnitFrom); CALC.atkDets = f.detachments || []; CALC.opt = null; CALC.tgtMsg = ''; } catch (e) { CALC.tgtMsg = 'Chargement impossible (' + (e.message || 'erreur') + ').'; }
       render();
     },
-    calcAtkN(v) { CALC.atkN = Math.max(1, CALC.atkN + +v); },
     async calcOptimize() {
       const r = calcTgtRows(); if (!r || CALC.optBusy) return; CALC.optBusy = true; const map = {}; let n = 0;
       for (const x of r.rows) { CALC.tgtMsg = `Optimisation… ${n}/${r.rows.length}`; if (n % 4 === 0) { render(); await new Promise((res) => setTimeout(res, 0)); } try { const o = calcOptimize1(x.u, r.melee, r.t); if (o) map[x.u.id] = o; } catch (e) { /* ignoré */ } n++; }
@@ -3125,7 +2990,6 @@
     bwFd(v, el) { S.bw[el.dataset.who === 'me' ? 'fdMe' : 'fdOpp'] = v; },
     bwTwist(v) { S.bw.twist = v; if (v !== 'mirror') S.bw.mirror = ''; },
     bwMirror(v) { S.bw.mirror = v || BD.MIRROR[Math.floor(Math.random() * BD.MIRROR.length)]; },
-    bwDep(v) { const k = Object.keys(BD.DEPLOY); S.bw.dep = v || k[Math.floor(Math.random() * k.length)]; },
     layMeas() { S.ui = Object.assign({}, S.ui, { layMeas: !S.ui.layMeas }); },
     bwLay(v) { const w = S.bw; const pk = BD.layPair(w.fdMe, w.fdOpp); const n = v ? +v : 1 + Math.floor(Math.random() * 3); w.lay = pk + '-' + n; w.dep = BD.LAYOUTS[w.lay]; },
     bwRole(v) { S.bw.role = v || (Math.random() < 0.5 ? 'A' : 'D'); },
@@ -3187,20 +3051,13 @@
     bFold(id) { B.fold[id] = /^u/.test(id) && B.fold[id] === undefined ? false : !B.fold[id]; bsave(); },
     bFoldAll(v) { B.units.forEach((e) => { B.fold['u' + e.k] = !!v; }); bsave(); },
     bAdd(id) { const f = bfac(); const d = f && bdef1(f, id); if (!d) return; const k = uid(); B.units.push({ k, id, models: ((d.pc && d.pc.t.length && d.pc.t[0][1].length) ? d.pc.t[0][1][0][0] : 1), pts: 0, wg: {}, to: '', enh: '', woff: [], aoff: [] }); B.open = null; B.msg = ''; bsave(); },
-    bDs(id) { dbs.msg = ''; dbs.hist = []; dbs.mode = 'units'; Wahap.unit(id).then((u) => { dbs.unit = u; S.tab = 'db'; render(); }).catch((e) => { B.msg = e.message; render(); }); },
     bOpen(k) { B.open = B.open === k ? null : k; },
     bMove(v) { const [k, d] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = i + (+d); if (i < 0 || j < 0 || j >= B.units.length) return; const t = B.units[i]; B.units[i] = B.units[j]; B.units[j] = t; bsave(); },
     bMoveTo(v) { const [k, t] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = B.units.findIndex((x) => x.k === t); if (i < 0 || j < 0 || i === j) return; const [u] = B.units.splice(i, 1); B.units.splice(j, 0, u); bsave(); },
     bDup(k) { const e = B.units.find((x) => x.k === k); if (!e) return; const c = JSON.parse(JSON.stringify(e)); c.k = uid(); c.enh = ''; c.to = ''; B.units.splice(B.units.indexOf(e) + 1, 0, c); bsave(); },
     bDel(k) { B.units = B.units.filter((x) => x.k !== k); B.units.forEach((x) => { if (x.to === k) x.to = ''; }); bsave(); },
-    bCopy() { const a = army(); const t = a ? yellowFromArmy(a) : ''; const ta = document.getElementById('ysTxt'); const ok = () => { B.msg = 'Texte copié : colle-le dans YellowScribe.'; }; try { navigator.clipboard.writeText(t).then(() => { B.msg = 'Texte copié : colle-le dans YellowScribe.'; render(); }, () => { if (ta) { ta.select(); document.execCommand('copy'); } ok(); }); } catch (e) { if (ta) { ta.select(); document.execCommand('copy'); } ok(); } },
     bReset() { if (confirm('Vider la liste en cours ?')) { B.units = []; B.dets = []; B.open = null; bsave(); } },
     bCreate() { const a = bBuildArmy(); Object.assign(B, bdef()); B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: `Armée « ${a.name} » enregistrée : ${a.units.length} unité(s), ${a.total.points} pts.`, showImport: false, openArmy: a.id }); bsave(); },
-    gameResume() {
-      if (S.park) { if (S.park.armyId && S.armies.some((x) => x.id === S.park.armyId)) S.armyId = S.park.armyId; if (S.park.enemy && !S.enemy) S.enemy = S.park.enemy; S.park = null; }
-      else { const c = S.armies.find((x) => x.gameOf && (x.gameOf === S.gameId || (!S.gameId && x.gameOf === 'quick'))); if (c) S.armyId = c.id; }
-      S.inGame = true; S.tab = 'game';
-    },
     gameClose() {
       if (S.inGame) {
         flushGameSave();
@@ -3231,11 +3088,6 @@
       if (!g) { const name = prompt('Nom de la partie :', defaultGameName()); if (!name) return; g = { id: uid(), name }; l.unshift(g); S.gameId = g.id; S.gameName = name; }
       g.at = Date.now(); g.state = snapshot();
       if (!writeGames(l)) return; S.ui.gameMsg = `✓ Partie « ${g.name} » sauvegardée.`;
-    },
-    gameSaveAs() {
-      const name = prompt('Nom de la nouvelle sauvegarde :', S.gameName || defaultGameName()); if (!name) return;
-      const l = readGames(); const g = { id: uid(), name, at: Date.now(), state: snapshot() }; l.unshift(g);
-      if (!writeGames(l)) return; S.gameId = g.id; S.gameName = name; S.ui.gameMsg = `✓ Enregistrée sous « ${name} ».`;
     },
     gameLoad(id) {
       const g = readGames().find((x) => x.id === id); if (!g) return;
@@ -3270,10 +3122,6 @@
       const g = readGames().find((x) => x.id === id); if (!g) return;
       download('noobammer-partie-' + g.name.replace(/[^\w\-]+/g, '_').slice(0, 40) + '.json', JSON.stringify({ noobammerGame: 1, name: g.name, at: g.at, state: g.state }));
     },
-    gameNew() {
-      if (!confirm('Remettre la partie à zéro (round, PC, stratagèmes, effectifs, Choc de Bataille) ? Les armées sont conservées.')) return;
-      freshGame();
-    },
     toggleKw(k) { const a = S.play.target.kw; const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); },
     gmUndo() {
       const h = S.gh || []; const z = h.pop(); if (!z) return;
@@ -3303,11 +3151,6 @@
       else if (S.round >= GROUNDS) { g.over = true; g.step = 'end'; return; }
       else { S.mine = firstMine; S.round += 1; }
       g.tk = ''; gm();
-    },
-    nextPhase() {
-      const i = PHASES.findIndex((p) => p.id === S.phase);
-      if (i < PHASES.length - 1) S.phase = PHASES[i + 1].id; else { S.phase = 'command'; if (S.mine) S.mine = false; else { S.mine = true; S.round += 1; } }
-      S.play.sit = Object.assign({}, S.play.sit, { snap: false, charged: S.phase === 'fight' ? S.play.sit.charged : false });
     },
     saveTarget() { const name = prompt('Nom de la cible (ex. Marines, Rhino, Garde) :'); if (name) S.targets.push(Object.assign({ name }, JSON.parse(JSON.stringify(S.play.target)))); },
     loadTarget(i) { const { name, ...t } = S.targets[i]; S.play.target = Object.assign(S.play.target, JSON.parse(JSON.stringify(t))); },
@@ -3344,17 +3187,11 @@
     asMore() { AS.seed++; actions.asRun(); },
     asOpen(i) { if (asLoadB(+i)) S.tab = 'build'; },
     asCreate(i) { if (!asLoadB(+i)) return; const a = bBuildArmy(); B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: `Armée « ${a.name} » créée par l'assistant : ${a.units.length} unité(s), ${a.total.points} pts.` }); },
-    bCm(v) { B.msg = ''; B.cm = B.cm === v ? '' : v; S.editUnit = null; bsave(); },
     bNew() { B.editId = ''; B.units = []; B.dets = []; B.warlord = ''; B.name = ''; B.open = null; B.cm = 'build'; bsave(); },
     bUpdate() { const a = bBuildArmy(B.editId); Object.assign(B, bdef()); B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: `Armée « ${a.name} » mise à jour : ${a.units.length} unité(s), ${a.total.points} pts.`, showImport: false, openArmy: a.id }); bsave(); },
     bDone() { const a = army(); S.editUnit = null; B.cm = ''; B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: a ? `Armée « ${a.name} » enregistrée.` : '', showImport: false }); bsave(); },
     bReopen() { const a = army(); if (!a || !a.build) return; const b = JSON.parse(JSON.stringify(a.build)); Object.assign(B, bdef(), b, { cm: 'build', editId: a.id, fold: { set: true, ch: true, det: true, add: true }, open: null, q: '', msg: '' }); bsave(); },
     armyNew() { actions.bNew(); S.tab = 'build'; },
-    gameSetList() {
-      const id = (document.getElementById('gameList') || {}).value; const src = S.armies.find((x) => x.id === id && !x.gameOf); if (!src || !S.inGame) return;
-      if (!confirm('Associer « ' + src.name + ' » à cette partie ? Les effectifs et les pertes actuels seront remis à zéro.')) return;
-      dropGameArmies(); S.libId = src.id; const c = makeGameArmy(src, S.gameId || 'quick'); S.armies.push(c); S.armyId = c.id; S.editUnit = null; S.play.unitId = null; S.play.nModelsUnit = null; S.play.weaponIdx = 0; syncTarget();
-    },
     impTab(v) { S.ui = Object.assign({}, S.ui, { impTab: v }); },
     armyPdf(id) {
       const a = S.armies.find((x) => x.id === id); if (!a || !window.ArmyPdf) return;
@@ -3365,12 +3202,9 @@
       } catch (e) { alert('Export PDF impossible : ' + e.message); }
     },
     armyOpen(id) { const opening = S.ui.openArmy !== id; S.ui = Object.assign({}, S.ui, { openArmy: opening ? id : '' }); const x = S.armies.find((y) => y.id === id); if (opening && x && !x.gameOf) { S.armyId = id; S.libId = id; } },
-    armySel(id) { S.armyId = id; S.libId = id; S.ui = Object.assign({}, S.ui, { importMsg: '' }); },
     armyEdit(id) { S.armyId = id; S.libId = id; S.editUnit = null; S.ui = Object.assign({}, S.ui, { importMsg: '' }); const a = S.armies.find((x) => x.id === id); if (a && a.build) actions.bReopen(); else { B.cm = 'edit'; bsave(); } S.tab = 'build'; },
     armyDel(id) { const x = S.armies.find((y) => y.id === id); if (!x || !confirm('Supprimer l\'armée « ' + x.name + ' » ?')) return; S.customStrats = S.customStrats.filter((c) => c.armyId !== id); delete S.armyRules[id]; S.armies = S.armies.filter((y) => y.id !== id); if (B.editId === id) B.editId = ''; if (S.ui.openArmy === id) S.ui = Object.assign({}, S.ui, { openArmy: '' }); if (S.armyId === id) S.armyId = libArmies()[0] ? libArmies()[0].id : null; },
-    newArmy() { const name = prompt('Nom de l\'armée :', 'Mon armée'); if (!name) return; const a = { id: uid(), name, units: [] }; S.armies.push(a); S.armyId = a.id; },
     renameArmy() { const a = army(); const n = prompt('Nouveau nom :', a.name); if (n) a.name = n; },
-    delArmy() { if (!confirm('Supprimer cette armée ?')) return; S.customStrats = S.customStrats.filter((x) => x.armyId !== S.armyId); delete S.armyRules[S.armyId]; S.armies = S.armies.filter((x) => x.id !== S.armyId); S.armyId = libArmies()[0] ? libArmies()[0].id : null; },
     addUnit() { const a = army(); const u = { id: uid(), name: 'Nouvelle unité', weapons: [], abilities: [] }; a.units.push(u); S.editUnit = u.id; },
     editUnit(id) { S.editUnit = id; },
     cancelUnit() { S.editUnit = null; },
@@ -3396,7 +3230,6 @@
     },
     fetchProfiles() { runFetch(false); },
     parsePage() { S.ui.profMsg = ''; const t = document.getElementById('alnPage').value; if (!t.trim()) { S.ui.profMsg = 'Colle d\'abord le contenu de la page.'; return; } applyPage(t); },
-    resetRelay() { S.relayOk = false; },
     copyJson() { const el = document.getElementById('jsonBox'); if (navigator.clipboard) navigator.clipboard.writeText(el.value); else { el.select(); document.execCommand('copy'); } },
     importJson() {
       try {
