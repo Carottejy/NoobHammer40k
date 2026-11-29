@@ -1684,7 +1684,7 @@
   /* fiche d'une unité du Creator : bouton qui ouvre la même fiche pleine page que dans Mes listes */
   let DSO = null;
   function dsInline(f, d0) {
-    return `<button class="btn small ghost" style="margin-top:6px" data-act="bDsOpen" data-val="${d0.id}">${L('Voir le détail', 'Show details')}</button>`;
+    return `<button class="btn small ghost" style="margin-top:6px" data-act="bDsOpen" data-val="${d0.id}">📖 ${L('Voir le détail', 'Show details')}</button>`;
   }
   function dsPage(f, d0) {
     const d = dsp(d0);
@@ -1716,10 +1716,9 @@
     const fd = B.fold['u' + e.k] !== false;
     let h = `<div class="card" data-uk="${e.k}"><div class="row fold" style="flex-wrap:nowrap;align-items:center;gap:4px"><span class="bdrag" data-drag="${e.k}" title="Glisser pour déplacer" aria-label="Déplacer">⠿</span><button class="btn small ghost bmv" data-act="bMove" data-val="${e.k}|-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">▲</button><button class="btn small ghost bmv" data-act="bMove" data-val="${e.k}|1" ${i === B.units.length - 1 ? 'disabled' : ''} aria-label="Descendre">▼</button><div data-act="bFold" data-val="u${e.k}" style="cursor:pointer;flex:1;min-width:0;line-height:1.2;font-size:.92rem"><b>${fd ? '▸' : '▾'} ${B.warlord === e.k ? '👑 ' : ''}${esc(e.nm || T0(d.name))}</b> <span class="muted" style="white-space:nowrap">(${bCost(f, e)} pts)</span></div><button class="btn small ghost" style="padding:3px 5px;font-size:.7rem" data-act="bDup" data-val="${e.k}">Dupliquer</button><button class="btn small danger" style="padding:3px 5px;font-size:.7rem" data-act="bDel" data-val="${e.k}">Retirer</button></div><div ${fd ? 'hidden' : ''}>
       <label style="margin-top:6px">Nom de l'unité${e.nm ? ' <span class="muted">(' + esc(T0(d.name)) + ')</span>' : ''}</label><input type="text" data-bu="${e.k}" data-bk="nm" value="${esc(e.nm || '')}" placeholder="${esc(T0(d.name))}">
-      ${dsInline(f, d)}
       <div class="muted">${esc(bgrp(d))}${host ? ' · rejoint ' + esc(host.nm || T0(bdef1(f, host.id).name)) : ''}${e.enh ? ' · ' + esc((bEnhs(f).find((x) => x.key === e.enh) || {}).name || '') : ''}</div>
       <div class="row" style="margin-top:6px"><div style="flex:1"><label>Figurines</label>${sizes.length ? `<select data-bu="${e.k}" data-bk="models">${sizes.map((z) => `<option value="${z[0]}" ${z[0] === +e.models ? 'selected' : ''}>${z[0]}</option>`).join('')}</select>` : `<input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="models" value="${e.models}">`}</div><div style="flex:1"><label>Points${bAuto(f, e) ? ' (auto ' + bAuto(f, e) + ')' : ''}</label><input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="pts" value="${e.pts || ''}" placeholder="${bAuto(f, e) || ''}"></div></div>
-      <div class="row" style="margin-top:6px"><button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Options'}</button></div>`;
+      <div class="row" style="margin-top:6px">${dsInline(f, d).replace('margin-top:6px', 'margin:0')}<button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Voir les options'}</button></div>`;
     if (open) {
       const hosts = (d.leads || []).length ? B.units.filter((x) => x.k !== e.k && d.leads.includes(x.id)) : [];
       if ((d.leads || []).length) h += `<label style="margin-top:8px">Rejoint (meneur / appui)</label><select data-bu="${e.k}" data-bk="to"><option value="">— aucune —</option>${abc(hosts, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${x.k === e.to ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>${hosts.length ? '' : '<div class="muted">Ajoute d\'abord une unité compatible : ' + d.leads.map((id) => { const u = bdef1(f, id); return u ? esc(T0(u.name)) : ''; }).filter(Boolean).slice(0, 6).join(', ') + '</div>'}`;
