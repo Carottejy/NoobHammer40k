@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.19';
+var APP_VERSION = '1.69.20';
 var APP_RELEASES = [
+  { v: '1.69.20', date: '2026-11-30', notes: ['Après sauvegarde, plus d\'encart de liste en haut : la liste s\'ouvre directement, avec ← Mes listes et les boutons ✏️ 📄 TTS 🗑️ sur une ligne.'] },
   { v: '1.69.19', date: '2026-11-30', notes: ['Creator : détachements en liste (case + nom + points) avec un bouton 📖 de détail par détachement.'] },
   { v: '1.69.18', date: '2026-11-30', notes: ['Mots-clés en blanc ; Creator : sélecteur des options à gauche des noms ; synchro : plus de copie en double d\'une liste quand le serveur contient une ancienne version envoyée par le même appareil.'] },
   { v: '1.69.17', date: '2026-11-30', notes: ['Fiches d\'unité : entêtes de caractéristiques en bleu, mots-clés en bleu. Creator : « Armes de base » devient « Équipement » et affiche les armes en tableau même sans option.'] },

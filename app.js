@@ -1066,15 +1066,17 @@
     else if (S.ui.showImport) { h += importCard(null); const ok = mlines.filter((l) => okRe.test(l)); if (ok.length) h += `<div class="note" style="white-space:pre-wrap">${esc(ok.join('\n'))}</div>`; }
     else if (mlines.length) h += `<div class="note" style="white-space:pre-wrap">${esc(mlines.join('\n'))}</div>`;
     if (!lib.length) return h + '<div class="card"><p class="muted">Aucune liste pour l\'instant : crée-la avec le Creator ou l\'Assistant, ou importe-la (PDF, texte ALN, BBCode, JSON).</p></div>';
-    const open = oa ? oa.id : '';
-    if (oa) h += '<button class="btn small ghost" style="margin:0 0 8px" data-act="armyOpen" data-val="' + oa.id + '">← Mes listes</button>';
-    h += lib.filter((x) => !oa || x.id === oa.id).map((x) => {
-      const isOpen = x.id === open; const pts = x.total && x.total.points != null ? x.total.points : x.units.reduce((t, u) => t + (+u.pts || 0), 0);
-      let c = `<div class="card army-card" style="margin-bottom:${isOpen ? 6 : 8}px"><div class="row sp" ${isOpen ? '' : `data-act="armyOpen" data-val="${x.id}"`} style="${isOpen ? '' : 'cursor:pointer;'}flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.faction || '')}${x.chapter ? ' · ' + esc(x.chapter) : ''} · ${pts} pts · ${x.units.length} unité(s)</div></div><span class="row" style="flex-wrap:nowrap;gap:6px">${ib('armyEdit', x.id, '✏️', 'Modifier')}${ib('armyPdf', x.id, '📄', 'Exporter en PDF')}<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>${ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger')}${isOpen ? '' : '<span class="muted" style="font-size:1.1rem">▸</span>'}</span></div>`;
+    if (oa) {
+      const x = oa;
+      h += '<div class="row sp" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '📄', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
+      h += ttsNote(x) + armyDetail(x);
+      return h;
+    }
+    h += lib.map((x) => {
+      const pts = x.total && x.total.points != null ? x.total.points : x.units.reduce((t, u) => t + (+u.pts || 0), 0);
+      let c = `<div class="card army-card" style="margin-bottom:8px"><div class="row sp" data-act="armyOpen" data-val="${x.id}" style="cursor:pointer;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.faction || '')}${x.chapter ? ' · ' + esc(x.chapter) : ''} · ${pts} pts · ${x.units.length} unité(s)</div></div><span class="row" style="flex-wrap:nowrap;gap:6px">${ib('armyEdit', x.id, '✏️', 'Modifier')}${ib('armyPdf', x.id, '📄', 'Exporter en PDF')}<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>${ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger')}<span class="muted" style="font-size:1.1rem">▸</span></span></div>`;
       c += ttsNote(x);
-      c += '</div>';
-      if (isOpen) c += armyDetail(x);
-      return c;
+      return c + '</div>';
     }).join('');
     return h;
   }
