@@ -648,7 +648,7 @@
     const role = roleOf(u);
     const st = [u.pts ? esc(u.pts) + 'pt' : '', u.T ? 'E' + esc(u.T) : '', u.sv ? esc(u.sv) : ''].filter(Boolean).join(' ');
     let h = `<div class="unit-item col${dead ? ' dead' : ''}"><div class="erow"><span class="nm">${dead ? '☠ ' : ''}${u.warlord ? '👑 ' : ''}${esc(u.name)}</span><span class="st">${st}</span>${cnt('', c, mx, 'models')}${mx === 1 && W > 1 && c > 0 ? cnt('PV ', curHp(u), W, 'hp') : ''}</div>`;
-    h += `<button class="btn small ghost" style="margin-top:6px" data-act="enemyUnitOpen" data-val="${u.id}">Voir le détail</button></div>`;
+    h += `<button class="btn small ghost" style="margin-top:6px" data-act="enemyUnitOpen" data-val="${u.id}">📖 Voir la fiche</button></div>`;
     return h;
   }
 
@@ -1684,7 +1684,7 @@
   /* fiche d'une unité du Creator : bouton qui ouvre la même fiche pleine page que dans Mes listes */
   let DSO = null;
   function dsInline(f, d0) {
-    return `<button class="btn small ghost" style="margin-top:6px" data-act="bDsOpen" data-val="${d0.id}">📖 ${L('Voir le détail', 'Show details')}</button>`;
+    return `<button class="btn small ghost" style="margin-top:6px" data-act="bDsOpen" data-val="${d0.id}">📖 ${L('Voir la fiche', 'View sheet')}</button>`;
   }
   function dsPage(f, d0) {
     const d = dsp(d0);

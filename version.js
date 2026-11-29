@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.14';
+var APP_VERSION = '1.69.15';
 var APP_RELEASES = [
+  { v: '1.69.15', date: '2026-11-29', notes: ['« Voir le détail » renommé « 📖 Voir la fiche » (Creator et armée adverse).'] },
   { v: '1.69.14', date: '2026-11-29', notes: ['Creator : « 📖 Voir le détail » à gauche de « ⚙️ Voir les options » sur la carte d\'unité.'] },
   { v: '1.69.13', date: '2026-11-29', notes: ['Creator : en-tête d\'unité sur une seule ligne — ▲▼ à gauche, nom et (points), puis Dupliquer / Retirer à droite.'] },
   { v: '1.69.12', date: '2026-11-29', notes: ['Sécurité des listes : la synchronisation en ligne ne peut plus vider toutes les listes (elle est annulée, ou restaure la copie en ligne si l\'appareil est vide) ; copie de secours locale des listes.'] },
