@@ -1170,7 +1170,7 @@
     let h = `<div class="card"><h2>Importer une liste</h2><div class="seg"><button type="button" class="${t === 'pdf' ? 'on' : ''}" data-act="impTab" data-val="pdf">📄 PDF ALN</button><button type="button" class="${t === 'txt' ? 'on' : ''}" data-act="impTab" data-val="txt">📝 Texte / BBCode</button><button type="button" class="${t === 'json' ? 'on' : ''}" data-act="impTab" data-val="json">{ } JSON</button></div>`;
     if (t === 'pdf') h += `<p class="muted" style="margin-top:0">Charge le <b>PDF</b> ALN (liste + fiches) : armée, profils, armes et aptitudes sont importés en une fois.</p>
       <label class="btn" style="display:inline-block;margin:0;cursor:pointer">📄 Choisir un PDF<input type="file" id="pdfNew" accept=".pdf,application/pdf" hidden></label>`;
-    else if (t === 'txt') h += `<p class="muted" style="margin-top:0">Colle l'export <b>texte</b> ou <b>BBCode</b> de ta liste ALN40k : l'appli crée l'armée, les unités, les détachements et les options.</p>
+    else if (t === 'txt') h += `<p class="muted" style="margin-top:0">Colle l'export <b>texte</b> de l'<b>appli officielle Warhammer 40,000</b> (noms français ou anglais) ou l'export <b>texte / BBCode</b> de ALN40k : l'appli crée l'armée, les unités, les détachements et les options.</p>
       <textarea id="importText" placeholder="Space Marines : Ma liste&#10;### Détachements :&#10;* …&#10;Escouade Aggressor (6) : 180 pts"></textarea>
       <button class="btn" style="margin-top:8px" data-act="importList">Importer la liste</button>`;
     else h += `<p class="muted" style="margin-top:0">Colle ici une armée exportée depuis NoobHammer40k (bouton « Copier » de Creator &gt; Modifier une armée).</p><textarea id="jsonBox"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="importJson">Importer ce JSON</button></div>`;
@@ -1281,11 +1281,21 @@
     a.units.forEach((u, i) => { const s2 = r.units[i]; if (s2 && s2.group) (byG[s2.group] = byG[s2.group] || { l: [], g: [] })[s2.attRole === 'leader' ? 'l' : 'g'].push(u); });
     let nAtt = 0; Object.values(byG).forEach((g) => { if (g.g[0]) g.l.forEach((l) => { l.attachedTo = g.g[0].id; nAtt++; }); });
     const dets = facs.reduce((t, f) => t.concat(f.detachments || []), []);
-    a.detachments = (a.detachments || []).map((s2) => {
+    a.detachments = (a.detachments || []).reduce((out, s2) => {
       const nm = String(s2).replace(/\s*\(.*$/, ''); const q = nk(nm); const pts = (String(s2).match(/\((\d+)/) || [])[1];
-      const d = dets.find((x) => nk(x.name) === q || nk(x.e || x.en || '') === q) || dets.find((x) => { const e = nk(x.e || x.en || ''); return (e && q.includes(e)) || (nk(x.name).length > 4 && q.includes(nk(x.name))); });
-      return d ? d.name + ' (' + (pts || d.dp || 0) + ' pts)' : s2;
-    });
+      const exact = dets.find((x) => nk(x.name) === q || nk(x.e || x.en || '') === q);
+      if (exact) { out.push(exact.name + ' (' + (pts || exact.dp || 0) + ' pts)'); return out; }
+      /* l'export officiel peut lister plusieurs détachements sur une ligne (« A et B (3 Points de Détachement) ») */
+      const nms = (x) => [nk(x.e || x.en || ''), nk(x.name)].filter((v) => v.length > 4);
+      let hits = dets.filter((x) => nms(x).some((v) => q.includes(v)));
+      hits = hits.filter((x) => !hits.some((y) => y !== x && nms(y).some((vy) => nms(x).every((vx) => vy.includes(vx) && vy !== vx))));
+      const seen = new Set(); hits = hits.filter((x) => (seen.has(x.id) ? false : seen.add(x.id)));
+      hits.sort((x, y) => Math.min(...nms(x).map((v) => q.indexOf(v)).filter((i) => i >= 0)) - Math.min(...nms(y).map((v) => q.indexOf(v)).filter((i) => i >= 0)));
+      if (hits.length === 1) out.push(hits[0].name + ' (' + (pts || hits[0].dp || 0) + ' pts)');
+      else if (hits.length > 1) hits.forEach((x) => out.push(x.name + ' (' + (x.dp || 0) + ' pt' + ((x.dp || 0) > 1 ? 's' : '') + ')'));
+      else out.push(s2);
+      return out;
+    }, []);
     lines.push(`+ ${nOk}/${a.units.length} unité(s) complétée(s) depuis les codex` + (nAtt ? `, ${nAtt} meneur(s) rattaché(s)` : '') + '.');
     if (miss.length) lines.push('Introuvables dans les codex : ' + [...new Set(miss)].join(', '));
     return lines.join('\n');
