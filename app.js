@@ -1544,19 +1544,21 @@
       const k = key(w); if (out.has(k)) return;
       const nm = T0(w.name).split(/\s+[–-]\s+/)[0];
       let best = null, bs = 0; items.forEach((it) => { const v = sim(stem(w.name.split(/\s+[–-]\s+/)[0]), it.st); if (v > bs) { bs = v; best = it; } });
-      out.set(k, { name: nm, q: best && bs >= 0.6 ? best.q : (hasPer ? n : 1) });
+      out.set(k, { key: k, name: nm, q: best && bs >= 0.6 ? best.q : (hasPer ? n : 1) });
     });
     const repl = {}, add = {};
     wrRules(d).forEach((r, ri) => { if (r.k === 't') return; wrSel(e, ri).forEach((c, ai) => { c = +c || 0; if (c <= 0) return; if (r.k === 'r') (r.src || []).forEach((sv) => { repl[sv] = (repl[sv] || 0) + c; }); (r.alts[ai] || []).forEach((it) => { if (it.w) add[it.w] = (add[it.w] || 0) + (it.q || 1) * c; }); }); });
     Object.keys(repl).forEach((k) => { if (out.has(k)) out.get(k).q = Math.max(0, out.get(k).q - repl[k]); });
-    Object.keys(add).forEach((k) => { if (out.has(k)) out.get(k).q += add[k]; else { const w = (d.weapons || []).find((x) => key(x) === k); if (w) out.set(k, { name: T0(w.name).split(/\s+[–-]\s+/)[0], q: add[k] }); } });
+    Object.keys(add).forEach((k) => { if (out.has(k)) out.get(k).q += add[k]; else { const w = (d.weapons || []).find((x) => key(x) === k); if (w) out.set(k, { key: k, name: T0(w.name).split(/\s+[–-]\s+/)[0], q: add[k] }); } });
     return [...out.values()].filter((x) => x.q > 0);
   };
+  const wTables = (arr) => { const ws = arr.map((w) => ({ name: (w.q != null ? '' : '') + T0(w.name).split(/\s+[–-]\s+/)[0] + (w.q != null ? ' (' + w.q + ')' : '') + (/\s[–-]\s/.test(T0(w.name)) ? ' – ' + T0(w.name).split(/\s+[–-]\s+/).slice(1).join(' – ') : ''), range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || w.abilities || '', type: w.type })); const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'), ml = ws.filter((w) => !rg.includes(w)); return (rg.length ? wTable(rg, false) : '') + (ml.length ? wTable(ml, true) : ''); };
+  const wBaseTable = (d, e) => { const q = wrBaseQty(d, e); const nk2 = (x) => wbn(String(x).split(/\s+[–-]\s+/)[0]); const ws = []; q.forEach((it) => { (d.weapons || []).filter((w) => nk2(w.e || w.name) === wbn(it.key || it.name) || nk2(w.name) === nk2(it.name)).forEach((w, i) => ws.push(Object.assign({}, w, { q: i === 0 ? it.q : null }))); }); return wTables(ws); };
   const wrItemInfo = (d, it) => {
     const ws = it.w ? (d.weapons || []).filter((w) => wbn(w.e || w.name) === it.w) : [];
     let h = ws.map((w) => `<div class="muted" style="font-size:.78rem;margin-left:8px">${ws.length > 1 ? esc(w.name) + ' : ' : ''}${esc(w.range)} · A${esc(w.A)} · ${esc(w.skill)} · F${esc(w.S)} PA${esc(w.AP)} D${esc(w.D)}${w.ab ? ' · ' + esc(w.ab) : ''}</div>`).join('');
     const nm = wbn(it.e || it.n), pw = d.pc ? d.pc.w.find((x) => wbn(x[0]) === nm) : null;
-    return { h, pts: pw ? pw[1] : 0 };
+    return { h, ws, pts: pw ? pw[1] : 0 };
   };
   const wrItemTxt = (it, en) => (it.q > 1 ? it.q + ' × ' : '') + (en ? it.e : it.n);
   /* armes finales de l'unité + lignes « options choisies » */
@@ -1725,7 +1727,7 @@
       if (d.pc && d.pc.w.length) h += `<label style="margin-top:8px">Équipements payants (quantité)</label>${d.pc.w.map((w, j) => `<div class="row sp"><span>${wt(w[0])} <span class="muted">+${w[1]} pts</span></span><input type="number" inputmode="numeric" style="width:70px" data-bu="${e.k}" data-bg="${j}" value="${(e.wg || {})[j] || 0}"></div>`).join('')}`;
       if (wrRules(d).length) {
         wrFix(d, e);
-        h += `<label style="margin-top:8px">${L('Armes de base', 'Base weapons')}</label><div class="muted">${wrBaseQty(d, e).map((x) => esc(x.name) + ' (' + x.q + ')').join(' · ')}</div>`;
+        h += `<label style="margin-top:8px">${L('Armes de base', 'Base weapons')}</label>${wBaseTable(d, e)}`;
         h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label>`;
         wrRules(d).forEach((r, ri) => {
           const txt = (d.wo || [])[r.i] || '';
@@ -1739,7 +1741,7 @@
             h += `<div class="muted" style="font-size:.8rem">${L('Choisi', 'Chosen')} ${sum} / ${cap}${r.nd ? ' · ' + L('sans doublons', 'no duplicates') : ''}</div>`;
             r.alts.forEach((alt, ai) => {
               const cur = +(wrSel(e, ri)[ai]) || 0; const m = Math.min(cur + room, r.nd ? Math.min(cap, n) : cap);
-              h += `<div class="row sp" style="margin-top:4px"><span>${alt.map((it) => wrItemTxt(it, Wahap.lang === 'en')).join(' + ')}${(() => { const inf = alt.map((it) => wrItemInfo(d, it)); const pts = inf.reduce((a, x) => a + x.pts, 0); return (pts ? ` <span class="muted">+${pts} pts</span>` : '') + inf.map((x) => x.h).join(''); })()}</span><select style="width:70px" data-bu="${e.k}" data-bs="${ri}:${ai}">${Array.from({ length: m + 1 }, (_, v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
+              h += `<div class="row sp" style="margin-top:4px"><span>${alt.map((it) => wrItemTxt(it, Wahap.lang === 'en')).join(' + ')}${(() => { const inf = alt.map((it) => wrItemInfo(d, it)); const pts = inf.reduce((a, x) => a + x.pts, 0); return pts ? ` <span class="muted">+${pts} pts</span>` : ''; })()}</span><select style="width:70px" data-bu="${e.k}" data-bs="${ri}:${ai}">${Array.from({ length: m + 1 }, (_, v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('')}</select></div>${wTables(alt.reduce((t, it) => t.concat(wrItemInfo(d, it).ws), []))}`;
             });
           }
           h += '</div>';
