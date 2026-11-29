@@ -45,6 +45,7 @@ const Importer = (() => {
         last = { name: hd[1].trim(), models: null, pts: +hd[2], tag: '', section, options: [], enhancement: '', group: grp, attRole: '', warlord: false, counts: {} };
         res.units.push(last); continue;
       }
+      if (/^export[ée] avec|^exported with/i.test(line)) { last = null; continue; }
       if (!last) continue;
       const t = line.replace(/^[•*-]\s*/, '').trim(); if (!t) continue;
       const at = t.match(/^attach[ée]e? en tant que\s*:\s*(.+)$/i);

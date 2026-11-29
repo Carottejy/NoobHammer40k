@@ -997,17 +997,37 @@
     return h;
   }
   /* Détail d'une armée de la bibliothèque : détachements, règles, unités repliées */
+  /* ligne d'unité dans la liste : un tap ouvre la fiche en pleine page */
   function unitDetail(u) {
+    return `<div class="unit-item col urow" data-act="unitOpen" data-val="${u.id}" style="cursor:pointer"><div class="row sp" style="flex-wrap:nowrap"><span><b>${u.warlord ? '👑 ' : ''}${esc(u.name)}</b>${u.enhancement ? ' <span class="tag">✦ ' + esc(u.enhancement) + '</span>' : ''}</span><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''} ›</span></div></div>`;
+  }
+  /* cases de caractéristiques (M, E, Sv, PV, CD, CO) : une rangée par profil */
+  const statBoxes = (p, fnp) => {
+    const q = (v) => (v !== '' && v != null && /^\d+$/.test(String(v)) ? v + '"' : v);
+    const c = [['M', q(p.M)], ['E', p.T], ['Sv', p.sv], ['PV', p.W], ['CD', p.Ld], ['CO', p.OC]];
+    if (fnp) c.push(['FNP', fnp + '+']);
+    return `<div class="stb">${c.filter((x) => x[1] !== '' && x[1] != null).map(([k, v]) => `<div class="stc"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.inv ? `<div class="muted" style="margin-top:2px">Invulnérable ${esc(p.inv)}++</div>` : ''}`;
+  };
+  const wTable = (ws, melee) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
+  /* fiche d'unité en pleine page */
+  function unitPage(a, u) {
     const ws = u.weapons || [], ab = (u.abilities || []).filter((x) => x && x.name);
-    const stat = [u.M && 'M ' + u.M, u.T && 'E ' + u.T, u.sv && 'Sv ' + u.sv + (u.inv ? ' (' + u.inv + '++)' : ''), u.W && 'PV ' + u.W, u.Ld && 'CD ' + u.Ld, u.OC && 'CO ' + u.OC, u.fnp && 'FNP ' + u.fnp + '+'].filter(Boolean).join(' · ');
-    let h = `<details class="unit-item col"><summary style="display:flex;justify-content:space-between;gap:8px;cursor:pointer;color:inherit"><span><b>${u.warlord ? '👑 ' : ''}${esc(u.name)}</b>${u.enhancement ? ' <span class="tag">✦ ' + esc(u.enhancement) + '</span>' : ''}</span><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></summary><div style="margin-top:6px">`;
-    if (stat) h += `<div class="muted">${esc(stat)}</div>`;
-    if ((u.keywords || []).length) h += `<div class="kws" style="margin-top:4px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
-    if (u.equipment || (u.options || []).length || u.ptsNote) h += `<div style="margin-top:6px"><b>Équipement et options</b>${u.equipment ? `<div class="muted">${esc(u.equipment)}</div>` : ''}${(u.options || []).length ? `<div class="muted">Options choisies : ${u.options.map(esc).join(' · ')}</div>` : ''}${u.ptsNote ? `<div class="muted">${esc(u.ptsNote)}</div>` : ''}</div>`;
-    if (ws.length) h += `<div style="margin-top:6px"><b>Armes (${ws.length})</b><ul class="fxlist">${ws.map((w) => `<li>${wLine(w)}</li>`).join('')}</ul></div>`;
-    if (ab.length) h += `<div style="margin-top:6px"><b>Aptitudes (${ab.length})</b>${ab.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>`;
-    if (!stat && !ws.length && !ab.length) h += '<div class="muted">Aucun profil enregistré pour cette unité.</div>';
-    return h + '</div></details>';
+    const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
+    const hasStat = profs.some((p) => p.T || p.sv || p.W);
+    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="unitOpen" data-val="">← ${esc(a.name)}</button>`;
+    h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
+    if (u.enhancement) h += `<div style="margin-top:4px"><span class="tag">✦ ${esc(u.enhancement)}</span></div>`;
+    if (hasStat) h += profs.map((p) => `<div style="margin-top:10px">${profs.length > 1 && p.name ? `<div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>` : ''}${statBoxes(p, u.fnp)}</div>`).join('');
+    if ((u.keywords || []).length) h += `<div class="kws" style="margin-top:10px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
+    h += '</div>';
+    if (u.equipment || (u.options || []).length || u.ptsNote) h += `<div class="card"><h2>Équipement et options</h2>${u.equipment ? `<div class="muted">${esc(u.equipment)}</div>` : ''}${(u.options || []).length ? `<div class="muted">Options choisies : ${u.options.map(esc).join(' · ')}</div>` : ''}${u.ptsNote ? `<div class="muted">${esc(u.ptsNote)}</div>` : ''}</div>`;
+    const rg = ws.filter((w) => w.range !== 'Mêlée' && w.type !== 'melee'), ml = ws.filter((w) => !rg.includes(w));
+    if (ws.length) h += `<div class="card"><h2>Armes (${ws.length})</h2>${rg.length ? '<div style="font-weight:600;margin:4px 0">Tir</div>' + wTable(rg, false) : ''}${ml.length ? '<div style="font-weight:600;margin:8px 0 4px">Mêlée</div>' + wTable(ml, true) : ''}</div>`;
+    if (ab.length) h += `<div class="card"><h2>Aptitudes (${ab.length})</h2>${ab.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>`;
+    if (!hasStat && !ws.length && !ab.length) h += '<div class="card"><div class="muted">Aucun profil enregistré pour cette unité.</div></div>';
+    const att = a.units.filter((l) => l.attachedTo === u.id), host = u.attachedTo && a.units.find((x) => x.id === u.attachedTo);
+    if (att.length || host) h += `<div class="card"><h2>Rattachements</h2>${host ? `<div class="muted">${roleOf(u) === 'support' ? 'Appui' : 'Meneur'} de :</div>${unitDetail(host)}` : ''}${att.length ? '<div class="muted">Rattaché(s) :</div>' + att.map(unitDetail).join('') : ''}</div>`;
+    return h;
   }
   /* Unités regroupées : chaque escouade suivie de ses meneurs / appuis rattachés */
   function armyUnitsHtml(a) {
@@ -1042,6 +1062,7 @@
     const lib = libArmies();
     const ib = (act, val, ic, title, cls) => `<button class="btn small ${cls || 'ghost'}" data-act="${act}" data-val="${val}" title="${title}" aria-label="${title}" style="min-height:30px;padding:4px 8px">${ic}</button>`;
     const open0 = S.ui.openArmy; const oa = open0 && lib.find((x) => x.id === open0);
+    if (oa && S.ui.openUnit) { const ou = oa.units.find((x) => x.id === S.ui.openUnit); if (ou) return unitPage(oa, ou); S.ui.openUnit = ''; }
     let h = oa ? '' : `<h1>Mes Listes</h1><div class="card"><h2>Nouvelle liste</h2><div class="row"><button class="btn grow" style="white-space:nowrap;padding:11px 6px" data-act="armyNew">🛠️ Creator</button><button class="btn grow" style="white-space:nowrap;padding:11px 6px" data-act="tab" data-val="assist">🧭 Assistant</button><button style="white-space:nowrap;padding:11px 6px" class="btn grow ${S.ui.showImport ? 'ghost' : ''}" data-act="impToggle">📥 Importer</button></div></div>`;
     const okRe = /^Armée «|^\d+ unité|^\d+ détachement|^\+ \d+ unité/; const mlines = String(S.ui.importMsg || '').split('\n').filter(Boolean);
     if (oa) { /* vue dédiée à la liste */ }
@@ -3201,7 +3222,8 @@
         document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
       } catch (e) { alert('Export PDF impossible : ' + e.message); }
     },
-    armyOpen(id) { const opening = S.ui.openArmy !== id; S.ui = Object.assign({}, S.ui, { openArmy: opening ? id : '' }); const x = S.armies.find((y) => y.id === id); if (opening && x && !x.gameOf) { S.armyId = id; S.libId = id; } },
+    unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
+    armyOpen(id) { const opening = S.ui.openArmy !== id; S.ui = Object.assign({}, S.ui, { openArmy: opening ? id : '', openUnit: '' }); const x = S.armies.find((y) => y.id === id); if (opening && x && !x.gameOf) { S.armyId = id; S.libId = id; } },
     armyEdit(id) { S.armyId = id; S.libId = id; S.editUnit = null; S.ui = Object.assign({}, S.ui, { importMsg: '' }); const a = S.armies.find((x) => x.id === id); if (a && a.build) actions.bReopen(); else { B.cm = 'edit'; bsave(); } S.tab = 'build'; },
     armyDel(id) { const x = S.armies.find((y) => y.id === id); if (!x || !confirm('Supprimer l\'armée « ' + x.name + ' » ?')) return; S.customStrats = S.customStrats.filter((c) => c.armyId !== id); delete S.armyRules[id]; S.armies = S.armies.filter((y) => y.id !== id); if (B.editId === id) B.editId = ''; if (S.ui.openArmy === id) S.ui = Object.assign({}, S.ui, { openArmy: '' }); if (S.armyId === id) S.armyId = libArmies()[0] ? libArmies()[0].id : null; },
     renameArmy() { const a = army(); const n = prompt('Nouveau nom :', a.name); if (n) a.name = n; },

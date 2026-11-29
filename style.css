@@ -149,3 +149,14 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 8px; }
 .bmv[disabled]{opacity:.3}
 .card.dragging{opacity:.6;outline:2px dashed #c9a227}
 .card.dragover{outline:2px solid #c9a227;background:rgba(201,162,39,.12)}
+.stb{display:flex;gap:6px;flex-wrap:wrap}
+.stc{display:flex;flex-direction:column;align-items:stretch;min-width:48px;flex:1;text-align:center;border-radius:6px;overflow:hidden}
+.stc span{background:#3a3a3a;color:#eee;font-size:.72rem;font-weight:700;padding:2px 0;letter-spacing:.04em}
+.stc b{background:#f2efe6;color:#111;font-size:1.15rem;padding:6px 0}
+.wtb{width:100%;border-collapse:collapse;font-size:.85rem;table-layout:auto}
+.wtb th{font-size:.7rem;color:var(--mut,#999);text-align:center;font-weight:600;padding:2px 4px;border-bottom:1px solid #444}
+.wtb th:first-child,.wtb td.wn{text-align:left}
+.wtb td{text-align:center;padding:5px 4px;border-bottom:1px solid #2c2c2c;vertical-align:top;white-space:nowrap}
+.wtb td.wn{white-space:normal;font-weight:600}
+.wtb td.wn .muted{font-weight:400;font-size:.75rem}
+.urow:active{background:rgba(255,255,255,.05)}

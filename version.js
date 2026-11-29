@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.4';
+var APP_VERSION = '1.69.5';
 var APP_RELEASES = [
+  { v: '1.69.5', date: '2026-11-29', notes: ['Mes listes : une unité s\'ouvre en pleine page (bouton retour), caractéristiques en cases lisibles, un bloc par profil (ex. Rubricae : Rubric Marine + Aspiring Sorcerer), armes en tableaux alignés (Tir / Mêlée).', 'Import : la ligne « Exporté avec… » de l\'appli officielle est ignorée.'] },
   { v: '1.69.4', date: '2026-11-29', notes: ['Modification d\'une liste importée : affichage simplifié des unités (nom, points, profil, rattachement, Éditer) sans les compteurs de figurines/PV de l\'ancienne partie.', 'Nettoyage : suppression du code inutilisé de l\'ancien mode partie.'] },
   { v: '1.69.3', date: '2026-11-29', notes: ['Import texte : export de l\'appli officielle W40k (noms FR ou EN) pris en charge, y compris plusieurs détachements sur une même ligne.'] },
   { v: '1.69.2', date: '2026-11-29', notes: ['Les unités Legends (ex. Centurions) sont retirées de toute l\'appli : codex, créateur, import, listes.'] },
