@@ -1531,6 +1531,27 @@
     });
   };
   /* caractéristiques + surcoût d'un élément d'option d'armement */
+  /* quantités des armes de base (d'après « Équipement » de la fiche), ajustées selon les options choisies */
+  const wrBaseQty = (d, e) => {
+    const n = wrNum(e), stem = (t) => wbn(t).split(/[\s'-]+/).filter(Boolean).map((x) => x.replace(/(s|x)$/, ''));
+    const sents = String(d.loadout || '').split(/\.\s*/).map((x) => x.trim()).filter(Boolean).map((x) => { const per = /^(chaque|each)/i.test(x); const list = (x.split(/:\s*/)[1] || '').split(/\s*;\s*/).filter(Boolean).map((it) => { const m = it.match(/^(\d+)\s+(.*)$/); return { q: m ? +m[1] : 1, st: stem(m ? m[2] : it) }; }); return { per, list }; });
+    const singles = sents.filter((x) => !x.per).length, hasPer = sents.some((x) => x.per);
+    const items = []; sents.forEach((x) => x.list.forEach((it) => items.push({ st: it.st, q: x.per ? it.q * Math.max(1, n - (singles && hasPer ? singles : 0)) : it.q })));
+    const sim = (a2, b2) => { const A = new Set(a2), B2 = new Set(b2); let c = 0; A.forEach((t) => { if (B2.has(t)) c++; }); return c / Math.max(1, Math.min(A.size, B2.size)); };
+    const out = new Map();
+    const key = (w) => wbn(w.e || w.name);
+    wrBase(d).forEach((w) => {
+      const k = key(w); if (out.has(k)) return;
+      const nm = T0(w.name).split(/\s+[–-]\s+/)[0];
+      let best = null, bs = 0; items.forEach((it) => { const v = sim(stem(w.name.split(/\s+[–-]\s+/)[0]), it.st); if (v > bs) { bs = v; best = it; } });
+      out.set(k, { name: nm, q: best && bs >= 0.6 ? best.q : (hasPer ? n : 1) });
+    });
+    const repl = {}, add = {};
+    wrRules(d).forEach((r, ri) => { if (r.k === 't') return; wrSel(e, ri).forEach((c, ai) => { c = +c || 0; if (c <= 0) return; if (r.k === 'r') (r.src || []).forEach((sv) => { repl[sv] = (repl[sv] || 0) + c; }); (r.alts[ai] || []).forEach((it) => { if (it.w) add[it.w] = (add[it.w] || 0) + (it.q || 1) * c; }); }); });
+    Object.keys(repl).forEach((k) => { if (out.has(k)) out.get(k).q = Math.max(0, out.get(k).q - repl[k]); });
+    Object.keys(add).forEach((k) => { if (out.has(k)) out.get(k).q += add[k]; else { const w = (d.weapons || []).find((x) => key(x) === k); if (w) out.set(k, { name: T0(w.name).split(/\s+[–-]\s+/)[0], q: add[k] }); } });
+    return [...out.values()].filter((x) => x.q > 0);
+  };
   const wrItemInfo = (d, it) => {
     const ws = it.w ? (d.weapons || []).filter((w) => wbn(w.e || w.name) === it.w) : [];
     let h = ws.map((w) => `<div class="muted" style="font-size:.78rem;margin-left:8px">${ws.length > 1 ? esc(w.name) + ' : ' : ''}${esc(w.range)} · A${esc(w.A)} · ${esc(w.skill)} · F${esc(w.S)} PA${esc(w.AP)} D${esc(w.D)}${w.ab ? ' · ' + esc(w.ab) : ''}</div>`).join('');
@@ -1696,7 +1717,7 @@
       ${dsInline(f, d)}
       <div class="muted">${esc(bgrp(d))}${host ? ' · rejoint ' + esc(host.nm || T0(bdef1(f, host.id).name)) : ''}${e.enh ? ' · ' + esc((bEnhs(f).find((x) => x.key === e.enh) || {}).name || '') : ''}</div>
       <div class="row" style="margin-top:6px"><div style="flex:1"><label>Figurines</label>${sizes.length ? `<select data-bu="${e.k}" data-bk="models">${sizes.map((z) => `<option value="${z[0]}" ${z[0] === +e.models ? 'selected' : ''}>${z[0]}</option>`).join('')}</select>` : `<input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="models" value="${e.models}">`}</div><div style="flex:1"><label>Points${bAuto(f, e) ? ' (auto ' + bAuto(f, e) + ')' : ''}</label><input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="pts" value="${e.pts || ''}" placeholder="${bAuto(f, e) || ''}"></div></div>
-      <div class="row" style="margin-top:6px"><button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? 'Fermer' : '⚙️ Options'}</button><button class="btn small ghost" data-act="bDup" data-val="${e.k}">Dupliquer</button><button class="btn small danger" data-act="bDel" data-val="${e.k}">Retirer</button></div>`;
+      <div class="row" style="margin-top:6px"><button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Options'}</button><button class="btn small ghost" data-act="bDup" data-val="${e.k}">Dupliquer</button><button class="btn small danger" data-act="bDel" data-val="${e.k}">Retirer</button></div>`;
     if (open) {
       const hosts = (d.leads || []).length ? B.units.filter((x) => x.k !== e.k && d.leads.includes(x.id)) : [];
       if ((d.leads || []).length) h += `<label style="margin-top:8px">Rejoint (meneur / appui)</label><select data-bu="${e.k}" data-bk="to"><option value="">— aucune —</option>${abc(hosts, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${x.k === e.to ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>${hosts.length ? '' : '<div class="muted">Ajoute d\'abord une unité compatible : ' + d.leads.map((id) => { const u = bdef1(f, id); return u ? esc(T0(u.name)) : ''; }).filter(Boolean).slice(0, 6).join(', ') + '</div>'}`;
@@ -1704,7 +1725,7 @@
       if (d.pc && d.pc.w.length) h += `<label style="margin-top:8px">Équipements payants (quantité)</label>${d.pc.w.map((w, j) => `<div class="row sp"><span>${wt(w[0])} <span class="muted">+${w[1]} pts</span></span><input type="number" inputmode="numeric" style="width:70px" data-bu="${e.k}" data-bg="${j}" value="${(e.wg || {})[j] || 0}"></div>`).join('')}`;
       if (wrRules(d).length) {
         wrFix(d, e);
-        h += `<label style="margin-top:8px">${L('Armes de base', 'Base weapons')}</label><div class="muted">${wrBase(d).map((w) => wt(w.name)).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}</div>`;
+        h += `<label style="margin-top:8px">${L('Armes de base', 'Base weapons')}</label><div class="muted">${wrBaseQty(d, e).map((x) => esc(x.name) + ' (' + x.q + ')').join(' · ')}</div>`;
         h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label>`;
         wrRules(d).forEach((r, ri) => {
           const txt = (d.wo || [])[r.i] || '';
@@ -1724,9 +1745,6 @@
           h += '</div>';
         });
       } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">Armes (décoche pour retirer)</label>${d.weapons.map((w, j) => `<label class="chk"><input type="checkbox" data-bu="${e.k}" data-bw="${j}" ${(e.woff || []).includes(j) ? '' : 'checked'}> ${wt(w.name)} <span class="muted">${esc(w.range)} · A${esc(w.A)} F${esc(w.S)} PA${esc(w.AP)} D:${esc(w.D)}${w.ab ? ' · ' + esc(w.ab) : ''}</span></label>`).join('')}`;
-      const abs = (d.abilities || []).map((a, j) => [a, j]).filter((x) => x[0].name);
-      if (abs.length) h += `<label style="margin-top:8px">Aptitudes</label>${abs.map(([a, j]) => `<label class="chk"><input type="checkbox" data-bu="${e.k}" data-ba="${j}" ${(e.aoff || []).includes(j) ? '' : 'checked'}> ${wt(a.name)}${a.param ? ' ' + esc(a.param) : ''}</label>`).join('')}`;
-      if (d.loadout) h += `<div class="muted" style="margin-top:6px">${wt(d.loadout)}</div>`;
       if (!wrRules(d).length && (d.wo || []).length) h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>`;
     }
     return h + '</div></div>';
