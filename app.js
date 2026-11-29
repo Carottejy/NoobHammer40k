@@ -1740,7 +1740,7 @@
             h += `<div class="muted" style="font-size:.8rem">${L('Choisi', 'Chosen')} ${sum} / ${cap}${r.nd ? ' · ' + L('sans doublons', 'no duplicates') : ''}</div>`;
             r.alts.forEach((alt, ai) => {
               const cur = +(wrSel(e, ri)[ai]) || 0; const m = Math.min(cur + room, r.nd ? Math.min(cap, n) : cap);
-              h += `<div class="row sp" style="margin-top:4px"><span>${alt.map((it) => wrItemTxt(it, Wahap.lang === 'en')).join(' + ')}${(() => { const inf = alt.map((it) => wrItemInfo(d, it)); const pts = inf.reduce((a, x) => a + x.pts, 0); return pts ? ` <span class="muted">+${pts} pts</span>` : ''; })()}</span><select style="width:70px" data-bu="${e.k}" data-bs="${ri}:${ai}">${Array.from({ length: m + 1 }, (_, v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('')}</select></div>${wTables(alt.reduce((t, it) => t.concat(wrItemInfo(d, it).ws), []))}`;
+              h += `<div class="row" style="margin-top:4px;flex-wrap:nowrap;align-items:flex-start;gap:8px"><select style="width:64px;flex:none" data-bu="${e.k}" data-bs="${ri}:${ai}">${Array.from({ length: m + 1 }, (_, v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('')}</select><span style="flex:1;min-width:0;padding-top:6px">${alt.map((it) => wrItemTxt(it, Wahap.lang === 'en')).join(' + ')}${(() => { const inf = alt.map((it) => wrItemInfo(d, it)); const pts = inf.reduce((a, x) => a + x.pts, 0); return pts ? ` <span class="muted">+${pts} pts</span>` : ''; })()}</span></div>${wTables(alt.reduce((t, it) => t.concat(wrItemInfo(d, it).ws), []))}`;
             });
           }
           h += '</div>';
@@ -2261,7 +2261,8 @@
     return { v: 1, armies, games };
   }
   /* Fusion à trois voies par élément : local / distant / dernier état synchronisé (base) */
-  function syMerge(L, R, base) {
+  function syMerge(L, R, base, seen) {
+    seen = seen || { armies: {}, games: {} };
     const out = { v: 1, armies: {}, games: {} }; let conflicts = 0;
     ['armies', 'games'].forEach((k) => {
       const ids = Array.from(new Set(Object.keys(L[k] || {}).concat(Object.keys(R[k] || {}), Object.keys(base[k] || {}))));
@@ -2272,6 +2273,7 @@
         if (hl === hr) pick = l;
         else if (hl === b) pick = r;
         else if (hr === b) pick = l;
+        else if (l && r && ((seen[k] || {})[id] || []).includes(hr)) pick = l; /* le distant est une ancienne version que cet appareil a lui-même envoyée : pas un vrai conflit */
         else if (!l) pick = r;
         else if (!r) pick = l;
         else if (k === 'games') pick = (l.at || 0) >= (r.at || 0) ? l : r;
@@ -2308,7 +2310,7 @@
       const remote = (rows && rows[0] && rows[0].doc) || { v: 1, armies: {}, games: {} };
       remote.armies = remote.armies || {}; remote.games = remote.games || {};
       const L = syLocal(); const base = cfg.base || { armies: {}, games: {} };
-      let m = syMerge(L, remote, base);
+      let m = syMerge(L, remote, base, cfg.seen);
       /* garde-fou : une synchro ne doit jamais vider toutes les listes (stockage local perdu, autre appareil vide…) */
       const nL = Object.keys(L.armies).length, nR = Object.keys(remote.armies).length;
       if (!Object.keys(m.armies).length && (nL || nR) && !(SY.allowEmpty && Date.now() - SY.allowEmpty < 600000)) {
@@ -2319,6 +2321,7 @@
       const same = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every((i) => b[i] && syHash(a[i]) === syHash(b[i])); };
       const changeLocal = !(same(m.armies, L.armies) && same(m.games, L.games));
       const changeRemote = !(same(m.armies, remote.armies) && same(m.games, remote.games)) || !rows.length;
+      if (changeRemote) { cfg.seen = cfg.seen || { armies: {}, games: {} }; ['armies', 'games'].forEach((k) => Object.keys(mh[k]).forEach((i) => { const a0 = (cfg.seen[k][i] || []).filter((x) => x !== mh[k][i]); a0.push(mh[k][i]); cfg.seen[k][i] = a0.slice(-8); })); sySet(cfg); }
       if (changeRemote) await syReq('/rest/v1/sync_docs?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: cfg.s.uid, doc: { v: 1, armies: m.armies, games: m.games }, updated_at: new Date().toISOString() }) }, tok);
       if (changeLocal) { SY.chg = true; SY.applying = true; syApply(m); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignoré */ } SY.applying = false; }
       cfg.base = mh; cfg.last = Date.now(); sySet(cfg);
