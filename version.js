@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.18';
+var APP_VERSION = '1.69.19';
 var APP_RELEASES = [
+  { v: '1.69.19', date: '2026-11-30', notes: ['Creator : détachements en liste (case + nom + points) avec un bouton 📖 de détail par détachement.'] },
   { v: '1.69.18', date: '2026-11-30', notes: ['Mots-clés en blanc ; Creator : sélecteur des options à gauche des noms ; synchro : plus de copie en double d\'une liste quand le serveur contient une ancienne version envoyée par le même appareil.'] },
   { v: '1.69.17', date: '2026-11-30', notes: ['Fiches d\'unité : entêtes de caractéristiques en bleu, mots-clés en bleu. Creator : « Armes de base » devient « Équipement » et affiche les armes en tableau même sans option.'] },
   { v: '1.69.16', date: '2026-11-29', notes: ['Options d\'armes : correction des remplacements « A et B » où seule une arme était retirée (54 unités, ex. Capitaine en Armure Gravis, Kill Team / Vétérans Deathwatch, Corsaires, Chevaliers…).'] },

@@ -160,3 +160,11 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 8px; }
 .wtb td.wn{white-space:normal;font-weight:600}
 .wtb td.wn .muted{font-weight:400;font-size:.75rem}
 .urow:active{background:rgba(255,255,255,.05)}
+
+.detrow{display:flex;align-items:stretch;gap:6px;margin:0 0 6px}
+.detsel{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;background:var(--panel2,#1e1b16);color:inherit;border:1px solid var(--line,#3a352c);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
+.detrow.on .detsel{border-color:var(--accent);background:rgba(217,164,65,.12)}
+.detck{width:18px;height:18px;flex:none;border:1px solid var(--line,#777);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--accent-ink);}
+.detrow.on .detck{background:var(--accent);border-color:var(--accent)}
+.detnm{flex:1;min-width:0;font-weight:600}
+.detinfo{min-width:42px;padding:4px 8px}
