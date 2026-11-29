@@ -648,11 +648,7 @@
     const role = roleOf(u);
     const st = [u.pts ? esc(u.pts) + 'pt' : '', u.T ? 'E' + esc(u.T) : '', u.sv ? esc(u.sv) : ''].filter(Boolean).join(' ');
     let h = `<div class="unit-item col${dead ? ' dead' : ''}"><div class="erow"><span class="nm">${dead ? '☠ ' : ''}${u.warlord ? '👑 ' : ''}${esc(u.name)}</span><span class="st">${st}</span>${cnt('', c, mx, 'models')}${mx === 1 && W > 1 && c > 0 ? cnt('PV ', curHp(u), W, 'hp') : ''}</div>`;
-    h += `<details class="eu"><summary>Voir le détail</summary>${role ? '<div class="muted">' + (role === 'support' ? 'Appui' : 'Meneur') + '</div>' : ''}${unitStatLine(u)}${(u.keywords || []).length ? `<div class="muted">${esc((u.keywords || []).concat(u.factionKw || []).join(' · '))}</div>` : ''}
-        ${u.ptsNote ? `<div class="muted">${esc(u.ptsNote)}</div>` : ''}${attachHtml('enemy', e, u, role)}
-        ${(u.weapons || []).length ? `<h3>Armes</h3><ul class="fxlist">${u.weapons.map((w) => `<li>${wLine(w)}</li>`).join('')}</ul>` : ''}
-        ${(u.abilities || []).length ? `<h3>Aptitudes</h3>${u.abilities.map(ruleNote).join('')}` : ''}
-        <button class="btn small" style="margin-top:6px" data-act="aim" data-val="${u.id}" data-go="1">🎯 Choisir comme cible</button></details></div>`;
+    h += `<button class="btn small ghost" style="margin-top:6px" data-act="enemyUnitOpen" data-val="${u.id}">Voir le détail</button></div>`;
     return h;
   }
 
@@ -666,9 +662,9 @@
       ${m ? `<div class="note" style="margin-top:8px;white-space:pre-wrap">${esc(m)}</div>` : ''}</div>`;
   }
   const bdHtml = (e) => (e && e.detail ? `<details class="bd"><summary>Détail complet du calcul</summary><table class="bdt">${e.detail.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></details>` : '');
-  const wLine = (w) => `${esc(w.name)}${w.abilities ? ' [' + esc(w.abilities) + ']' : ''} — ${esc(w.range || '')} · A${esc(w.A)} · ${esc(w.skill)} · F${esc(w.S)} · PA${esc(w.AP)} · D:${esc(w.D)}`;
   function viewEnemy() {
     const e = S.enemy;
+    if (e && S.ui.enemyUnit) { const eu = e.units.find((x) => x.id === S.ui.enemyUnit); if (eu) return unitPage(e, eu, 'enemyUnitOpen', `<button class="btn small" style="margin-top:10px" data-act="aim" data-val="${eu.id}" data-go="1">🎯 Choisir comme cible</button>`); S.ui.enemyUnit = ''; }
     let h = '<h1>Armée adverse</h1>';
     if (!e) return h + (S.net.code && net.status !== 'off' ? '<div class="note">En attente de la liste de l\'adversaire (partie en ligne)…</div>' : '') + enemyImportCard();
     h += `<div class="card">${e.live ? `<div class="note">🟢 En direct${e.nick ? ' avec <b>' + esc(e.nick) + '</b>' : ''} · PC adverses : <b>${e.cp == null ? '?' : e.cp}</b>. Sa liste, ses effectifs et ses stratagèmes se mettent à jour tout seuls ; il gère ses propres pertes.</div>` : ''}${enemyUsedHtml()}<div class="row sp"><h2 style="margin:0">${esc(e.name)}</h2>${e.live ? '' : '<button class="btn small danger" data-act="removeEnemy">Retirer</button>'}</div>
@@ -998,8 +994,8 @@
   }
   /* Détail d'une armée de la bibliothèque : détachements, règles, unités repliées */
   /* ligne d'unité dans la liste : un tap ouvre la fiche en pleine page */
-  function unitDetail(u) {
-    return `<div class="unit-item col urow" data-act="unitOpen" data-val="${u.id}" style="cursor:pointer"><div class="row sp" style="flex-wrap:nowrap"><span><b>${u.warlord ? '👑 ' : ''}${esc(u.name)}</b>${u.enhancement ? ' <span class="tag">✦ ' + esc(u.enhancement) + '</span>' : ''}</span><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''} ›</span></div></div>`;
+  function unitDetail(u, act) {
+    return `<div class="unit-item col urow" data-act="${act || 'unitOpen'}" data-val="${u.id}" style="cursor:pointer"><div class="row sp" style="flex-wrap:nowrap"><span><b>${u.warlord ? '👑 ' : ''}${esc(u.name)}</b>${u.enhancement ? ' <span class="tag">✦ ' + esc(u.enhancement) + '</span>' : ''}</span><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''} ›</span></div></div>`;
   }
   /* cases de caractéristiques (M, E, Sv, PV, CD, CO) : une rangée par profil */
   const statBoxes = (p, fnp) => {
@@ -1010,23 +1006,24 @@
   };
   const wTable = (ws, melee) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
-  function unitPage(a, u) {
+  function unitPage(a, u, act, extra) {
+    act = act || 'unitOpen';
     const ws = u.weapons || [], ab = (u.abilities || []).filter((x) => x && x.name);
     const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
     const hasStat = profs.some((p) => p.T || p.sv || p.W);
-    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="unitOpen" data-val="">← ${esc(a.name)}</button>`;
+    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="${act}" data-val="">← ${esc(a.name)}</button>`;
     h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
     if (u.enhancement) h += `<div style="margin-top:4px"><span class="tag">✦ ${esc(u.enhancement)}</span></div>`;
     if (hasStat) h += profs.map((p) => `<div style="margin-top:10px">${profs.length > 1 && p.name ? `<div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>` : ''}${statBoxes(p, u.fnp)}</div>`).join('');
     if ((u.keywords || []).length) h += `<div class="kws" style="margin-top:10px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
-    h += '</div>';
-    if (u.equipment || (u.options || []).length || u.ptsNote) h += `<div class="card"><h2>Équipement et options</h2>${u.equipment ? `<div class="muted">${esc(u.equipment)}</div>` : ''}${(u.options || []).length ? `<div class="muted">Options choisies : ${u.options.map(esc).join(' · ')}</div>` : ''}${u.ptsNote ? `<div class="muted">${esc(u.ptsNote)}</div>` : ''}</div>`;
+    h += (extra || '') + '</div>';
     const rg = ws.filter((w) => w.range !== 'Mêlée' && w.type !== 'melee'), ml = ws.filter((w) => !rg.includes(w));
     if (ws.length) h += `<div class="card"><h2>Armes (${ws.length})</h2>${rg.length ? '<div style="font-weight:600;margin:4px 0">Tir</div>' + wTable(rg, false) : ''}${ml.length ? '<div style="font-weight:600;margin:8px 0 4px">Mêlée</div>' + wTable(ml, true) : ''}</div>`;
+    if (u.equipment || (u.options || []).length || u.ptsNote) h += `<div class="card"><h2>Équipement et options</h2>${u.equipment ? `<div class="muted">${esc(u.equipment)}</div>` : ''}${(u.options || []).length ? `<div class="muted">Options choisies : ${u.options.map(esc).join(' · ')}</div>` : ''}${u.ptsNote ? `<div class="muted">${esc(u.ptsNote)}</div>` : ''}</div>`;
     if (ab.length) h += `<div class="card"><h2>Aptitudes (${ab.length})</h2>${ab.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>`;
     if (!hasStat && !ws.length && !ab.length) h += '<div class="card"><div class="muted">Aucun profil enregistré pour cette unité.</div></div>';
     const att = a.units.filter((l) => l.attachedTo === u.id), host = u.attachedTo && a.units.find((x) => x.id === u.attachedTo);
-    if (att.length || host) h += `<div class="card"><h2>Rattachements</h2>${host ? `<div class="muted">${roleOf(u) === 'support' ? 'Appui' : 'Meneur'} de :</div>${unitDetail(host)}` : ''}${att.length ? '<div class="muted">Rattaché(s) :</div>' + att.map(unitDetail).join('') : ''}</div>`;
+    if (att.length || host) h += `<div class="card"><h2>Rattachements</h2>${host ? `<div class="muted">${roleOf(u) === 'support' ? 'Appui' : 'Meneur'} de :</div>${unitDetail(host, act)}` : ''}${att.length ? '<div class="muted">Rattaché(s) :</div>' + att.map((x) => unitDetail(x, act)).join('') : ''}</div>`;
     return h;
   }
   /* Unités regroupées : chaque escouade suivie de ses meneurs / appuis rattachés */
@@ -1418,8 +1415,6 @@
     const pager = np > 1 ? `<div class="row sp" style="margin:8px 0"><button class="btn small ghost" data-act="dbPage" data-val="-1" ${dbs.page === 0 ? 'disabled' : ''}>◀ Préc.</button><span class="muted">Page ${dbs.page + 1} / ${np} · ${r.length} fiches</span><button class="btn small ghost" data-act="dbPage" data-val="1" ${dbs.page >= np - 1 ? 'disabled' : ''}>Suiv. ▶</button></div>` : '';
     return pager + (r.slice(dbs.page * PG, dbs.page * PG + PG).map((u) => `<div class="unit-item"><div><b>${esc(uname(u))}</b>${Wahap.lang !== 'en' && Wahap.isEn(u.n) ? ' <span class="tag">EN</span>' : ''}<div class="muted">${ptsRow(u)}${esc(Wahap.factionName(u.f))} · ${esc(u.r)}</div></div><button class="btn small" data-act="dbOpen" data-val="${u.id}">Ouvrir</button></div>`).join('') || '<p class="muted">Aucun résultat.</p>') + pager;
   }
-  const statLine = (m) => (Wahap.lang === 'en' ? `M${esc(m.M)} · T${esc(m.T)} · Sv ${esc(m.Sv)}${m.inv ? '/' + esc(m.inv) + '++' : ''} · W${esc(m.W)} · Ld ${esc(m.Ld)} · OC${esc(m.OC)}` : `M${esc(m.M)} · E${esc(m.T)} · Sv ${esc(m.Sv)}${m.inv ? '/' + esc(m.inv) + '++' : ''} · PV ${esc(m.W)} · CD ${esc(m.Ld)} · CO ${esc(m.OC)}`);
-  const weapLine = (w) => (Wahap.lang === 'en' ? `${esc(w.range)} · A${esc(w.A)} · ${esc(w.skill)} · S${esc(w.S)} · AP${esc(w.AP)} · D:${esc(w.D)}` : `${esc(w.range)} · A${esc(w.A)} · ${esc(w.skill)} · F${esc(w.S)} · PA${esc(w.AP)} · D:${esc(w.D)}`);
   function dbUnitView(d0) {
     const d = dsp(d0);
     const ix = Wahap.index(); const nameOf = (id) => { const e = ix.units.find((x) => x.id === id); return e ? uname(e) : id; };
@@ -1428,14 +1423,12 @@
     const linkUnits = (html) => (lre ? String(html).split(/(<[^>]*>)/).map((p, k) => (k % 2 ? p : p.replace(lre, (m0, pre, nm) => pre + '<button class="ulink" data-act="dbGo" data-val="' + lnames.get(nm.toLowerCase()) + '">' + nm + '</button>'))).join('') : html);
     const ulink = (i) => `<button class="ulink" data-act="dbGo" data-val="${esc(i)}">${esc(nameOf(i))}</button>`;
     let h = `<div class="card"><div class="row sp"><h2 style="margin:0">${wt(d.name)}</h2><button class="btn small ghost" data-act="dbBack">${(dbs.hist || []).length ? '← Retour' : '← Liste'}</button></div><div class="muted">${esc(Wahap.factionName(d.fac))} · ${esc(d.role)}</div>${ptsList(d).length ? `<div style="margin-top:6px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>` : ''}`;
-    h += (d.models || []).map((m) => `<div class="muted" style="margin-top:6px">${(d.models.length > 1 ? '<b>' + wt(m.name) + '</b> — ' : '')}${statLine(m)}</div>`).join('');
+    h += dsStats(d);
     h += `<div class="chips" style="margin-top:8px">${(d.kw || []).concat(d.fkw || []).map((k) => `<button class="chip" data-act="dbKw" data-val="${esc(Wahap.kwT(k))}" title="${L('Voir les unités avec ce mot-clé', 'List units with this keyword')}">${esc(Wahap.kwT(k))}</button>`).join('')}</div><div class="muted">${L('Touche un mot-clé pour lister les unités qui l\'ont.', 'Tap a keyword to list the units that have it.')}</div>`;
     h += `<div class="row" style="margin-top:10px">${S.enemy ? '' : '<button class="btn small" data-act="dbTarget">🎯 ' + L('Utiliser comme cible', 'Use as target') + '</button>'}${army() && !S.inGame ? '<button class="btn small ghost" data-act="dbAdd">➕ ' + L('Ajouter à mon armée', 'Add to my army') + '</button>' : ''}</div></div>`;
-    if ((d.weapons || []).length) h += `<div class="card"><h2>${L('Armes', 'Weapons')}</h2><ul class="fxlist">${d.weapons.map((w) => `<li>${wt(w.name)}${w.ab ? ' [' + esc(w.ab) + ']' : ''} — ${weapLine(w)}</li>`).join('')}</ul></div>`;
+    h += dsWeapons(d);
     if (d.loadout || (d.wo || []).length) h += `<div class="card">${d.loadout ? `<h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div>` : ''}${(d.wo || []).length ? `<h3>${L('Options d\'armement', 'Wargear options')}</h3><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>` : ''}</div>`;
     if ((d.abilities || []).length) h += `<div class="card"><h2>${L('Aptitudes', 'Abilities')}</h2>${d.abilities.map((a) => `<details class="note"><summary><b>${wt(a.name) || esc(a.type)}</b>${a.param ? ' ' + esc(a.param) : ''} <span class="muted">${esc(abType(a.type))}</span></summary><div>${linkUnits(wt(a.text))}</div></details>`).join('')}</div>`;
-    if (d.loadout) h += `<div class="card"><h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div></div>`;
-    if ((d.wo || []).length) h += `<div class="card"><h2>${L('Options d\'armement', 'Wargear options')}</h2><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul></div>`;
     if (d.pc) h += `<div class="card"><h2>${L('Points', 'Points')}</h2>${d.pc.t.slice().sort((a, b) => a[0] - b[0]).map((t) => `<div class="muted">${t[0] >= 9999 ? L('Unités suivantes', 'Further units') : L('Jusqu\'à la ' + t[0] + 'e unité', 'Up to unit #' + t[0])} : ${t[1].filter((z, i, arr) => arr.findIndex((y) => y[0] === z[0]) === i).map((z) => figs(z[0]) + ' = ' + z[1] + ' pts').join(' · ')}</div>`).join('')}${d.pc.w.length ? '<div class="muted">' + L('Équipements', 'Wargear') + ' : ' + d.pc.w.map((w) => wt(w[0]) + ' +' + w[1]).join(' · ') + '</div>' : ''}</div>`;
     if ((d.leads || []).length) h += `<div class="card"><h2>${L('Peut rejoindre', 'Can lead')}</h2><div class="muted">${d.leads.map(ulink).join(' · ')}</div></div>`;
     if ((d.ledBy || []).length) h += `<div class="card"><h2>${L('Meneurs possibles', 'Can be led by')}</h2><div class="muted">${d.ledBy.map(ulink).join(' · ')}</div></div>`;
@@ -1659,6 +1652,12 @@
     const rd = nd - B.dets.length, ru = nu - B.units.length;
     B.msg = rd || ru ? `Chapitre « ${chLabel() || 'tous'} » : ${rd} détachement(s) et ${ru} unité(s) retiré(s) car non permis.` : '';
   }
+  const dsStats = (d) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '')}</div>`).join(''); };
+  const dsWeapons = (d) => {
+    const ws = (d.weapons || []).map((w) => ({ name: T0(w.name), range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || '', type: w.type }));
+    const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'), ml = ws.filter((w) => !rg.includes(w));
+    return ws.length ? `<div class="card"><h2>${L('Armes', 'Weapons')} (${ws.length})</h2>${rg.length ? `<div style="font-weight:600;margin:4px 0">${L('Tir', 'Ranged')}</div>` + wTable(rg, false) : ''}${ml.length ? `<div style="font-weight:600;margin:8px 0 4px">${L('Mêlée', 'Melee')}</div>` + wTable(ml, true) : ''}</div>` : '';
+  };
   /* fiche d'une unité du Creator : bouton qui ouvre la même fiche pleine page que dans Mes listes */
   let DSO = null;
   function dsInline(f, d0) {
@@ -1667,17 +1666,14 @@
   function dsPage(f, d0) {
     const d = dsp(d0);
     const nm = (id) => { const x = f.units.find((u) => u.id === id); return x ? esc(T0(dsp(x).name)) : ''; };
-    const ms = d.models || [];
-    const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC });
     let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="bDsClose">← ${L('Retour', 'Back')}</button>`;
     h += `<div class="card"><h2 style="margin:0">${wt(d.name)}</h2>`;
     if (ptsList(d).length) h += `<div style="margin-top:4px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>`;
-    h += ms.map((m) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '')}</div>`).join('');
+    h += dsStats(d);
     const kws = kwShow(d); if (kws.length) h += `<div class="kws" style="margin-top:10px">${kws.map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
     h += '</div>';
-    const ws = (d.weapons || []).map((w) => ({ name: T0(w.name), range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || '', type: w.type }));
-    const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'), ml = ws.filter((w) => !rg.includes(w));
-    if (ws.length) h += `<div class="card"><h2>${L('Armes', 'Weapons')} (${ws.length})</h2>${rg.length ? `<div style="font-weight:600;margin:4px 0">${L('Tir', 'Ranged')}</div>` + wTable(rg, false) : ''}${ml.length ? `<div style="font-weight:600;margin:8px 0 4px">${L('Mêlée', 'Melee')}</div>` + wTable(ml, true) : ''}</div>`;
+    h += dsWeapons(d);
+    if (d.loadout || (d.wo || []).length) h += `<div class="card">${d.loadout ? `<h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div>` : ''}${(d.wo || []).length ? `<h3>${L('Options d\'armement', 'Wargear options')}</h3><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>` : ''}</div>`;
     if ((d.abilities || []).length) h += `<div class="card"><h2>${L('Aptitudes', 'Abilities')}</h2>${d.abilities.map((a) => `<details class="note"><summary><b>${wt(a.name) || esc(a.type)}</b>${a.param ? ' ' + esc(a.param) : ''}</summary><div>${wt(a.text)}</div></details>`).join('')}</div>`;
     if ((d.leads || []).length || (d.ledBy || []).length) h += `<div class="card">${(d.leads || []).length ? `<h3>${L('Peut rejoindre', 'Can lead')}</h3><div class="muted">${d.leads.map(nm).filter(Boolean).join(' · ')}</div>` : ''}${(d.ledBy || []).length ? `<h3>${L('Meneurs possibles', 'Can be led by')}</h3><div class="muted">${d.ledBy.map(nm).filter(Boolean).join(' · ')}</div>` : ''}</div>`;
     return h;
@@ -3234,6 +3230,7 @@
     },
     bDsOpen(id) { DSO = { id, y: window.scrollY }; setTimeout(() => window.scrollTo(0, 0), 0); },
     bDsClose() { const y = DSO ? DSO.y : 0; DSO = null; setTimeout(() => window.scrollTo(0, y), 0); },
+    enemyUnitOpen(id) { S.ui = Object.assign({}, S.ui, { enemyUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
     unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
     armyOpen(id) { const opening = S.ui.openArmy !== id; S.ui = Object.assign({}, S.ui, { openArmy: opening ? id : '', openUnit: '' }); const x = S.armies.find((y) => y.id === id); if (opening && x && !x.gameOf) { S.armyId = id; S.libId = id; } },
     armyEdit(id) { S.armyId = id; S.libId = id; S.editUnit = null; S.ui = Object.assign({}, S.ui, { importMsg: '' }); const a = S.armies.find((x) => x.id === id); if (a && a.build) actions.bReopen(); else { B.cm = 'edit'; bsave(); } S.tab = 'build'; },

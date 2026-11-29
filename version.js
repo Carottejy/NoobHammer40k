@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.7';
+var APP_VERSION = '1.69.8';
 var APP_RELEASES = [
+  { v: '1.69.8', date: '2026-11-29', notes: ['Fiche d\'unité unifiée (Codex, Creator, Mes listes, Adversaire) : pleine page avec retour, caractéristiques en cases, un bloc par profil, armes en tableaux alignés, Équipement avant Aptitudes.', 'Codex : suppression du doublon Équipement / Options d\'armement.'] },
   { v: '1.69.7', date: '2026-11-29', notes: ['Creator, fiche d\'unité : « Équipement » placé avant « Aptitudes ».'] },
   { v: '1.69.6', date: '2026-11-29', notes: ['Creator : « Voir le détail » ouvre la fiche en pleine page (retour au même endroit), même présentation que dans Mes listes ; les mots-clés sont déplacés dans cette fiche.'] },
   { v: '1.69.5', date: '2026-11-29', notes: ['Mes listes : une unité s\'ouvre en pleine page (bouton retour), caractéristiques en cases lisibles, un bloc par profil (ex. Rubricae : Rubric Marine + Aspiring Sorcerer), armes en tableaux alignés (Tir / Mêlée).', 'Import : la ligne « Exporté avec… » de l\'appli officielle est ignorée.'] },
