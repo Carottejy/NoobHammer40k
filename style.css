@@ -82,7 +82,7 @@ select option.dead{color:#888}
 
 .chk{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-weight:400}.chk input{width:auto;margin-top:3px}
 .kws{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-.kws .kw{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--chip,#2a2f3a);color:inherit;opacity:.85;border:1px solid rgba(128,128,128,.35)}
+.kws .kw{font-size:11px;padding:1px 7px;border-radius:10px;background:#14262f;color:var(--info);border:1px solid #28485a}
 
 /* Règles */
 .rgrp { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 2px 6px; }
@@ -151,7 +151,7 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 8px; }
 .card.dragover{outline:2px solid #c9a227;background:rgba(201,162,39,.12)}
 .stb{display:flex;gap:6px;flex-wrap:wrap}
 .stc{display:flex;flex-direction:column;align-items:stretch;min-width:48px;flex:1;text-align:center;border-radius:6px;overflow:hidden}
-.stc span{background:#3a3a3a;color:#eee;font-size:.72rem;font-weight:700;padding:2px 0;letter-spacing:.04em}
+.stc span{background:#2b5a78;color:#e6f3fb;font-size:.72rem;font-weight:700;padding:2px 0;letter-spacing:.04em}
 .stc b{background:#f2efe6;color:#111;font-size:1.15rem;padding:6px 0}
 .wtb{width:100%;border-collapse:collapse;font-size:.85rem;table-layout:auto}
 .wtb th{font-size:.7rem;color:var(--mut,#999);text-align:center;font-weight:600;padding:2px 4px;border-bottom:1px solid #444}

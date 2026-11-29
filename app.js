@@ -1726,7 +1726,7 @@
       if (d.pc && d.pc.w.length) h += `<label style="margin-top:8px">Équipements payants (quantité)</label>${d.pc.w.map((w, j) => `<div class="row sp"><span>${wt(w[0])} <span class="muted">+${w[1]} pts</span></span><input type="number" inputmode="numeric" style="width:70px" data-bu="${e.k}" data-bg="${j}" value="${(e.wg || {})[j] || 0}"></div>`).join('')}`;
       if (wrRules(d).length) {
         wrFix(d, e);
-        h += `<label style="margin-top:8px">${L('Armes de base', 'Base weapons')}</label>${wBaseTable(d, e)}`;
+        h += `<label style="margin-top:8px">${L('Équipement', 'Wargear')}</label>${wBaseTable(d, e)}`;
         h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label>`;
         wrRules(d).forEach((r, ri) => {
           const txt = (d.wo || [])[r.i] || '';
@@ -1745,7 +1745,7 @@
           }
           h += '</div>';
         });
-      } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">Armes (décoche pour retirer)</label>${d.weapons.map((w, j) => `<label class="chk"><input type="checkbox" data-bu="${e.k}" data-bw="${j}" ${(e.woff || []).includes(j) ? '' : 'checked'}> ${wt(w.name)} <span class="muted">${esc(w.range)} · A${esc(w.A)} F${esc(w.S)} PA${esc(w.AP)} D:${esc(w.D)}${w.ab ? ' · ' + esc(w.ab) : ''}</span></label>`).join('')}`;
+      } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">${L('Équipement', 'Wargear')}</label>${wBaseTable(d, e)}`;
       if (!wrRules(d).length && (d.wo || []).length) h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>`;
     }
     return h + '</div></div>';
