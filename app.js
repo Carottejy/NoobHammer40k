@@ -42,7 +42,7 @@
     try { const st = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || 'null')); st.armies.forEach((x) => { if (x && typeof x.name === 'string') x.name = x.name.replace(/ \(autre appareil\)$/, ''); }); return st; } catch (e) { return defaults(); /* état corrompu */ }
   }
   let calcStash = null;
-  const doSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* stockage plein/bloqué */ } scheduleGameSave(); netPush(); syncSoon(); };
+  const doSave = () => { try { const lib = S.armies.filter((x) => !x.gameOf); if (lib.length) localStorage.setItem(KEY + '.backup', JSON.stringify({ at: Date.now(), armies: lib, rules: S.armyRules, strats: S.customStrats })); } catch (e) { /* ignoré */ } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* stockage plein/bloqué */ } scheduleGameSave(); netPush(); syncSoon(); };
   const save = () => { if (calcStash) { calcOutForce(); try { doSave(); } finally { calcInForce(); } } else doSave(); };
   const army = () => S.armies.find((a) => a.id === S.armyId) || null;
   const unit = () => { const a = army(); return a ? a.units.find((u) => u.id === S.play.unitId) || null : null; };
@@ -2309,7 +2309,13 @@
       const remote = (rows && rows[0] && rows[0].doc) || { v: 1, armies: {}, games: {} };
       remote.armies = remote.armies || {}; remote.games = remote.games || {};
       const L = syLocal(); const base = cfg.base || { armies: {}, games: {} };
-      const m = syMerge(L, remote, base);
+      let m = syMerge(L, remote, base);
+      /* garde-fou : une synchro ne doit jamais vider toutes les listes (stockage local perdu, autre appareil vide…) */
+      const nL = Object.keys(L.armies).length, nR = Object.keys(remote.armies).length;
+      if (!Object.keys(m.armies).length && (nL || nR) && !(SY.allowEmpty && Date.now() - SY.allowEmpty < 600000)) {
+        if (nR && !nL) m = { v: 1, armies: remote.armies, games: m.games, conflicts: 0 };
+        else throw new Error('Synchronisation annulée : elle aurait supprimé toutes tes listes. Exporte-les (JSON) avant de réessayer.');
+      }
       const mh = { armies: {}, games: {} }; ['armies', 'games'].forEach((k) => Object.keys(m[k]).forEach((i) => { mh[k][i] = syHash(m[k][i]); }));
       const same = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every((i) => b[i] && syHash(a[i]) === syHash(b[i])); };
       const changeLocal = !(same(m.armies, L.armies) && same(m.games, L.games));
@@ -3254,7 +3260,7 @@
     unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
     armyOpen(id) { const opening = S.ui.openArmy !== id; S.ui = Object.assign({}, S.ui, { openArmy: opening ? id : '', openUnit: '' }); const x = S.armies.find((y) => y.id === id); if (opening && x && !x.gameOf) { S.armyId = id; S.libId = id; } },
     armyEdit(id) { S.armyId = id; S.libId = id; S.editUnit = null; S.ui = Object.assign({}, S.ui, { importMsg: '' }); const a = S.armies.find((x) => x.id === id); if (a && a.build) actions.bReopen(); else { B.cm = 'edit'; bsave(); } S.tab = 'build'; },
-    armyDel(id) { const x = S.armies.find((y) => y.id === id); if (!x || !confirm('Supprimer l\'armée « ' + x.name + ' » ?')) return; S.customStrats = S.customStrats.filter((c) => c.armyId !== id); delete S.armyRules[id]; S.armies = S.armies.filter((y) => y.id !== id); if (B.editId === id) B.editId = ''; if (S.ui.openArmy === id) S.ui = Object.assign({}, S.ui, { openArmy: '' }); if (S.armyId === id) S.armyId = libArmies()[0] ? libArmies()[0].id : null; },
+    armyDel(id) { const x = S.armies.find((y) => y.id === id); if (!x || !confirm('Supprimer l\'armée « ' + x.name + ' » ?')) return; SY.allowEmpty = Date.now(); S.customStrats = S.customStrats.filter((c) => c.armyId !== id); delete S.armyRules[id]; S.armies = S.armies.filter((y) => y.id !== id); if (B.editId === id) B.editId = ''; if (S.ui.openArmy === id) S.ui = Object.assign({}, S.ui, { openArmy: '' }); if (S.armyId === id) S.armyId = libArmies()[0] ? libArmies()[0].id : null; },
     renameArmy() { const a = army(); const n = prompt('Nouveau nom :', a.name); if (n) a.name = n; },
     addUnit() { const a = army(); const u = { id: uid(), name: 'Nouvelle unité', weapons: [], abilities: [] }; a.units.push(u); S.editUnit = u.id; },
     editUnit(id) { S.editUnit = id; },
