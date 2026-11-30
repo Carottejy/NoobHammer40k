@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.21';
+var APP_VERSION = '1.69.22';
 var APP_RELEASES = [
+  { v: '1.69.22', date: '2026-11-30', notes: ['Détachements : noms français alignés sur la 2e liste de correspondance (entrées sans conflit uniquement : 36 détachements, toutes factions).'] },
   { v: '1.69.21', date: '2026-11-30', notes: ['Noms français harmonisés d\'après ta liste : missions (Éliminer l\'adversaire, Assassiner, Nettoyer, Pas de prisonniers…), stratagèmes (Courage insensé, État d\'alerte, Arrivée précipitée, Fumigènes), aptitudes (Destruction fatale, Insensible à la douleur, Discrétion, Pont de tir, Frappe en premier), armes (Touches fatales, À risque), détachements, Transport assigné, Tyran des Ruches.'] },
   { v: '1.69.20', date: '2026-11-30', notes: ['Après sauvegarde, plus d\'encart de liste en haut : la liste s\'ouvre directement, avec ← Mes listes et les boutons ✏️ 📄 TTS 🗑️ sur une ligne.'] },
   { v: '1.69.19', date: '2026-11-30', notes: ['Creator : détachements en liste (case + nom + points) avec un bouton 📖 de détail par détachement.'] },
