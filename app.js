@@ -1250,6 +1250,13 @@
   }
 
   /* ----- PDF : extraction du texte (pdf.js embarqué, hors ligne) ----- */
+  /* scripts volumineux chargés à la demande (export PDF, export TTS, règles FR) */
+  const LAZY = { ArmyPdf: 'pdfexport.js', TtsExport: 'tts-export.js', RULES11: 'rules11.js' };
+  const lazyP = {};
+  function lazy(name) {
+    if (window[name] || (name === 'RULES11' && typeof RULES11 !== 'undefined')) return Promise.resolve();
+    return lazyP[name] || (lazyP[name] = loadScript(LAZY[name] + '?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')).catch((e) => { delete lazyP[name]; throw e; }));
+  }
   function loadScript(src) {
     return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('chargement de ' + src + ' impossible')); document.head.appendChild(el); });
   }
@@ -2333,7 +2340,8 @@
       if (typeof RULES11_EN !== 'undefined') return RULES11_EN;
       if (!rulesEnLoading) { rulesEnLoading = true; const sc = document.createElement('script'); sc.src = 'rules11en.js?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''); sc.onload = () => { rulesEnLoading = false; render(); }; sc.onerror = () => { rulesEnLoading = false; }; document.head.appendChild(sc); }
     }
-    return (typeof RULES11 !== 'undefined' && RULES11) || [];
+    if (typeof RULES11 === 'undefined') { lazy('RULES11').then(() => render()).catch(() => {}); return []; }
+    return RULES11 || [];
   }
   function viewRules() {
     const R = rulesSrc();
@@ -3437,9 +3445,10 @@
     bReopen() { const a = army(); if (!a || !a.build) return; const b = JSON.parse(JSON.stringify(a.build)); Object.assign(B, bdef(), b, { cm: 'build', editId: a.id, fold: { wl: true, set: true, ch: true, det: true, add: true }, open: null, q: '', msg: '' }); bsave(); },
     armyNew() { actions.bNew(); S.tab = 'build'; },
     impTab(v) { S.ui = Object.assign({}, S.ui, { impTab: v }); },
-    armyPdf(id) {
-      const a = S.armies.find((x) => x.id === id); if (!a || !window.ArmyPdf) return;
+    async armyPdf(id) {
+      const a = S.armies.find((x) => x.id === id); if (!a) return;
       try {
+        await lazy('ArmyPdf');
         const bytes = ArmyPdf.build(a, S.armyRules[a.id] || [], S.customStrats.filter((s) => s.armyId === a.id)); const el = document.createElement('a');
         el.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); el.download = (a.name || 'armee').replace(/[^\w\-À-ÿ ]+/g, '').trim().replace(/\s+/g, '_') + '.pdf';
         document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
@@ -3487,9 +3496,10 @@
     },
     fbKind(v) { FB.kind = v === 'idee' ? 'idee' : 'bug'; FB.ok = ''; FB.err = ''; },
     async armyTts(id) {
-      const a = S.armies.find((x) => x.id === id); if (!a || !window.TtsExport || TT.busy) return;
+      const a = S.armies.find((x) => x.id === id); if (!a || TT.busy) return;
       TT = { id, busy: true, errs: null, warns: [], json: '', data: null, name: a.name, units: 0, err: '', msg: '' }; render();
       try {
+        await lazy('TtsExport');
         const r = TtsExport.build(await TtsExport.prepare(a, Wahap, { lang: Wahap.lang }));
         if (r.errors.length) TT = Object.assign(TT, { busy: false, errs: r.errors });
         else { const so = TtsExport.savedObject(r.data, r.json); download(so.fileName, so.content); TT = Object.assign(TT, { busy: false, warns: r.warnings, json: r.json, data: r.data, units: r.data.units.length, msg: 'Fichier « ' + so.fileName + ' » téléchargé.' }); }
@@ -3686,6 +3696,7 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncRun(false); });
   render();
+  if (!window.UNIT_IMG) window.__imgReady = () => { window.__imgReady = null; render(); };
   setTimeout(() => syncRun(false), 800);
   setTimeout(() => frLoad(true), 1500);
   setInterval(() => { if (document.visibilityState === 'visible') frLoad(true); }, 20000);

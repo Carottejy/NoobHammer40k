@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.46';
+var APP_VERSION = '1.69.47';
 var APP_RELEASES = [
+  { v:'1.69.47', date:'2026-11-30', notes:['Démarrage plus rapide : exports PDF/TTS et règles chargés à la demande, images en arrière-plan ; mises à jour en arrière-plan (cache instantané)'] },
   { v:'1.69.46', date:'2026-11-30', notes:['Nettoyage : fichiers et code inutilisés supprimés, historique complet déplacé dans CHANGELOG.md (démarrage plus léger)'] },
   { v:'1.69.45', date:'2026-11-30', notes:['Listes importées (PDF, texte, JSON…) : ouvertes dans le même Creator que les autres listes (si toutes les unités sont reconnues dans la base)'] },
   { v:'1.69.44', date:'2026-11-30', notes:['Creator : encart « Seigneur de bataille » replié par défaut'] },
