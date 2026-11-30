@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.56';
+var APP_VERSION = '1.69.57';
 var APP_RELEASES = [
+  { v:'1.69.57', date:'2026-11-30', notes:['Votann : titre du détachement « Arsenal de Feu de l\'Âtre » corrigé et texte du stratagème « Munitions à retardement » rétabli ; Tyranides : stratagème « Adaptations hypersensorielles » corrigé'] },
   { v:'1.69.56', date:'2026-11-30', notes:['Rejoindre une partie : texte d\'intro et champ pseudo retirés (le nom de joueur de l\'accueil est utilisé)'] },
   { v:'1.69.55', date:'2026-11-30', notes:['Batailles : les 3 boutons de création ont le même style'] },
   { v:'1.69.54', date:'2026-11-30', notes:['Batailles : bouton Exporter supprimé'] },
