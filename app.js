@@ -1009,7 +1009,7 @@
     return `<div class="card"><h2>Mes batailles</h2>
       ${S.ui.gameMsg ? `<div class="note">${esc(S.ui.gameMsg)}</div>` : ''}
       ${l.map((g) => { const i = gameInfo(g); return `<div class="unit-item col"><div><b>${esc(i.title)}</b>${g.id === S.gameId ? ' <span class="tag">en cours</span>' : ''}<div class="muted">${i.date}${i.score ? ' · score ' + i.score : ' · pas de score'}</div><div class="muted">${esc(i.lists)}</div></div>
-        <div class="row"><button class="btn small" data-act="gameLoad" data-val="${g.id}">Ouvrir</button><button class="btn small ghost" data-act="gameExport" data-val="${g.id}">Exporter</button><button class="btn small ghost" data-act="gameRename" data-val="${g.id}">Renommer</button><button class="btn small danger" data-act="gameDel" data-val="${g.id}">Suppr.</button></div></div>`; }).join('') || '<p class="muted" style="margin-top:8px">Aucune bataille. Crée ta première bataille ci-dessus.</p>'}</div>`;
+        <div class="row"><button class="btn small" data-act="gameLoad" data-val="${g.id}">Ouvrir</button><button class="btn small ghost" data-act="gameRename" data-val="${g.id}">Renommer</button><button class="btn small danger" data-act="gameDel" data-val="${g.id}">Suppr.</button></div></div>`; }).join('') || '<p class="muted" style="margin-top:8px">Aucune bataille. Crée ta première bataille ci-dessus.</p>'}</div>`;
   }
 
   /* ----- Armée ----- */
@@ -3342,10 +3342,6 @@
       S.ui.gameMsg = 'Partie supprimée.';
     },
     gameRename(id) { const l = readGames(); const g = l.find((x) => x.id === id); if (!g) return; const n = prompt('Nouveau nom :', gameInfo(g).title); if (!n) return; g.name = n; g.named = true; if (writeGames(l) && S.gameId === id) S.gameName = n; },
-    gameExport(id) {
-      const g = readGames().find((x) => x.id === id); if (!g) return;
-      download('noobammer-partie-' + g.name.replace(/[^\w\-]+/g, '_').slice(0, 40) + '.json', JSON.stringify({ noobammerGame: 1, name: g.name, at: g.at, state: g.state }));
-    },
     toggleKw(k) { const a = S.play.target.kw; const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); },
     gmUndo() {
       const h = S.gh || []; const z = h.pop(); if (!z) return;
