@@ -27,7 +27,6 @@ textarea { min-height: 96px; font-family: ui-monospace, Menlo, Consolas, monospa
 label { display: block; font-size: .8rem; color: var(--muted); margin: 0 0 3px; }
 .grid { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
 .grid.g2 { grid-template-columns: repeat(2, 1fr); }
-.grid.g4 { grid-template-columns: repeat(4, 1fr); }
 .step { border-left: 4px solid var(--accent); padding: 6px 10px; margin: 0 0 10px; background: var(--panel2); border-radius: 0 10px 10px 0; }
 .step .t { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .step .big { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }

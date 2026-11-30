@@ -1888,8 +1888,6 @@
     if (open && !isPC()) h += bUnitOptions(f, e, d);
     return h + '</div></div>';
   }
-  /* Texte YellowScribe (format application GW, noms anglais) depuis l'armée courante */
-  const ysState = { loading: false, err: '' };
   function bBuildArmy(rid) {
     const f = bfac(); const ix = Wahap.index();
     const idmap = {}; const units = B.units.map((e) => {
@@ -3255,11 +3253,6 @@
     dbPage(v) { dbs.page = (dbs.page || 0) + (+v || 0); window.scrollTo(0, 0); },
     dbKw(v) { const d = dbs.unit; dbs.mode = 'units'; if (d) dbs.fac = d.fac; dbs.kw = v; dbs.q = ''; dbs.unit = null; },
     dbOpen(id) { dbs.msg = ''; dbs.hist = []; Wahap.unit(id).then((u) => { dbs.unit = u; render(); }).catch((e) => { dbs.msg = e.message; render(); }); },
-    dbTarget() {
-      const d = dbs.unit; if (!d) return; const u = Wahap.toApp(d, uid);
-      Object.assign(S.play.target, targetFrom({ base: u, leaders: [], keywords: u.keywords.concat(u.factionKw), abilities: u.abilities, nowModels: 1 })); S.play.targetUnitId = null;
-      dbs.msg = `Cible réglée sur « ${u.name} » (1 figurine : ajuste l'effectif dans la section Cible de l'écran Partie).`;
-    },
     dbAdd() { const a = army(); const d = dbs.unit; if (!a || !d) return; const u = Wahap.toApp(d, uid); a.units.push(u); dbs.msg = `« ${u.name} » ajoutée à « ${a.name} » (points non renseignés).`; },
     dbAddStrats() {
       const a = army(); const f = Wahap.cached(dbs.detFac); const d = f && f.detachments.find((x) => x.id === dbs.det); if (!a || !d) return;
@@ -3268,7 +3261,6 @@
     bRetry() { B.err = ''; B.facErr = ''; B.loading = false; B.facLoad = false; },
     bGrp(v) { B.grp = v; bsave(); },
     bFold(id) { B.fold[id] = /^u/.test(id) && B.fold[id] === undefined ? false : !B.fold[id]; bsave(); },
-    bFoldAll(v) { B.units.forEach((e) => { B.fold['u' + e.k] = !!v; }); bsave(); },
     bAdd(id) { const f = bfac(); const d = f && bdef1(f, id); if (!d) return; const k = uid(); B.units.push({ k, id, models: ((d.pc && d.pc.t.length && d.pc.t[0][1].length) ? d.pc.t[0][1][0][0] : 1), pts: 0, wg: {}, to: '', enh: '', woff: [], aoff: [] }); B.open = null; B.msg = ''; bsave(); },
     bOpen(k) { B.open = B.open === k ? null : k; if (isPC() && B.open) DSO = null; },
     bMove(v) { const [k, d] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = i + (+d); if (i < 0 || j < 0 || j >= B.units.length) return; const t = B.units[i]; B.units[i] = B.units[j]; B.units[j] = t; bsave(); },
@@ -3523,7 +3515,6 @@
     syMode(v) { SY.mode = v; SY.err = ''; SY.msg = ''; },
     syncIn() { syAuth('login'); },
     syncUp() { syAuth('signup'); },
-    syncNow() { syncRun(true); frLoad(true); },
     syncOff() { if (confirm('Te déconnecter sur cet appareil ? Tes données restent ici et dans ton compte.')) { sySet(null); SY.msg = 'Déconnecté.'; SY.err = ''; FR.friends = []; FR.incoming = []; FR.outgoing = []; FR.invites = []; FR.loaded = false; } },
   };  Object.keys(actions).filter((k) => /^gm/.test(k) && k !== 'gmUndo').forEach((k) => {
     const f = actions[k];
