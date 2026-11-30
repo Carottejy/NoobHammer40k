@@ -506,7 +506,7 @@
   const calcSel = (u, melee) => { const q = calcQty(u); return (u.weapons || []).map((w, i) => ({ w, i, q: +q[i] || 0 })).filter((x) => (x.w.type === 'melee') === melee && x.q > 0); };
   function weaponTable(u, weapons, melee) {
     const q = calcQty(u);
-    const ws = weapons.map((x) => ({ name: x.w.name + (x.w.from ? ' — ' + x.w.from : ''), range: String(x.w.range || '').replace(/"/g, ''), A: x.w.A, skill: x.w.skill, S: x.w.S, AP: x.w.AP, D: x.w.D, abilities: x.w.abilities, _i: x.i, _q: +q[x.i] || 0 }));
+    const ws = weapons.map((x) => Object.assign(wRow(x.w, x.w.name + (x.w.from ? ' — ' + x.w.from : '')), { _i: x.i, _q: +q[x.i] || 0 }));
     const qf = (w) => `<div class="counter wqc"><button class="chip" data-act="wq" data-val="${w._i}:-1">−</button><b>${w._q}</b><button class="chip" data-act="wq" data-val="${w._i}:1">+</button><span class="muted">dans l'unité</span></div>`;
     return wTable(ws, melee, qf);
   }
@@ -1084,6 +1084,14 @@
     if (fnp) c.push(['FNP', fnp + '+']);
     return `<div class="stb${compact ? ' c3' : ''}">${c.filter((x) => x[1] !== '' && x[1] != null).map(([k, v]) => `<div class="stc"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.inv ? `<div class="muted" style="margin-top:2px">Invulnérable ${esc(p.inv)}++</div>` : ''}`;
   };
+  /* armes : ligne normalisée, séparation tir / mêlée, carte « Armes » — un seul chemin pour fiches, listes, Creator et Calculs */
+  const wRow = (w, name) => ({ name: name == null ? w.name : name, range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || w.abilities || '', type: w.type });
+  const wSplit = (ws) => { const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'); return [rg, ws.filter((w) => !rg.includes(w))]; };
+  const wCard = (ws, loc) => {
+    if (!ws.length) return '';
+    const [rg, ml] = wSplit(ws), lb = (fr, en) => (loc ? L(fr, en) : fr);
+    return `<div class="card"><h2>${lb('Armes', 'Weapons')} (${ws.length})</h2>${rg.length ? `<div style="font-weight:600;margin:4px 0">${lb('Tir', 'Ranged')}</div>` + wTable(rg, false) : ''}${ml.length ? `<div style="font-weight:600;margin:8px 0 4px">${lb('Mêlée', 'Melee')}</div>` + wTable(ml, true) : ''}</div>`;
+  };
   const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
   function unitPage(a, u, act, extra, noBack) {
@@ -1100,8 +1108,7 @@
     if ((u.keywords || []).length) main += `<div class="kws" style="margin-top:10px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
     h += unitHead(img, main);
     h += (extra || '') + '</div>';
-    const rg = ws.filter((w) => w.range !== 'Mêlée' && w.type !== 'melee'), ml = ws.filter((w) => !rg.includes(w));
-    if (ws.length) h += `<div class="card"><h2>Armes (${ws.length})</h2>${rg.length ? '<div style="font-weight:600;margin:4px 0">Tir</div>' + wTable(rg, false) : ''}${ml.length ? '<div style="font-weight:600;margin:8px 0 4px">Mêlée</div>' + wTable(ml, true) : ''}</div>`;
+    h += wCard(ws, false);
     if (u.equipment || (u.options || []).length || u.ptsNote) h += `<div class="card"><h2>Équipement et options</h2>${u.equipment ? `<div class="muted">${esc(u.equipment)}</div>` : ''}${(u.options || []).length ? `<div class="muted">Options choisies : ${u.options.map(esc).join(' · ')}</div>` : ''}${u.ptsNote ? `<div class="muted">${esc(u.ptsNote)}</div>` : ''}</div>`;
     if (ab.length) h += `<div class="card"><h2>Aptitudes (${ab.length})</h2>${ab.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>`;
     if (!hasStat && !ws.length && !ab.length) h += '<div class="card"><div class="muted">Aucun profil enregistré pour cette unité.</div></div>';
@@ -1229,6 +1236,24 @@
   }
 
   /* ----- PDF : extraction du texte (pdf.js embarqué, hors ligne) ----- */
+  /* fenêtres modales : une seule mécanique (création, Échap, fermeture, remplacement) pour l'image, les règles et le détail de calcul */
+  const Modal = (() => {
+    const cur = {};
+    /* onClick(e, close) : retourne false pour ignorer le clic ; par défaut tout clic ferme */
+    function open(cls, html, o) {
+      o = o || {}; const id = o.id || cls;
+      if (cur[id]) cur[id]();
+      const el = document.createElement('div'); el.className = cls; if (o.id) el.id = o.id; el.innerHTML = html;
+      const close = () => { el.remove(); document.removeEventListener('keydown', key); delete cur[id]; };
+      const key = (e) => { if (e.key === 'Escape') close(); };
+      el.addEventListener('click', (e) => { if (!o.onClick || o.onClick(e, close) !== false) { if (!o.onClick) close(); } });
+      document.addEventListener('keydown', key); cur[id] = close; document.body.appendChild(el);
+      return { el, close };
+    }
+    /* feuille du bas pilotée par l'état (calcul) : fond cliquable + bouton Fermer */
+    const sheet = (inner, closeAct) => `<div class="zoomov" style="align-items:flex-end;cursor:default"><div data-act="${closeAct}" style="position:absolute;inset:0"></div><div class="rpop-box" style="max-width:640px;margin:0 auto;position:relative">${inner}<button class="btn" style="width:100%;margin-top:10px" data-act="${closeAct}">Fermer</button></div></div>`;
+    return { open, sheet };
+  })();
   /* scripts volumineux chargés à la demande (export PDF, export TTS, règles FR) */
   const LAZY = { ArmyPdf: 'pdfexport.js', TtsExport: 'tts-export.js', RULES11: 'rules11.js' };
   const lazyP = {};
@@ -1641,7 +1666,7 @@
   /* caractéristiques + surcoût d'un élément d'option d'armement */
   /* quantités des armes de base (d'après « Équipement » de la fiche), ajustées selon les options choisies */
   const wrBaseQty = (d, e) => Loadout.baseQty({ n: wrNum(e), loadout: d.loadout, base: wrBase(d), all: d.weapons || [], rules: wrRules(d), sel: (ri) => wrSel(e, ri), T: T0 });
-  const wTables = (arr) => { const ws = arr.map((w) => ({ name: (w.q != null ? '' : '') + T0(w.name).split(/\s+[–-]\s+/)[0] + (w.q != null ? ' (' + w.q + ')' : '') + (/\s[–-]\s/.test(T0(w.name)) ? ' – ' + T0(w.name).split(/\s+[–-]\s+/).slice(1).join(' – ') : ''), range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || w.abilities || '', type: w.type })); const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'), ml = ws.filter((w) => !rg.includes(w)); return (rg.length ? wTable(rg, false) : '') + (ml.length ? wTable(ml, true) : ''); };
+  const wTables = (arr) => { const [rg, ml] = wSplit(arr.map((w) => wRow(w, T0(w.name).split(/\s+[–-]\s+/)[0] + (w.q != null ? ' (' + w.q + ')' : '') + (/\s[–-]\s/.test(T0(w.name)) ? ' – ' + T0(w.name).split(/\s+[–-]\s+/).slice(1).join(' – ') : '')))); return (rg.length ? wTable(rg, false) : '') + (ml.length ? wTable(ml, true) : ''); };
   const wBaseTable = (d, e) => { const q = wrBaseQty(d, e); const nk2 = (x) => wbn(String(x).split(/\s+[–-]\s+/)[0]); const ws = []; q.forEach((it) => { (d.weapons || []).filter((w) => nk2(w.e || w.name) === wbn(it.key || it.name) || nk2(w.name) === nk2(it.name)).forEach((w, i) => ws.push(Object.assign({}, w, { q: i === 0 ? it.q : null }))); }); return wTables(ws); };
   const wrItemInfo = (d, it) => {
     const ws = it.w ? (d.weapons || []).filter((w) => wbn(w.e || w.name) === it.w) : [];
@@ -1777,11 +1802,7 @@
     B.msg = rd || ru ? `Chapitre « ${chLabel() || 'tous'} » : ${rd} détachement(s) et ${ru} unité(s) retiré(s) car non permis.` : '';
   }
   const dsStats = (d, compact) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '', compact)}</div>`).join(''); };
-  const dsWeapons = (d) => {
-    const ws = (d.weapons || []).map((w) => ({ name: T0(w.name), range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || '', type: w.type }));
-    const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'), ml = ws.filter((w) => !rg.includes(w));
-    return ws.length ? `<div class="card"><h2>${L('Armes', 'Weapons')} (${ws.length})</h2>${rg.length ? `<div style="font-weight:600;margin:4px 0">${L('Tir', 'Ranged')}</div>` + wTable(rg, false) : ''}${ml.length ? `<div style="font-weight:600;margin:8px 0 4px">${L('Mêlée', 'Melee')}</div>` + wTable(ml, true) : ''}</div>` : '';
-  };
+  const dsWeapons = (d) => wCard((d.weapons || []).map((w) => wRow(w, T0(w.name))), true);
   /* fiche d'une unité du Creator : bouton qui ouvre la même fiche pleine page que dans Mes listes */
   let DSO = null;
   function dsInline(f, d0) {
@@ -2906,7 +2927,7 @@
     else if (kind === 'enh' && b.enh) { const a = b.enh; h = `<h2>${wt(a.name)}</h2><div class="muted">${esc(a.cost)} pts${b.det ? ' · ' + wt(b.det.name) : ''}</div><div>${wt(a.text)}</div>`; }
     else if (kind === 'doc' && b.doc) { h = `<h2>${wt(b.doc.name)}</h2><div>${wt(b.doc.text)}</div>`; }
     else return '';
-    return `<div class="zoomov" style="align-items:flex-end;cursor:default"><div data-act="calcShowClose" style="position:absolute;inset:0"></div><div class="rpop-box" style="max-width:640px;margin:0 auto;position:relative">${h}<button class="btn" style="width:100%;margin-top:10px" data-act="calcShowClose">Fermer</button></div></div>`;
+    return Modal.sheet(h, 'calcShowClose');
   }
   function viewCalcTarget() { return viewCalcTarget0() + calcViewBox(); }
   function viewCalcTarget0() {
@@ -3229,11 +3250,8 @@
     bReset() { if (confirm('Vider la liste en cours ?')) { B.units = []; B.dets = []; B.open = null; bsave(); } },
     imgZoom(v, el) {
       const list = String((el && el.dataset.big) || '').split('|').filter(Boolean); if (!list.length) return;
-      const o = document.createElement('div'); o.className = 'zoomov'; o.innerHTML = '<img alt="" referrerpolicy="no-referrer"><span class="zoomx">✕</span>';
-      const im = o.querySelector('img'); im.onerror = () => { const n = list.shift(); if (n) im.src = n; else im.onerror = null; }; im.src = list.shift();
-      const close = () => { o.remove(); document.removeEventListener('keydown', esc2); };
-      const esc2 = (e) => { if (e.key === 'Escape') close(); };
-      o.addEventListener('click', close); document.addEventListener('keydown', esc2); document.body.appendChild(o);
+      const m = Modal.open('zoomov', '<img alt="" referrerpolicy="no-referrer"><span class="zoomx">✕</span>');
+      const im = m.el.querySelector('img'); im.onerror = () => { const n = list.shift(); if (n) im.src = n; else im.onerror = null; }; im.src = list.shift();
     },
     bCreate() { const a = bBuildArmy(); Object.assign(B, bdef()); B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: `Armée « ${a.name} » enregistrée : ${a.units.length} unité(s), ${a.total.points} pts.`, showImport: false, openArmy: a.id }); bsave(); },
     gameClose() {
@@ -3526,17 +3544,17 @@
     });
   }
   function rulePop(sec, term) {
-    let o = document.getElementById('rpop'); if (o) o.remove();
     const f = rlSecOf(sec); if (!f) return;
-    o = document.createElement('div'); o.id = 'rpop'; o.className = 'rpop';
     const t = term ? [rnorm(term)] : [];
-    o.innerHTML = `<div class="rpop-box"><div class="row sp"><div class="muted" style="font-size:.78rem">${esc(f.c.n)} · ${esc(f.c.t)}</div><button class="btn small ghost" data-rclose="1">✕</button></div><h3 style="margin:6px 0"><span class="rn">${esc(f.s.n)}</span> ${esc(f.s.t)}</h3>${rBody(f.s.p, t)}<div class="row" style="margin-top:10px"><button class="btn small ghost grow" data-rgo="${esc(f.s.n)}">📖 Ouvrir dans Règles</button></div></div>`;
-    o.addEventListener('click', (e) => {
-      const ln = e.target.closest('[data-rule]'); if (ln) { e.preventDefault(); rulePop(ln.dataset.rule, ln.dataset.term); return; }
-      if (e.target === o || e.target.closest('[data-rclose]')) { o.remove(); return; }
-      const g = e.target.closest('[data-rgo]'); if (g) { const n = g.dataset.rgo; o.remove(); RS.q = ''; const cn = f.c.n; RS.open['c' + cn] = true; S.tab = 'rules'; render(); setTimeout(() => { const el = document.getElementById('r' + n.replace(/\./g, '_')); if (el) el.scrollIntoView(); }, 30); }
+    const m = Modal.open('rpop', `<div class="rpop-box"><div class="row sp"><div class="muted" style="font-size:.78rem">${esc(f.c.n)} · ${esc(f.c.t)}</div><button class="btn small ghost" data-rclose="1">✕</button></div><h3 style="margin:6px 0"><span class="rn">${esc(f.s.n)}</span> ${esc(f.s.t)}</h3>${rBody(f.s.p, t)}<div class="row" style="margin-top:10px"><button class="btn small ghost grow" data-rgo="${esc(f.s.n)}">📖 Ouvrir dans Règles</button></div></div>`, {
+      id: 'rpop',
+      onClick: (e, close) => {
+        const ln = e.target.closest('[data-rule]'); if (ln) { e.preventDefault(); rulePop(ln.dataset.rule, ln.dataset.term); return; }
+        if (e.target === m.el || e.target.closest('[data-rclose]')) { close(); return; }
+        const g = e.target.closest('[data-rgo]'); if (g) { const n = g.dataset.rgo; close(); RS.q = ''; const cn = f.c.n; RS.open['c' + cn] = true; S.tab = 'rules'; render(); setTimeout(() => { const el = document.getElementById('r' + n.replace(/\./g, '_')); if (el) el.scrollIntoView(); }, 30); }
+      }
     });
-    document.body.appendChild(o); linkRules(o.querySelector('.rpop-box'));
+    linkRules(m.el.querySelector('.rpop-box'));
   }
   /* Déplacement des unités par glisser-déposer (poignée ⠿) */
   (() => {
