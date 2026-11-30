@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.43';
+var APP_VERSION = '1.69.44';
 var APP_RELEASES = [
+  { v:'1.69.44', date:'2026-11-30', notes:['Creator : encart « Seigneur de bataille » replié par défaut'] },
   { v:'1.69.43', date:'2026-11-30', notes:['Creator : points et nombre d\'unités dans un encart en haut, « Seigneur de bataille » en encart repliable, boutons Tout replier / déplier retirés'] },
   { v:'1.69.42', date:'2026-11-30', notes:['PC : Creator en 3 colonnes (réglages / unités / fiche ou options d\'équipement), sans bouton retour sur la fiche','PC : boutons d\'action de la liste alignés à gauche, à droite du bouton retour'] },
   { v:'1.69.41', date:'2026-11-30', notes:['PC : liste d\'armée ouverte, fiche d\'unité à droite sans bouton retour'] },
