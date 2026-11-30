@@ -2359,7 +2359,9 @@
   const cloud = () => (window.NH_CLOUD && NH_CLOUD.url && NH_CLOUD.key ? { url: NH_CLOUD.url.replace(/\/+$/, ''), key: NH_CLOUD.key } : null);
   const syCfg = () => { try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; } };
   const sySet = (c) => { try { if (c) localStorage.setItem(SKEY, JSON.stringify(c)); else localStorage.removeItem(SKEY); } catch (e) { /* ignoré */ } };
-  const syHash = (o) => { const s = JSON.stringify(o); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h) + ':' + s.length; };
+  /* empreinte indépendante de l'ordre des clés (le serveur jsonb les réordonne : sinon une suppression locale était prise pour une modification distante et l'élément revenait) */
+  const syCanon = (o) => (Array.isArray(o) ? '[' + o.map(syCanon).join(',') + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).sort().filter((k) => o[k] !== undefined).map((k) => JSON.stringify(k) + ':' + syCanon(o[k])).join(',') + '}' : JSON.stringify(o));
+  const syHash = (o) => { const s = syCanon(o); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h) + ':' + s.length; };
   const syErr = (j, st) => {
     const m = String((j && (j.msg || j.error_description || j.message || j.error)) || '');
     if (/invalid login/i.test(m)) return 'Email ou mot de passe incorrect.';
@@ -2439,7 +2441,9 @@
       const rows = await syReq('/rest/v1/sync_docs?select=doc&user_id=eq.' + cfg.s.uid, {}, tok);
       const remote = (rows && rows[0] && rows[0].doc) || { v: 1, armies: {}, games: {} };
       remote.armies = remote.armies || {}; remote.games = remote.games || {};
-      const L = syLocal(); const base = cfg.base || { armies: {}, games: {} };
+      const L = syLocal();
+      if (cfg.hv !== 2) { /* anciennes empreintes (autre méthode de calcul) : listes → base vide ; batailles → base = état distant, pour qu'une suppression locale soit bien prise en compte */ cfg.base = { armies: {}, games: {} }; Object.keys(remote.games).forEach((i) => { cfg.base.games[i] = syHash(remote.games[i]); }); cfg.seen = { armies: {}, games: {} }; }
+      const base = cfg.base || { armies: {}, games: {} };
       let m = syMerge(L, remote, base, cfg.seen);
       /* garde-fou : une synchro ne doit jamais vider toutes les listes (stockage local perdu, autre appareil vide…) */
       const nL = Object.keys(L.armies).length, nR = Object.keys(remote.armies).length;
@@ -2454,7 +2458,7 @@
       if (changeRemote) { cfg.seen = cfg.seen || { armies: {}, games: {} }; ['armies', 'games'].forEach((k) => Object.keys(mh[k]).forEach((i) => { const a0 = (cfg.seen[k][i] || []).filter((x) => x !== mh[k][i]); a0.push(mh[k][i]); cfg.seen[k][i] = a0.slice(-8); })); sySet(cfg); }
       if (changeRemote) await syReq('/rest/v1/sync_docs?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: cfg.s.uid, doc: { v: 1, armies: m.armies, games: m.games }, updated_at: new Date().toISOString() }) }, tok);
       if (changeLocal) { SY.chg = true; SY.applying = true; syApply(m); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignoré */ } SY.applying = false; }
-      cfg.base = mh; cfg.last = Date.now(); sySet(cfg);
+      cfg.base = mh; cfg.hv = 2; cfg.last = Date.now(); sySet(cfg);
       SY.err = ''; SY.msg = (changeLocal || changeRemote ? 'Synchronisé : ' + (changeLocal ? 'données reçues' : '') + (changeLocal && changeRemote ? ' et ' : '') + (changeRemote ? 'données envoyées' : '') : 'Déjà à jour') + (m.conflicts ? ' · ' + m.conflicts + ' conflit(s) : les deux versions ont été conservées' : '') + '.';
     } catch (e) { SY.applying = false; SY.err = e.message || 'Échec de la synchronisation.'; SY.msg = ''; }
     SY.busy = false; if (manual || SY.err || SY.chg) render(); SY.chg = false;
