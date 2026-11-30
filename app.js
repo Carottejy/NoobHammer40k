@@ -2883,7 +2883,12 @@
     return { plain, best };
   }
   /* unité cible effective : escouade + meneur + appui choisis */
-  function calcTgtEff(tu) {
+  function calcTgtSized(tu) {
+    const z = (tu.sizes || []).find((x) => x[0] === CALC.tgtN) || (tu.sizes || [])[0];
+    return z ? Object.assign({}, tu, { models: String(z[0]), pts: z[1] }) : tu;
+  }
+  function calcTgtEff(tu0) {
+    const tu = calcTgtSized(tu0);
     const att = [['tgtLeader', 'leader'], ['tgtSupport', 'support']].map(([k]) => CALC.tgtUnits.find((x) => x.id === CALC[k])).filter(Boolean).map((l) => Object.assign({}, l, { attachedTo: tu.id, models: '1', cur: null }));
     return eff({ units: [tu].concat(att) }, tu);
   }
@@ -2891,22 +2896,41 @@
     return CALC.tgtUnits.filter((l) => l.id !== tu.id && l.leadsIds.includes(tu.wid) && (l.isSupp ? 'support' : 'leader') === role);
   }
   function calcTgtRows() {
-    const tu = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (!tu || !CALC.atkUnits.length) return null;
-    const tee = calcTgtEff(tu); const t = targetFrom(tee); t.defRaw = []; (tee.abilities || []).forEach((ab) => { if (!isStructural(ab.name)) ptx(ab.text || '').forEach((it) => { if (it.side === 'def') t.defRaw.push({ it, ideal: false, def: true }); }); }); const melee = CALC.mode === 'fight'; t.inCover = !melee && CALC.cover; t.stealth = false;
-    const sig = [CALC.tgtUnit, CALC.atkFac, CALC.mode, CALC.cover, CALC.atkSize, CALC.atkCh, CALC.half, CALC.tgtLeader, CALC.tgtSupport, CALC.obj].join('|'); const opt = CALC.opt && CALC.opt.sig === sig ? CALC.opt : null;
+    const tu0 = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (!tu0 || !CALC.atkUnits.length) return null;
+    const tu = calcTgtSized(tu0); const tee = calcTgtEff(tu0); const t = targetFrom(tee); t.defRaw = []; (tee.abilities || []).forEach((ab) => { if (!isStructural(ab.name)) ptx(ab.text || '').forEach((it) => { if (it.side === 'def') t.defRaw.push({ it, ideal: false, def: true }); }); }); const melee = CALC.mode === 'fight'; t.inCover = !melee && CALC.cover; t.stealth = false;
+    const sig = [CALC.tgtUnit, CALC.tgtN, CALC.atkFac, CALC.mode, CALC.cover, CALC.atkSize, CALC.atkCh, CALC.half, CALC.tgtLeader, CALC.tgtSupport, CALC.obj].join('|'); const opt = CALC.opt && CALC.opt.sig === sig ? CALC.opt : null;
     const rows = CALC.atkUnits.filter((u) => !CALC.atkCh || !u.chap || u.chap === CALC.atkCh).map((u) => {
       const ctx0 = calcCtx(u, melee, t, null); const { raw } = calcBaseRaw(u); const r = calcUnitTotal(u, melee, t, raw, ctx0); if (!r) return null;
       const o = opt && opt.map[u.id]; return { u, r, o, score: o ? o.best.res.score : r.score };
     }).filter(Boolean).sort((x, y) => y.score - x.score);
     return { t, tu, rows, melee, opt, sig, tm: Math.max(1, parseInt(tu.models, 10) || 1) };
   }
-  function viewCalcTarget() {
+  const calcTuOptions = () => {
+    const q = Wahap.norm(CALC.tgtQ || '');
+    const us = CALC.tgtUnits.filter((u) => !q || Wahap.norm(u.name).includes(q) || u.id === CALC.tgtUnit);
+    return `<option value="">— choisir une unité${q ? ' (' + us.filter((u) => u.id !== CALC.tgtUnit || Wahap.norm(u.name).includes(q)).length + ')' : ''} —</option>` + us.map((u) => `<option value="${u.id}" ${CALC.tgtUnit === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('');
+  };
+  /* fenêtre de lecture d'un détachement / stratagème / amélioration / doctrine retenus par l'optimisation */
+  function calcViewBox() {
+    if (!CALC.view) return '';
+    const [uid2, kind] = String(CALC.view).split(':'); const o = CALC.opt && CALC.opt.map[uid2]; const b = o && o.best; if (!b) return '';
+    let h = '';
+    if (kind === 'det' && b.det) { const d = b.det; h = `<h2>${wt(d.name)}</h2>` + (d.abilities || []).map((a) => `<details class="note" open><summary><b>${wt(a.name)}</b></summary><div>${wt(a.text)}</div></details>`).join(''); }
+    else if (kind === 'strat' && b.strat) { const a = b.strat; h = `<h2>${wt(a.name)} <span class="muted">· ${esc(a.cp)} PC</span></h2><div class="muted">${esc(stType(a.type))}${b.det ? ' · ' + wt(b.det.name) : ''}</div><div>${wt(a.text)}</div>`; }
+    else if (kind === 'enh' && b.enh) { const a = b.enh; h = `<h2>${wt(a.name)}</h2><div class="muted">${esc(a.cost)} pts${b.det ? ' · ' + wt(b.det.name) : ''}</div><div>${wt(a.text)}</div>`; }
+    else if (kind === 'doc' && b.doc) { h = `<h2>${wt(b.doc.name)}</h2><div>${wt(b.doc.text)}</div>`; }
+    else return '';
+    return `<div class="zoomov" style="align-items:flex-end;cursor:default" data-act="calcShowClose"><div class="rpop-box" style="max-width:640px;margin:0 auto" onclick="event.stopPropagation()">${h}<button class="btn" style="width:100%;margin-top:10px" data-act="calcShowClose">Fermer</button></div></div>`;
+  }
+  function viewCalcTarget() { return viewCalcTarget0() + calcViewBox(); }
+  function viewCalcTarget0() {
     const ix = calcIx(); let h = '';
     h += '<div class="card"><h2>Cible</h2>';
     if (!ix) h += '<p class="muted">Chargement de la base…</p>';
     else {
       h += `<label>Codex de la cible</label>${facSel(ix, 'data-calctf', CALC.tgtFac, '— choisir un codex —')}`;
-      if (CALC.tgtFac && CALC.tgtUnits.length) h += `<label style="margin-top:8px">Unité cible</label><select data-calctu="1"><option value="">— choisir une unité —</option>${CALC.tgtUnits.map((u) => `<option value="${u.id}" ${CALC.tgtUnit === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`;
+      if (CALC.tgtFac && CALC.tgtUnits.length) h += `<label style="margin-top:8px">Unité cible</label><input type="text" data-calctq="1" placeholder="Filtrer par nom…" value="${esc(CALC.tgtQ || '')}" style="margin-bottom:6px"><select data-calctu="1">${calcTuOptions()}</select>`;
+      { const tz = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (tz && (tz.sizes || []).length > 1) { const cur = calcTgtSized(tz).models; h += `<label style="margin-top:8px">Effectif de la cible</label><div class="chips" style="margin:6px 0 4px">${tz.sizes.map((z) => chip(z[0] + ' fig. · ' + z[1] + ' pts', String(z[0]) === String(cur), `data-act="calcTgtN" data-val="${z[0]}"`)).join('')}</div>`; } }
       { const tu0 = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (tu0) [['leader', 'Meneur', 'tgtLeader'], ['support', 'Appui', 'tgtSupport']].forEach(([role, lab, k]) => { const os = calcTgtOptions(tu0, role); if (os.length) h += `<label style="margin-top:8px">${lab} attaché (optionnel)</label><select data-calcatt="1" data-key="${role}"><option value="">— aucun —</option>${os.map((u) => `<option value="${u.id}" ${CALC[k] === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`; }); }
       if (CALC.tgtLeader) h += `<label style="margin-top:8px">Objectif du classement</label><div class="chips" style="margin:6px 0 4px">${chip('Détruire toute la cible', CALC.obj !== 'leader', 'data-act="calcObj" data-val="pv"')}${chip('Tuer le meneur', CALC.obj === 'leader', 'data-act="calcObj" data-val="leader"')}</div>${CALC.obj === 'leader' ? '<p class="muted" style="margin:0">Les armes les plus efficaces contre l\'escorte tirent en premier ; Précision alloue ses touches critiques au meneur.</p>' : ''}`;
       const tu = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit);
@@ -2920,13 +2944,14 @@
     h += `<label>Effectif des unités</label><div class="chips" style="margin:0 0 6px">${chip('Minimum', CALC.atkSize === 'min', 'data-act="calcSize" data-val="min"')}${chip('Maximum', CALC.atkSize !== 'min', 'data-act="calcSize" data-val="max"')}</div></div>`;
     const r = calcTgtRows();
     if (!r) return h + '<p class="muted" style="text-align:center">Choisis une unité cible et un codex à classer.</p>';
-    h += `<div class="card"><h2>Classement — ${esc(Wahap.factionName(CALC.atkFac))} contre ${esc(r.tu.name)}${[CALC.tgtLeader, CALC.tgtSupport].map((id) => CALC.tgtUnits.find((x) => x.id === id)).filter(Boolean).map((x) => ' + ' + esc(x.name)).join('')}</h2><p class="muted">Dégâts attendus de l'unité entière (effectif choisi, meilleure configuration d'armement, aptitudes de l'unité), ${r.melee ? 'corps à corps après charge' : 'tir à l\'arrêt, à mi-portée'}.</p>`;
-    h += `<button class="btn ${r.opt ? 'ghost' : ''}" style="width:100%" data-act="calcOptimize" ${CALC.optBusy ? 'disabled' : ''}>${CALC.optBusy ? esc(CALC.tgtMsg || 'Optimisation…') : r.opt ? '🔄 Relancer l\'optimisation' : '⚙️ Chercher la meilleure combinaison'}</button><p class="muted" style="margin:6px 0 0">${r.opt ? 'Classement optimisé : pour chaque unité, meilleurs détachement, stratagème (1), amélioration (personnages) et doctrine, conditions supposées remplies.' : 'Optimiser teste tous les détachements du codex (règles, stratagèmes, améliorations) et les doctrines de combat.'}</p>`;
+    h += `<div class="card"><h2>Classement — ${esc(Wahap.factionName(CALC.atkFac))} contre ${esc(r.tu.name)}${[CALC.tgtLeader, CALC.tgtSupport].map((id) => CALC.tgtUnits.find((x) => x.id === id)).filter(Boolean).map((x) => ' + ' + esc(x.name)).join('')}</h2>`;
+    h += `<button class="btn ${r.opt ? 'ghost' : ''}" style="width:100%" data-act="calcOptimize" ${CALC.optBusy ? 'disabled' : ''}>${CALC.optBusy ? esc(CALC.tgtMsg || 'Optimisation…') : r.opt ? '🔄 Relancer l\'optimisation' : '⚙️ Chercher la meilleure combinaison'}</button>`;
     const cap = r.rows.length > 25 && !CALC.rankAll ? 20 : r.rows.length;
     r.rows.slice(0, cap).forEach((x, i) => {
       const sz = calcSize(x.u); const res = x.o ? x.o.best.res : x.r; const pts = sz.pts;
       const combo = x.o ? [x.o.best.det ? 'Détachement : ' + x.o.best.det.name : 'sans détachement', x.o.best.doc ? x.o.best.doc.name : '', x.o.best.strat ? 'Stratagème : ' + x.o.best.strat.name + ' (' + x.o.best.strat.cp + ' PC)' : '', x.o.best.enh ? 'Amélioration : ' + x.o.best.enh.name : ''].filter(Boolean) : [];
       h += `<details class="strat"><summary><div class="row sp"><span class="nm">${i === 0 ? '★ ' : ''}${esc(x.u.name)} <span class="muted">× ${sz.n}</span></span><span class="cp">${r.t.groups && CALC.obj === 'leader' && res.groupPv ? 'Meneur ≈ ' + res.leaderPv.toFixed(1) + ' / ' + r.t.groups.find((g) => g.leader).W + ' PV' : '≈ ' + res.total.toFixed(1) + ' PV'}</span></div><div class="muted">≈ ${Math.min(res.kills, r.tm).toFixed(1)} fig. tuée(s) sur ${r.tm}${pts ? ' · ' + pts + ' pts' : ''}${r.t.groups && CALC.obj === 'leader' ? ' · total ≈ ' + res.total.toFixed(1) + ' PV' : ''}${x.o ? ' · sans optimisation ≈ ' + (r.t.groups && CALC.obj === 'leader' ? x.r.leaderPv : x.r.total).toFixed(1) : ''}</div>${combo.length ? `<div style="margin-top:4px"><b>Meilleure combinaison</b> : ${combo.map(esc).join(' · ')}</div>` : ''}</summary>`;
+      if (x.o) { const bb = x.o.best; const lk = [bb.det ? ['det', 'Détachement : ' + bb.det.name] : null, bb.doc ? ['doc', bb.doc.name] : null, bb.strat ? ['strat', 'Stratagème : ' + bb.strat.name] : null, bb.enh ? ['enh', 'Amélioration : ' + bb.enh.name] : null].filter(Boolean); if (lk.length) h += `<div class="chips" style="margin:6px 0">${lk.map(([k, l]) => `<button class="chip" data-act="calcShow" data-val="${x.u.id}:${k}">📖 ${esc(l)}</button>`).join('')}</div>`; }
       if (res.cfg && res.cfg.length) h += `<div class="note"><b>Configuration retenue</b><br>${res.cfg.map(esc).join('<br>')}</div>`;
       res.lines.forEach((y) => {
         const e = y.e; h += `<div class="note"><b>${esc(y.w.name)}</b> <span class="muted">× ${y.n}${y.base ? '' : ' (option)'} · ${y.w.range === 'Mêlée' ? 'Mêlée' : esc(String(y.w.range))} · A${esc(y.w.A)} · ${esc(y.w.skill)} · F${esc(y.w.S)} · PA${esc(y.w.AP)} · D:${esc(y.w.D)}${y.w.abilities ? ' · ' + esc(y.w.abilities) : ''}</span>
@@ -3107,7 +3132,10 @@
       try { const f = await Wahap.faction(v); CALC.tgtUnits = f.units.filter((x) => x.fac === v).sort((a, b) => (Wahap.norm(a.name) < Wahap.norm(b.name) ? -1 : 1)).map(calcUnitFrom); CALC.tgtMsg = CALC.tgtUnits.length ? '' : 'Aucune unité dans ce codex.'; } catch (e) { CALC.tgtMsg = 'Chargement impossible (' + (e.message || 'erreur') + ').'; }
       render();
     },
-    calcTgtUnit(v) { CALC.tgtUnit = v; CALC.tgtLeader = ''; CALC.tgtSupport = ''; CALC.opt = null; },
+    calcTgtUnit(v) { CALC.tgtUnit = v; CALC.tgtN = 0; CALC.tgtLeader = ''; CALC.tgtSupport = ''; CALC.opt = null; },
+    calcTgtN(v) { CALC.tgtN = +v; CALC.opt = null; },
+    calcShow(v) { CALC.view = v; },
+    calcShowClose() { CALC.view = null; },
     calcObj(v) { CALC.obj = v; CALC.opt = null; },
     calcTgtAtt(v, d) { CALC[d.key === 'support' ? 'tgtSupport' : 'tgtLeader'] = v; CALC.opt = null; },
     async calcAtkFac(v) {
@@ -3540,6 +3568,7 @@
   document.addEventListener('input', (e) => { if (e.target.id === 'fbMsg') { FB.msg = e.target.value; return; } if (e.target.id === 'fbContact') { FB.contact = e.target.value; return; } if (e.target.id === 'rq') { RS.q = e.target.value; const r = document.getElementById('rres'); if (r) r.innerHTML = rulesResults(); } if (e.target.id === 'dbq') { dbs.q = e.target.value; const r = document.getElementById('dbres'); if (r) r.innerHTML = dbResults(); } if (e.target.id === 'asq') { AS.q = e.target.value; const f = AS.fac ? Wahap.cached(AS.fac) : null; const r = document.getElementById('askw'); if (r && f) r.innerHTML = asKwChips(f); } if (e.target.id === 'bq') { B.q = e.target.value; const r = document.getElementById('bres'); const f = bfac(); if (r && f) r.innerHTML = bResults(f); } });
   document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.rid) RS.open[d.dataset.rid] = d.open; }, true);
   document.addEventListener('change', (e) => { if (e.target.id === 'fbContact') FB.contact = e.target.value; if (e.target.id === 'fbMsg') FB.msg = e.target.value; });
+  document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.calctq) { CALC.tgtQ = t.value; const sel = t.parentNode.querySelector('select[data-calctu]'); if (sel) sel.innerHTML = calcTuOptions(); } });
   document.addEventListener('change', (e) => { const dd = e.target.dataset || {}; if (dd.calctf) { actions.calcTgtFac(e.target.value); return; } if (dd.calcatt !== undefined) { actions.calcTgtAtt(e.target.value, dd); render(); return; } if (dd.calcch !== undefined) { CALC.atkCh = e.target.value; CALC.opt = null; render(); return; } if (dd.calcaf) { actions.calcAtkFac(e.target.value); return; } if (dd.calctu) { actions.calcTgtUnit(e.target.value); render(); return; } if (e.target.dataset && e.target.dataset.calcfac) { actions.calcDef(e.target.value); return; } inCalc(() => onChange(e)); });
   function onChange(e) {
     if (e.target.dataset && e.target.dataset.dbfac) { if (dbs.mode === 'det') { dbs.detFac = e.target.value; dbs.det = null; } else { dbs.fac = e.target.value; dbs.unit = null; } dbs.ch = ''; dbs.kw = ''; render(); return; }
