@@ -44,7 +44,7 @@
   }
   let calcStash = null;
   const doSave = () => { try { const lib = S.armies.filter((x) => !x.gameOf); if (lib.length) localStorage.setItem(KEY + '.backup', JSON.stringify({ at: Date.now(), armies: lib, rules: S.armyRules, strats: S.customStrats })); } catch (e) { /* ignoré */ } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* stockage plein/bloqué */ } scheduleGameSave(); netPush(); syncSoon(); };
-  const save = () => { if (calcStash) { calcOutForce(); try { doSave(); } finally { calcInForce(); } } else doSave(); };
+  const save = () => CalcCtx.suspend(doSave);
   const army = () => S.armies.find((a) => a.id === S.armyId) || null;
   const unit = () => { const a = army(); return a ? a.units.find((u) => u.id === S.play.unitId) || null : null; };
   const setPath = (path, val) => { const k = path.split('.'); let o = S; for (let i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = val; };
@@ -155,7 +155,7 @@
   const rulesSeg = () => `<div class="seg"><button class="${S.tab === 'rules' ? 'on' : ''}" data-act="tab" data-val="rules">📖 ${S.lang === 'en' ? 'Rules' : 'Règles'}</button><button class="${S.tab === 'db' ? 'on' : ''}" data-act="tab" data-val="db">${ICON_MARINE} Codex</button><button class="${S.tab === 'matrix' ? 'on' : ''}" data-act="tab" data-val="matrix">🎯 ${S.lang === 'en' ? 'Matrix' : 'Matrice'}</button><button class="${S.tab === 'strats' ? 'on' : ''}" data-act="tab" data-val="strats">📜 Stratagèmes</button></div>`;
   const backLists = () => '<button class="btn small ghost" data-act="tab" data-val="army" style="margin-bottom:8px">← Mes Listes</button>';
   function render() {
-    const calcWas = !!calcStash; if (calcWas) calcOutForce();
+    const calcWas = CalcCtx.leave();
     libSwap();
     if (!['home', 'game', 'army', 'build', 'assist', 'db', 'enemy', 'strats', 'rules', 'matrix', 'calc', 'info'].includes(S.tab)) S.tab = 'home';
     const a = army();
@@ -172,12 +172,12 @@
     if (S.tab === 'enemy') { S.tab = 'game'; if (S.inGame) S.ui.enemyView = true; }
     const tabs = [['home', '🏠', 'Accueil' + (frOn() && (FR.invites.length + FR.incoming.length) ? ' (' + (FR.invites.length + FR.incoming.length) + ')' : '')], ['army', '📋', 'Listes'], ['game', '<img src="icons/bolter.png" alt="" style="display:block;margin:2px auto 0;height:20px;width:auto;image-rendering:pixelated">', 'Batailles'], ['calc', '🎲', 'Calculs']].concat([]).concat([['rules', '📖', 'Règles'], ['info', 'ℹ️', 'Infos']]);
     $tabs.innerHTML = tabs.map(([id, ic, lb]) => `<button class="${tabOn(id) ? 'on' : ''}" data-act="tab" data-val="${id}"><span>${ic}</span>${lb}</button>`).join('');
-    if (S.tab === 'calc') { calcInForce(); try { $app.innerHTML = viewCalc(); } finally { calcOutForce(); } } else $app.innerHTML = { home: viewHome, game: viewGame, army: viewArmy, enemy: viewEnemy, strats: viewStrats, build: viewBuild, assist: viewAssist, db: viewDb, rules: viewRules, matrix: viewMatrix, info: viewInfo }[S.tab]();
+    if (S.tab === 'calc') $app.innerHTML = CalcCtx.run(viewCalc); else $app.innerHTML = { home: viewHome, game: viewGame, army: viewArmy, enemy: viewEnemy, strats: viewStrats, build: viewBuild, assist: viewAssist, db: viewDb, rules: viewRules, matrix: viewMatrix, info: viewInfo }[S.tab]();
     try { linkRules($app); } catch (e) { /* raccourcis facultatifs */ }
     if (window.__restoreY != null) { const y = window.__restoreY; window.__restoreY = null; render.last = S.tab; setTimeout(() => window.scrollTo(0, y), 0); } else { window.scrollTo(0, S.tab === (render.last || S.tab) ? window.scrollY : 0); render.last = S.tab; }
     try { sessionStorage.setItem('noobammer.tab', S.tab); } catch (e) { /* ignoré */ }
     save();
-    if (calcWas && S.tab === 'calc') calcInForce();
+    if (calcWas && S.tab === 'calc') CalcCtx.enter();
   }
   const chip = (label, on, attrs) => `<button class="chip ${on ? 'on' : ''}" ${attrs}>${label}</button>`;
   const tog = (label, path) => chip(label, getPath(path), `data-act="toggle" data-path="${path}"`);
@@ -2687,22 +2687,27 @@
   /* ----- Onglet Calculs : module de calcul indépendant (listes d'une bataille ou choisies à la main) ----- */
   const CALC = { obj: 'pv', atkDets: [], atkCh: '', atkSize: 'max', opt: null, optBusy: false, tgtFac: '', tgtUnits: [], tgtUnit: '', tgtLeader: '', tgtSupport: '', atkFac: '', atkUnits: [], atkN: 1, cover: false, tgtMsg: '', rankAll: false, src: 'manual', opSrc: 'app', defTab: 'base', defFac: '', defUnit: '', defUnits: [], defBasics: null, loading: false, myLib: '', opLib: '', gameSel: '', mode: 'shoot', play: null, used: {}, bs: {}, extra: [], rules: {}, strats: [], enemy: null, armyId: null, open: true, msg: '' };
   function calcFresh() { CALC.play = JSON.parse(JSON.stringify(defaults().play)); CALC.used = {}; CALC.bs = {}; }
-  function calcInForce() {
-    if (calcStash) return; if (!CALC.play) calcFresh();
-    calcStash = { armies: S.armies, armyId: S.armyId, enemy: S.enemy, armyRules: S.armyRules, customStrats: S.customStrats, play: S.play, phase: S.phase, inGame: S.inGame, gameName: S.gameName, mine: S.mine, round: S.round, used: S.used, bs: S.bs };
-    S.armies = calcStash.armies.concat(CALC.extra); S.armyRules = Object.assign({}, calcStash.armyRules, CALC.rules); S.customStrats = calcStash.customStrats.concat(CALC.strats);
-    S.armyId = CALC.armyId; S.enemy = CALC.enemy; S.play = CALC.play; S.phase = CALC.mode === 'fight' ? 'fight' : 'shoot'; S.mine = true; S.round = 1; S.used = CALC.used; S.bs = CALC.bs;
-  }
-  function calcOutForce() {
-    if (!calcStash) return;
-    CALC.armyId = S.armyId; CALC.enemy = S.enemy; CALC.play = S.play; CALC.used = S.used; CALC.bs = S.bs;
-    const k = calcStash; calcStash = null; Object.assign(S, k);
-  }
-  function inCalc(fn, skip) {
-    if (S.tab !== 'calc' || skip) return fn();
-    const was = !!calcStash; if (!was) calcInForce();
-    try { return fn(); } finally { if (!was) calcOutForce(); }
-  }
+  /* Contexte de calcul : l'onglet Calculs travaille sur ses propres listes (CALC.*) ; ce contexte les « branche » sur S le temps d'un rendu ou d'une action,
+     puis restaure l'état réel. Point d'entrée unique : CalcCtx.run(fn) ; enter/leave/suspend ne servent qu'à render() et save(). */
+  const CalcCtx = {
+    get active() { return !!calcStash; },
+    enter() {
+      if (calcStash) return; if (!CALC.play) calcFresh();
+      calcStash = { armies: S.armies, armyId: S.armyId, enemy: S.enemy, armyRules: S.armyRules, customStrats: S.customStrats, play: S.play, phase: S.phase, inGame: S.inGame, gameName: S.gameName, mine: S.mine, round: S.round, used: S.used, bs: S.bs };
+      S.armies = calcStash.armies.concat(CALC.extra); S.armyRules = Object.assign({}, calcStash.armyRules, CALC.rules); S.customStrats = calcStash.customStrats.concat(CALC.strats);
+      S.armyId = CALC.armyId; S.enemy = CALC.enemy; S.play = CALC.play; S.phase = CALC.mode === 'fight' ? 'fight' : 'shoot'; S.mine = true; S.round = 1; S.used = CALC.used; S.bs = CALC.bs;
+    },
+    /* sort du contexte (restaure S) ; renvoie true s'il était actif */
+    leave() {
+      if (!calcStash) return false;
+      CALC.armyId = S.armyId; CALC.enemy = S.enemy; CALC.play = S.play; CALC.used = S.used; CALC.bs = S.bs;
+      const k = calcStash; calcStash = null; Object.assign(S, k); return true;
+    },
+    /* exécute fn dans le contexte (réentrant) */
+    run(fn) { const was = this.active; if (!was) this.enter(); try { return fn(); } finally { if (!was) this.leave(); } },
+    /* exécute fn hors contexte (état réel), puis rétablit le contexte s'il était actif */
+    suspend(fn) { const was = this.leave(); try { return fn(); } finally { if (was) this.enter(); } }
+  };
   const cdeep = (o) => JSON.parse(JSON.stringify(o));
   function calcSetMine(src, rules, strats) {
     const c = cdeep(src); c.id = uid(); delete c.gameOf; delete c.fromId; delete c.live;
@@ -3587,14 +3592,14 @@
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     const fn = actions[el.dataset.act]; if (!fn) return;
-    inCalc(() => fn(el.dataset.val, el), /^calc/.test(el.dataset.act)); render();
+    if (S.tab !== 'calc' || /^calc/.test(el.dataset.act)) fn(el.dataset.val, el); else CalcCtx.run(() => fn(el.dataset.val, el)); render();
   });
   document.addEventListener('input', (e) => { if (e.target.id === 'fbMsg') { FB.msg = e.target.value; return; } if (e.target.id === 'fbContact') { FB.contact = e.target.value; return; } if (e.target.id === 'rq') { RS.q = e.target.value; const r = document.getElementById('rres'); if (r) r.innerHTML = rulesResults(); } if (e.target.id === 'dbq') { dbs.q = e.target.value; const r = document.getElementById('dbres'); if (r) r.innerHTML = dbResults(); } if (e.target.id === 'asq') { AS.q = e.target.value; const f = AS.fac ? Wahap.cached(AS.fac) : null; const r = document.getElementById('askw'); if (r && f) r.innerHTML = asKwChips(f); } if (e.target.id === 'bq') { B.q = e.target.value; const r = document.getElementById('bres'); const f = bfac(); if (r && f) r.innerHTML = bResults(f); } });
   document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.rid) RS.open[d.dataset.rid] = d.open; }, true);
   document.addEventListener('change', (e) => { if (e.target.id === 'fbContact') FB.contact = e.target.value; if (e.target.id === 'fbMsg') FB.msg = e.target.value; });
   document.addEventListener('toggle', (e) => { const t = e.target; if (t && t.dataset && t.dataset.tu) { CALC.tgtOpen = CALC.tgtOpen || {}; CALC.tgtOpen[t.dataset.tu] = t.open; } }, true);
   document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.calctq) { CALC.tgtQ = t.value; const sel = t.parentNode.querySelector('select[data-calctu]'); if (sel) sel.innerHTML = calcTuOptions(); } });
-  document.addEventListener('change', (e) => { const dd = e.target.dataset || {}; if (dd.calctf) { actions.calcTgtFac(e.target.value); return; } if (dd.calcatt !== undefined) { actions.calcTgtAtt(e.target.value, dd); render(); return; } if (dd.calcch !== undefined) { CALC.atkCh = e.target.value; CALC.opt = null; render(); return; } if (dd.calcaf) { actions.calcAtkFac(e.target.value); return; } if (dd.calctu) { actions.calcTgtUnit(e.target.value); render(); return; } if (e.target.dataset && e.target.dataset.calcfac) { actions.calcDef(e.target.value); return; } inCalc(() => onChange(e)); });
+  document.addEventListener('change', (e) => { const dd = e.target.dataset || {}; if (dd.calctf) { actions.calcTgtFac(e.target.value); return; } if (dd.calcatt !== undefined) { actions.calcTgtAtt(e.target.value, dd); render(); return; } if (dd.calcch !== undefined) { CALC.atkCh = e.target.value; CALC.opt = null; render(); return; } if (dd.calcaf) { actions.calcAtkFac(e.target.value); return; } if (dd.calctu) { actions.calcTgtUnit(e.target.value); render(); return; } if (e.target.dataset && e.target.dataset.calcfac) { actions.calcDef(e.target.value); return; } if (S.tab === 'calc') CalcCtx.run(() => onChange(e)); else onChange(e); });
   function onChange(e) {
     if (e.target.dataset && e.target.dataset.dbfac) { if (dbs.mode === 'det') { dbs.detFac = e.target.value; dbs.det = null; } else { dbs.fac = e.target.value; dbs.unit = null; } dbs.ch = ''; dbs.kw = ''; render(); return; }
     if (e.target.dataset && e.target.dataset.dbch !== undefined) { dbs.ch = e.target.value; dbs.det = null; dbs.unit = null; render(); return; }
