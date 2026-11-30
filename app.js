@@ -1514,6 +1514,19 @@
     const pager = np > 1 ? `<div class="row sp" style="margin:8px 0"><button class="btn small ghost" data-act="dbPage" data-val="-1" ${dbs.page === 0 ? 'disabled' : ''}>◀ Préc.</button><span class="muted">Page ${dbs.page + 1} / ${np} · ${r.length} fiches</span><button class="btn small ghost" data-act="dbPage" data-val="1" ${dbs.page >= np - 1 ? 'disabled' : ''}>Suiv. ▶</button></div>` : '';
     return pager + (r.slice(dbs.page * PG, dbs.page * PG + PG).map((u) => `<div class="unit-item"><div><b>${esc(uname(u))}</b>${Wahap.lang !== 'en' && Wahap.isEn(u.n) ? ' <span class="tag">EN</span>' : ''}<div class="muted">${ptsRow(u)}${esc(Wahap.factionName(u.f))} · ${esc(u.r)}</div></div><button class="btn small" data-act="dbOpen" data-val="${u.id}">Ouvrir</button></div>`).join('') || '<p class="muted">Aucun résultat.</p>') + pager;
   }
+  /* fiche de datasheet (Codex et Creator) : une seule mise en page ; les variantes passent par `o`
+     o.back : bouton retour · o.sub : ligne sous le nom · o.kw(d) : mots-clés · o.abType : afficher le type d'aptitude · o.abText(txt) : liens dans les textes · o.tail : cartes finales */
+  function dsSheet(d, o) {
+    const pl = ptsList(d), img = unitImg(d.id, d.name);
+    let h = (o.back || '') + `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(img)}</h2>${o.sub || ''}`;
+    if (pl.length) h += `<div style="margin-top:${o.sub ? 6 : 4}px"><b>${pl.map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${pl.map((z) => figs(z[0])).join(' · ')})</span></div>`;
+    h += unitHead(img, dsStats(d, !!img) + o.kw(d)) + '</div>';
+    h += dsWeapons(d);
+    if (d.loadout || (d.wo || []).length) h += `<div class="card">${d.loadout ? `<h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div>` : ''}${(d.wo || []).length ? `<h3>${L('Options d\'armement', 'Wargear options')}</h3><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>` : ''}</div>`;
+    const tx = o.abText || ((t) => t);
+    if ((d.abilities || []).length) h += `<div class="card"><h2>${L('Aptitudes', 'Abilities')}</h2>${d.abilities.map((a) => `<details class="note"><summary><b>${wt(a.name) || esc(a.type)}</b>${a.param ? ' ' + esc(a.param) : ''}${o.abType ? ` <span class="muted">${esc(abType(a.type))}</span>` : ''}</summary><div>${tx(wt(a.text))}</div></details>`).join('')}</div>`;
+    return h + (o.tail || '');
+  }
   function dbUnitView(d0) {
     const d = dsp(d0);
     const ix = Wahap.index(); const nameOf = (id) => { const e = ix.units.find((x) => x.id === id); return e ? uname(e) : id; };
@@ -1521,17 +1534,13 @@
     const lre = lnames.size ? new RegExp('(^|[^A-Za-zÀ-ÿ0-9])(' + [...lnames.keys()].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-zÀ-ÿ0-9])', 'gi') : null;
     const linkUnits = (html) => (lre ? String(html).split(/(<[^>]*>)/).map((p, k) => (k % 2 ? p : p.replace(lre, (m0, pre, nm) => pre + '<button class="ulink" data-act="dbGo" data-val="' + lnames.get(nm.toLowerCase()) + '">' + nm + '</button>'))).join('') : html);
     const ulink = (i) => `<button class="ulink" data-act="dbGo" data-val="${esc(i)}">${esc(nameOf(i))}</button>`;
-    let h = ((dbs.hist || []).length || !isPC() ? `<button class="btn small ghost" style="margin:0 0 8px" data-act="dbBack">${(dbs.hist || []).length ? '← Retour' : '← Liste'}</button>` : '') + `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(unitImg(d.id, d.name))}</h2><div class="muted">${esc(Wahap.factionName(d.fac))} · ${esc(d.role)}</div>${ptsList(d).length ? `<div style="margin-top:6px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>` : ''}`;
-    const dbimg = unitImg(d.id, d.name);
-    h += unitHead(dbimg, dsStats(d, !!dbimg) + `<div class="chips" style="margin-top:8px">${(d.kw || []).concat(d.fkw || []).map((k) => `<button class="chip" data-act="dbKw" data-val="${esc(Wahap.kwT(k))}" title="${L('Voir les unités avec ce mot-clé', 'List units with this keyword')}">${esc(Wahap.kwT(k))}</button>`).join('')}</div>`);
-    h += '</div>';
-    h += dsWeapons(d);
-    if (d.loadout || (d.wo || []).length) h += `<div class="card">${d.loadout ? `<h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div>` : ''}${(d.wo || []).length ? `<h3>${L('Options d\'armement', 'Wargear options')}</h3><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>` : ''}</div>`;
-    if ((d.abilities || []).length) h += `<div class="card"><h2>${L('Aptitudes', 'Abilities')}</h2>${d.abilities.map((a) => `<details class="note"><summary><b>${wt(a.name) || esc(a.type)}</b>${a.param ? ' ' + esc(a.param) : ''} <span class="muted">${esc(abType(a.type))}</span></summary><div>${linkUnits(wt(a.text))}</div></details>`).join('')}</div>`;
-    if (d.pc) h += `<div class="card"><h2>${L('Points', 'Points')}</h2>${d.pc.t.slice().sort((a, b) => a[0] - b[0]).map((t) => `<div class="muted">${t[0] >= 9999 ? L('Unités suivantes', 'Further units') : L('Jusqu\'à la ' + t[0] + 'e unité', 'Up to unit #' + t[0])} : ${t[1].filter((z, i, arr) => arr.findIndex((y) => y[0] === z[0]) === i).map((z) => figs(z[0]) + ' = ' + z[1] + ' pts').join(' · ')}</div>`).join('')}${d.pc.w.length ? '<div class="muted">' + L('Équipements', 'Wargear') + ' : ' + d.pc.w.map((w) => wt(w[0]) + ' +' + w[1]).join(' · ') + '</div>' : ''}</div>`;
-    if ((d.leads || []).length) h += `<div class="card"><h2>${L('Peut rejoindre', 'Can lead')}</h2><div class="muted">${d.leads.map(ulink).join(' · ')}</div></div>`;
-    if ((d.ledBy || []).length) h += `<div class="card"><h2>${L('Meneurs possibles', 'Can be led by')}</h2><div class="muted">${d.ledBy.map(ulink).join(' · ')}</div></div>`;
-    return h;
+    const back = ((dbs.hist || []).length || !isPC() ? `<button class="btn small ghost" style="margin:0 0 8px" data-act="dbBack">${(dbs.hist || []).length ? '← Retour' : '← Liste'}</button>` : '');
+    let t = '';
+    if (d.pc) t += `<div class="card"><h2>${L('Points', 'Points')}</h2>${d.pc.t.slice().sort((a, b) => a[0] - b[0]).map((t) => `<div class="muted">${t[0] >= 9999 ? L('Unités suivantes', 'Further units') : L('Jusqu\'à la ' + t[0] + 'e unité', 'Up to unit #' + t[0])} : ${t[1].filter((z, i, arr) => arr.findIndex((y) => y[0] === z[0]) === i).map((z) => figs(z[0]) + ' = ' + z[1] + ' pts').join(' · ')}</div>`).join('')}${d.pc.w.length ? '<div class="muted">' + L('Équipements', 'Wargear') + ' : ' + d.pc.w.map((w) => wt(w[0]) + ' +' + w[1]).join(' · ') + '</div>' : ''}</div>`;
+    if ((d.leads || []).length) t += `<div class="card"><h2>${L('Peut rejoindre', 'Can lead')}</h2><div class="muted">${d.leads.map(ulink).join(' · ')}</div></div>`;
+    if ((d.ledBy || []).length) t += `<div class="card"><h2>${L('Meneurs possibles', 'Can be led by')}</h2><div class="muted">${d.ledBy.map(ulink).join(' · ')}</div></div>`;
+    return dsSheet(d, { back, sub: `<div class="muted">${esc(Wahap.factionName(d.fac))} · ${esc(d.role)}</div>`, abType: true, abText: linkUnits, tail: t,
+      kw: (x) => `<div class="chips" style="margin-top:8px">${(x.kw || []).concat(x.fkw || []).map((k) => `<button class="chip" data-act="dbKw" data-val="${esc(Wahap.kwT(k))}" title="${L('Voir les unités avec ce mot-clé', 'List units with this keyword')}">${esc(Wahap.kwT(k))}</button>`).join('')}</div>` });
   }
   function dbDetView() {
     if (!dbs.detFac) return '';
@@ -1781,19 +1790,9 @@
   function dsPage(f, d0, noBack) {
     const d = dsp(d0);
     const nm = (id) => { const x = f.units.find((u) => u.id === id); return x ? esc(T0(dsp(x).name)) : ''; };
-    let h = noBack ? '' : `<button class="btn small ghost" style="margin:0 0 8px" data-act="bDsClose">← ${L('Retour', 'Back')}</button>`;
-    h += `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(unitImg(d.id, d.name))}</h2>`;
-    if (ptsList(d).length) h += `<div style="margin-top:4px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>`;
-    const dimg = unitImg(d.id, d.name);
-    let dmain = dsStats(d, !!dimg);
-    const kws = kwShow(d); if (kws.length) dmain += `<div class="kws" style="margin-top:10px">${kws.map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
-    h += unitHead(dimg, dmain);
-    h += '</div>';
-    h += dsWeapons(d);
-    if (d.loadout || (d.wo || []).length) h += `<div class="card">${d.loadout ? `<h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div>` : ''}${(d.wo || []).length ? `<h3>${L('Options d\'armement', 'Wargear options')}</h3><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>` : ''}</div>`;
-    if ((d.abilities || []).length) h += `<div class="card"><h2>${L('Aptitudes', 'Abilities')}</h2>${d.abilities.map((a) => `<details class="note"><summary><b>${wt(a.name) || esc(a.type)}</b>${a.param ? ' ' + esc(a.param) : ''}</summary><div>${wt(a.text)}</div></details>`).join('')}</div>`;
-    if ((d.leads || []).length || (d.ledBy || []).length) h += `<div class="card">${(d.leads || []).length ? `<h3>${L('Peut rejoindre', 'Can lead')}</h3><div class="muted">${d.leads.map(nm).filter(Boolean).join(' · ')}</div>` : ''}${(d.ledBy || []).length ? `<h3>${L('Meneurs possibles', 'Can be led by')}</h3><div class="muted">${d.ledBy.map(nm).filter(Boolean).join(' · ')}</div>` : ''}</div>`;
-    return h;
+    const back = noBack ? '' : `<button class="btn small ghost" style="margin:0 0 8px" data-act="bDsClose">← ${L('Retour', 'Back')}</button>`;
+    const tail = ((d.leads || []).length || (d.ledBy || []).length) ? `<div class="card">${(d.leads || []).length ? `<h3>${L('Peut rejoindre', 'Can lead')}</h3><div class="muted">${d.leads.map(nm).filter(Boolean).join(' · ')}</div>` : ''}${(d.ledBy || []).length ? `<h3>${L('Meneurs possibles', 'Can be led by')}</h3><div class="muted">${d.ledBy.map(nm).filter(Boolean).join(' · ')}</div>` : ''}</div>` : '';
+    return dsSheet(d, { back, tail, kw: (x) => { const k = kwShow(x); return k.length ? `<div class="kws" style="margin-top:10px">${k.map((y) => `<span class="kw">${esc(y)}</span>`).join('')}</div>` : ''; } });
   }
   function bResults(f) {
     const terms = Wahap.norm(B.q).split(' ').filter(Boolean);
