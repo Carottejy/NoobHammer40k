@@ -1004,8 +1004,8 @@
   const unitImg = (wid, name) => {
     const p = wid && window.UNIT_IMG && window.UNIT_IMG[wid]; if (!p) return '';
     const base = window.UNIT_IMG_BASE || ''; const file = p.slice(p.lastIndexOf('/') + 1);
-    const th = base + 'thumb/' + p + '/360px-' + file, full = base + p;
-    return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${th}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-full="${full}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.display='none'}">`;
+    const th = base + 'thumb/' + p + '/200px-' + file, big = base + 'thumb/' + p + '/800px-' + file, full = base + p;
+    return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${th}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-full="${full}" data-big="${big}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.display='none'}">`;
   };
   const unitHead = (img, main) => (img ? `<div class="uhd">${img}<div class="umain">${main}</div></div>` : main);
   const statBoxes = (p, fnp, compact) => {
@@ -3127,9 +3127,9 @@
     bDel(k) { B.units = B.units.filter((x) => x.k !== k); B.units.forEach((x) => { if (x.to === k) x.to = ''; }); bsave(); },
     bReset() { if (confirm('Vider la liste en cours ?')) { B.units = []; B.dets = []; B.open = null; bsave(); } },
     imgZoom(v, el) {
-      const full = el && el.dataset.full; if (!full) return;
+      const full = el && (el.dataset.big || el.dataset.full); if (!full) return;
       const o = document.createElement('div'); o.className = 'zoomov'; o.innerHTML = `<img src="${full}" alt="" referrerpolicy="no-referrer"><span class="zoomx">✕</span>`;
-      const im = o.querySelector('img'); im.onerror = () => { if (im.src !== el.src) im.src = el.src; };
+      const im = o.querySelector('img'); im.onerror = () => { if (im.src !== el.dataset.full) im.src = el.dataset.full; else im.onerror = null; };
       const close = () => { o.remove(); document.removeEventListener('keydown', esc2); };
       const esc2 = (e) => { if (e.key === 'Escape') close(); };
       o.addEventListener('click', close); document.addEventListener('keydown', esc2); document.body.appendChild(o);

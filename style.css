@@ -170,7 +170,7 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 8px; }
 .detinfo{min-width:42px;padding:4px 8px}
 
 /* image d'unité à gauche des caractéristiques */
-.uhd{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.uhd{display:flex;gap:12px;align-items:center;margin-top:10px}
 .uhd .umain{flex:1;min-width:0}
 .uhd .umain>div:first-child{margin-top:0!important}
 .uimg{cursor:zoom-in;flex:0 0 96px;width:96px;max-height:200px;object-fit:contain;border-radius:8px;background:#0e0e0e;border:1px solid #2a2a2a}
