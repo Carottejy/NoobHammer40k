@@ -147,17 +147,17 @@ const Engine = (() => {
       const base = skill == null ? 4 : skill;
       if (!melee && ab.heavy) {
         const ok = !s.engaged && !s.setUp && (s.moved === 'stationary' || s.moved === 'le3');
-        if (ok) hitMods.push({ label: 'Lourde (immobile / ≤ 3″)', v: +1 });
+        if (ok) hitMods.push({ label: 'Lourde (immobile / ≤ 3″)', v: +1, o: 'aptitude de l\'arme' });
         else addNote("Lourde : +1 pour toucher seulement si l'unité n'est pas engagée, n'a pas été déployée ce tour et a bougé de 3″ ou moins.");
       }
-      if (!melee && s.elevated) hitMods.push({ label: 'Tir plongeant (≥ 3″ plus haut)', v: +1 });
+      if (!melee && s.elevated) hitMods.push({ label: 'Tir plongeant (≥ 3″ plus haut)', v: +1, o: 'situation' });
       const cover = !melee && (t.inCover || t.stealth || m.forceCover);
       if (cover) {
         if (ab.ignoresCover || m.noCover) addNote('Ignore le couvert : le malus −1 CT du couvert (et de Discrétion) ne s\'applique pas.');
-        else hitMods.push({ label: t.inCover ? 'Cible à couvert' : t.stealth ? 'Cible Furtive (= couvert)' : 'Couvert accordé à la cible (règle)', v: -1 });
+        else hitMods.push({ label: t.inCover ? 'Cible à couvert' : t.stealth ? 'Cible Furtive (= couvert)' : 'Couvert accordé à la cible (règle)', v: -1, o: t.inCover ? 'terrain' : t.stealth ? 'aptitude de la cible' : 'règle' });
       }
-      if (ab.indirectFire && !melee) hitMods.push({ label: 'Tir indirect', v: -1 });
-      if (m.hit) hitMods.push({ label: 'Autres modificateurs (règles/stratagèmes)', v: m.hit });
+      if (ab.indirectFire && !melee) hitMods.push({ label: 'Tir indirect', v: -1, o: 'aptitude de l\'arme' });
+      if (m.hit) hitMods.push({ label: 'Modificateurs de règles / stratagèmes / réglages', v: m.hit, k: 'hit' });
       if (ab.psychic && hitMods.length) { addNote('Psychique : les modificateurs de touche sont ignorés pour cette arme (' + hitMods.map((x) => x.label).join(', ') + ') — vérifie la règle exacte.'); hitMods.length = 0; }
       const sum = hitMods.reduce((a, x) => a + x.v, 0);
       const net = clamp(sum, -1, 1);
@@ -206,9 +206,9 @@ const Engine = (() => {
     let baseW;
     if (!T) baseW = 4; else if (S >= 2 * T) baseW = 2; else if (S > T) baseW = 3; else if (S === T) baseW = 4; else if (S * 2 <= T) baseW = 6; else baseW = 5;
     const woundMods = [];
-    if (melee && ab.lance && s.charged) woundMods.push({ label: 'Lance (a chargé ce tour)', v: +1 });
+    if (melee && ab.lance && s.charged) woundMods.push({ label: 'Lance (a chargé ce tour)', v: +1, o: 'aptitude de l\'arme' });
     else if (ab.lance) addNote('Lance : +1 pour blesser seulement si l\'unité a chargé ce tour.');
-    if (m.wound) woundMods.push({ label: 'Autres modificateurs (règles/stratagèmes)', v: m.wound });
+    if (m.wound) woundMods.push({ label: 'Modificateurs de règles / stratagèmes / réglages', v: m.wound, k: 'wound' });
     const wsum = woundMods.reduce((a, x) => a + x.v, 0);
     const wnet = clamp(wsum, -1, 1);
     const reqW = baseW - wnet;
@@ -222,7 +222,7 @@ const Engine = (() => {
     if (rrW === 'all') { pCW = pCW + (1 - pW) * pCW; pW = pW + (1 - pW) * pW; }
     else if (rrW === 'ones') { pCW = pCW + (1 / 6) * pCW; pW = pW + (1 / 6) * pW; }
     const dev = (!!ab.devastatingWounds && qOk('devastatingWounds')) || !!m.dev;
-    const wDetails = [`Force ${S} contre Endurance ${T || '?'}`];
+    const wDetails = [`Force ${S} contre Endurance ${T || '?'} → blessure de base à ${shown(baseW)}+`];
     if (antiOn) wDetails.push(`Anti-${antiName} ${critW}+ : blessure critique (réussite auto) sur ${critW}+ non modifié.`);
     if (dev) wDetails.push('Blessures dévastatrices : chaque blessure critique inflige des blessures mortelles (dégâts de l\'arme), sans sauvegarde.' + qTxt('devastatingWounds'));
     else if (ab.devastatingWounds) wDetails.push('Blessures dévastatrices non applicable à cette cible' + qTxt('devastatingWounds') + '.');
@@ -270,7 +270,7 @@ const Engine = (() => {
     const pFnp = fnp ? (7 - fnp) / 6 : 0;
     const W = +t.W || 0;
     const effD = W ? Math.min(dAvg, W) : dAvg;
-    const dmgSteps = [`Dégâts par blessure non sauvegardée : ${dText}`];
+    const dmgSteps = [];
     if (fnp) dmgSteps.push(`Insensible à la douleur ${fnp}+ : l'adversaire jette 1 dé par PV perdu (réussite = PV ignoré).`);
     if (dev) dmgSteps.push('Les blessures mortelles ne débordent pas sur les autres figurines au-delà du modèle ciblé (règle de base) — vérifie le cas échéant.');
     res.steps.push({ id: 'damage', title: 'Dégâts', main: dText, sub: fnp ? `Insensible à la douleur ${fnp}+` : '', mods: [], details: dmgSteps });
@@ -313,45 +313,54 @@ const Engine = (() => {
 
     const f1 = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '');
     const rawDmg = unsaved * effD + critWounds * dAvg;
-    const bd = [];
-    bd.push(['Attaques', f1(N)]);
-    bd.push(['Touches normales (hors critiques)', f1(Math.max(0, hitsBase - crits))]);
-    bd.push(['Touches critiques (6 non modifiés)', f1(crits)]);
-    if (sustDice) bd.push([`Touches supplémentaires (Touches soutenues ${sustDice.text})`, '+' + f1(extraHits)]);
-    bd.push(['Touches totales', f1(totalHits)]);
-    if (lethal) bd.push(['Blessures automatiques (Coups fatals)', f1(autoWounds)]);
-    bd.push(['Touches à blesser (jet de blessure)', f1(rolledHits)]);
-    bd.push(['Blessures obtenues aux dés', f1(woundsFromRolled)]);
-    if (dev) bd.push(['… dont critiques → blessures mortelles (Dévastatrices, sans sauvegarde)', f1(critWounds)]);
-    bd.push(['Blessures normales à sauvegarder', f1(normalWounds)]);
+    /* Détail en 4 parties : touches / blessures / sauvegardes / dégâts. Ligne : { l, v, t: roll|mod|note|num|head, o, k, cls } */
+    const sec = { hit: [], wound: [], save: [], dmg: [] };
+    const P = (k, l, v, o) => sec[k].push(Object.assign({ l, v: v == null ? '' : v, t: 'num' }, o || {}));
+    const SEC_OF = { attacks: 'hit', hit: 'hit', wound: 'wound', save: 'save', damage: 'dmg' };
+    res.steps.forEach((st) => {
+      const k = SEC_OF[st.id]; if (!k) return;
+      if (st.id === 'attacks') { (st.details || []).forEach((d) => { const q = d.split(' : '); P(k, q[0], q.slice(1).join(' : ')); }); P(k, 'Attaques au total', f1(N), { t: 'head' }); return; }
+      P(k, st.title, st.main, { t: 'roll' });
+      if (st.sub) P(k, st.sub, '', { t: 'note' });
+      (st.mods || []).forEach((x) => P(k, x.label, (x.v > 0 ? '+' : '−') + Math.abs(x.v), { t: 'mod', o: x.o, k: x.k, cls: x.v > 0 ? 'pos' : 'neg' }));
+      (st.details || []).forEach((d) => P(k, d, '', { t: 'note' }));
+    });
+    P('hit', 'Touches normales (hors critiques)', f1(Math.max(0, hitsBase - crits)));
+    P('hit', 'Touches critiques (6 non modifiés)', f1(crits));
+    if (sustDice) P('hit', `Touches supplémentaires (Touches soutenues ${sustDice.text})`, '+' + f1(extraHits));
+    P('hit', 'Touches totales', f1(totalHits), { t: 'head' });
+    if (lethal) P('wound', 'Blessures automatiques (Coups fatals)', f1(autoWounds));
+    P('wound', 'Touches à blesser (jet de blessure)', f1(rolledHits));
+    P('wound', 'Blessures obtenues aux dés', f1(woundsFromRolled));
+    if (dev) P('wound', '… dont critiques → blessures mortelles (Dévastatrices, sans sauvegarde)', f1(critWounds));
+    P('wound', 'Blessures normales à sauvegarder', f1(normalWounds), { t: 'head' });
     if (grp) {
-      bd.push(['Allocation des blessures : unité, puis appui, puis meneur', '']);
+      P('save', 'Allocation des blessures : unité, puis appui, puis meneur', '', { t: 'note' });
       grp.forEach((r) => {
-        bd.push([`${r.g.name} — ${r.mg} fig. · E${T || '?'} · PV ${r.Wg}`, '']);
-        if (r.pre > 0.005) bd.push(['Déjà perdus avant cette arme (PV)', f1(r.pre)]);
-        bd.push(['Blessures allouées' + (dev ? ' (normales / mortelles)' : ''), dev ? `${f1(r.x)} (${f1(r.xn)} / ${f1(r.xm)})` : f1(r.x)]);
-        if (r.prec > 0.005) bd.push(['… dont allouées par Précision (touches critiques)', f1(r.prec)]);
-        bd.push([`Sauvegarde ${r.fS > 6 ? 'impossible' : r.fS + '+'}${r.uInv ? ' (invulnérable)' : ''}`, '−' + f1(r.xn * r.ps) + ' sauvegardées']);
-        bd.push(['Non sauvegardées' + (dev ? ' + mortelles' : ''), f1(r.un1 + r.xm)]);
-        bd.push(['Dégâts par blessure (plafonné aux PV)', f1(Math.min(dAvg, r.Wg))]);
-        if (dText !== dBase.text) bd.push(['… détail des dégâts', dText]);
-        bd.push(['Dégâts avant Insensible à la douleur', f1(r.raw)]);
-        if (r.f) bd.push([`Insensible à la douleur ${r.f}+ (ignore ${Math.round(r.pf * 100)} %)`, '−' + f1(r.raw * r.pf)]);
-        bd.push(['PV perdus / figurines tuées', `${f1(r.pv)} / ${f1(r.kill)}` + (r.full ? ' (groupe détruit)' : '')]);
+        P('save', `${r.g.name} — ${r.mg} fig. · E${T || '?'} · PV ${r.Wg}`, '', { t: 'head' });
+        if (r.pre > 0.005) P('save', 'Déjà perdus avant cette arme (PV)', f1(r.pre));
+        P('save', 'Blessures allouées' + (dev ? ' (normales / mortelles)' : ''), dev ? `${f1(r.x)} (${f1(r.xn)} / ${f1(r.xm)})` : f1(r.x));
+        if (r.prec > 0.005) P('save', '… dont allouées par Précision (touches critiques)', f1(r.prec));
+        P('save', `Sauvegarde ${r.fS > 6 ? 'impossible' : r.fS + '+'}${r.uInv ? ' (invulnérable)' : ''}`, '−' + f1(r.xn * r.ps) + ' sauvegardées');
+        P('save', 'Non sauvegardées' + (dev ? ' + mortelles' : ''), f1(r.un1 + r.xm), { t: 'head' });
+        P('dmg', r.g.name, '', { t: 'head' });
+        P('dmg', 'Dégâts par blessure (plafonné aux PV)', f1(Math.min(dAvg, r.Wg)));
+        P('dmg', 'Dégâts avant Insensible à la douleur', f1(r.raw));
+        if (r.f) P('dmg', `Insensible à la douleur ${r.f}+ (ignore ${Math.round(r.pf * 100)} %)`, '−' + f1(r.raw * r.pf));
+        P('dmg', 'PV perdus / figurines tuées', `${f1(r.pv)} / ${f1(r.kill)}` + (r.full ? ' (groupe détruit)' : ''), { t: 'head' });
       });
-      if (grp.left > 0.005) bd.push(['Blessures en excès (toute la cible détruite)', f1(grp.left)]);
-      bd.push(['PV perdus au total (espérance)', f1(dmgTotal)]);
+      if (grp.left > 0.005) P('save', 'Blessures en excès (toute la cible détruite)', f1(grp.left));
+      P('dmg', 'PV perdus au total (espérance)', f1(dmgTotal), { t: 'head' });
     } else {
-      bd.push(['Sauvegardées par l\'adversaire', '−' + f1(normalWounds * savProb)]);
-      bd.push(['Non sauvegardées', f1(unsaved)]);
-      if (dev) bd.push(['Blessures mortelles + non sauvegardées', f1(unsaved + critWounds)]);
-      bd.push(['Dégâts par blessure', f1(dAvg) + (W && dAvg > W ? ` (plafonné à ${W} sur les blessures normales)` : '')]);
-      if (dText !== dBase.text) bd.push(['… détail des dégâts', dText]);
-      bd.push(['Dégâts avant Insensible à la douleur', f1(rawDmg)]);
-      if (fnp) bd.push([`Insensible à la douleur ${fnp}+ (ignore ${Math.round(pFnp * 100)} %)`, '−' + f1(rawDmg * pFnp)]);
-      bd.push(['PV perdus (espérance)', f1(dmgTotal)]);
+      P('save', 'Sauvegardées par l\'adversaire', '−' + f1(normalWounds * savProb));
+      P('save', 'Non sauvegardées', f1(unsaved));
+      if (dev) P('save', 'Blessures mortelles + non sauvegardées', f1(unsaved + critWounds), { t: 'head' });
+      P('dmg', 'Dégâts par blessure', f1(dAvg) + (W && dAvg > W ? ` (plafonné à ${W} sur les blessures normales)` : ''));
+      P('dmg', 'Dégâts avant Insensible à la douleur', f1(rawDmg));
+      if (fnp) P('dmg', `Insensible à la douleur ${fnp}+ (ignore ${Math.round(pFnp * 100)} %)`, '−' + f1(rawDmg * pFnp));
+      P('dmg', 'PV perdus (espérance)', f1(dmgTotal), { t: 'head' });
     }
-    res.expected.detail = bd;
+    res.expected.sec = sec;
 
     /* — Notes de capacités — */
     if (ab.blast) addNote('Déflagration : le calcul automatique ajoute 1 attaque par tranche de 5 figurines ciblées (règle de la 10e). Vérifie la valeur exacte de la règle 11e.');

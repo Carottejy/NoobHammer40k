@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.61';
+var APP_VERSION = '1.69.62';
 var APP_RELEASES = [
+  { v:'1.69.62', date:'2026-11-30', notes:['Tous les calculs (manuel, bataille, cible) : détail en 4 parties — Touches / Blessures / Sauvegardes / Dégâts — avec le jet, chaque bonus ou malus et son origine (stratagème, règle d\'armée ou de détachement, doctrine, aptitude, règle de la cible, réglage manuel)'] },
   { v:'1.69.61', date:'2026-11-30', notes:['Calcul bataille : le détail explique désormais pourquoi les dégâts par blessure diffèrent du profil (ex. 2 − 1 réduction de dégâts adverse)'] },
   { v:'1.69.60', date:'2026-11-30', notes:['Calcul cible : « figurines tuées sur N » compte aussi le meneur/appui attaché (ex. 6 + Lucius = 7)'] },
   { v:'1.69.59', date:'2026-11-30', notes:['Calculs manuels : titres « Ma liste » et « Liste adverse » au même format que « Cible »'] },

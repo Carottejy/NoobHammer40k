@@ -460,7 +460,7 @@
       rrHit: bestRr(manual.rrHit, fxm.rrHit), rrWound: bestRr(manual.rrWound, fxm.rrWound), lethal: !!(manual.lethal || fxm.lethal), dev: !!(manual.dev || fxm.dev),
       sust: (() => { const av = (x) => { const q = String(x || 0).match(/^(\d*)[dD](\d+)/); return q ? (q[1] ? +q[1] : 1) * (+q[2] + 1) / 2 : (parseInt(x, 10) || 0); }; return av(fxm.sust) > av(manual.sust) ? fxm.sust : (+manual.sust || 0); })(), anti: manual.anti || fxm.anti || null, antis: fxm.antis, setA: fxm.setA, addAbil: fxm.addAbil, removeAbil: fxm.removeAbil, addAbilTok: fxm.addAbilTok, noCover: !!fxm.noCover, forceCover: !!fxm.forceCover, rrDmg: !!fxm.rrDmg });
     const r = Engine.compute({ mode: melee ? 'melee' : 'ranged', weapon: w, nModels: n, situation: sit, target, mods, battleShocked: !!S.bs[u.id] });
-    return { r, srcs, active, mods };
+    return { r, srcs, active, mods, manual };
   }
   function enemyEffNow() {
     const b = S.enemy && S.play.targetUnitId && S.enemy.units.find((x) => x.id === S.play.targetUnitId);
@@ -471,20 +471,14 @@
     const c = calcAttack(u, w, melee, S.play.target, enemyEffNow(), S.play.nModels);
     return `<div class="card"><h2>Ce que tu dois jeter — ${esc(w.name)}</h2>${resultBody(c)}</div>`;
   }
-  function resultBody({ r, srcs, active }) {
+  function resultBody({ r, srcs, active, manual }) {
     const p = S.play;
-    const sgn = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
     let h = '';
     r.warnings.forEach((x) => { h += `<div class="warn">⚠️ ${esc(x)}</div>`; });
-    r.steps.forEach((s, i) => {
-      h += `<div class="step"><div class="t">${i + 1}. ${esc(s.title)}</div><div class="big">${esc(s.main)}</div>${s.sub ? `<div class="muted">${esc(s.sub)}</div>` : ''}`;
-      const items = (s.mods || []).map((m) => `<li class="${m.v > 0 ? 'pos' : 'neg'}">${sgn(m.v)} ${esc(m.label)}</li>`).concat((s.details || []).map((d) => `<li>${esc(d)}</li>`));
-      if (items.length) h += `<ul>${items.join('')}</ul>`;
-      h += '</div>';
-    });
     const e = r.expected;
-    h += `<h3>Espérance (moyenne)</h3><div class="exp"><div><b>${e.hits.toFixed(1)}</b><span>touches</span></div><div><b>${e.wounds.toFixed(1)}</b><span>blessures</span></div><div><b>${e.unsaved.toFixed(1)}</b><span>non sauvées</span></div><div><b>${e.damage.toFixed(1)}</b><span>PV perdus</span></div></div>${bdHtml(e)}`;
+    h += `<h3>Espérance (moyenne)</h3><div class="exp"><div><b>${e.hits.toFixed(1)}</b><span>touches</span></div><div><b>${e.wounds.toFixed(1)}</b><span>blessures</span></div><div><b>${e.unsaved.toFixed(1)}</b><span>non sauvées</span></div><div><b>${e.damage.toFixed(1)}</b><span>PV perdus</span></div></div>`;
     if (e.kills != null) h += `<p class="muted">≈ ${e.kills.toFixed(1)} figurine(s) tuée(s) (${p.target.W} PV chacune). Estimation moyenne, sans débordement de dégâts.</p>`;
+    h += calcDetailHtml(e, fxFromActive(active, manual), true);
     const lines = active.map((x) => `<li><b>${esc(x.src.title)}</b>${x.src.sub && x.src.group !== 'strat' ? ' <span class="muted">(' + esc(x.src.sub) + ')</span>' : ''} — ${esc(Effects.summarize(x.e.it.mods).join(', '))}</li>`);
     srcs.filter((s) => s.group === 'strat' && s.used && !s.entries.some((e) => e.ev.applicable)).forEach((s) => lines.push(`<li><b>${esc(s.title)}</b> — effet à appliquer à la main : ${esc(s.strat.effect || '')}</li>`));
     if (lines.length) h += `<h3>Effets pris en compte</h3><ul class="fxlist">${lines.join('')}</ul>`;
@@ -731,7 +725,40 @@
       <details style="margin-top:10px"><summary>Ou coller son export texte / BBCode</summary><textarea id="enemyText" placeholder="Orks : Liste adverse&#10;Boyz (10) : 90 pts"></textarea><button class="btn small" style="margin-top:8px" data-act="importEnemyList">Importer la liste</button></details>
       ${m ? `<div class="note" style="margin-top:8px;white-space:pre-wrap">${esc(m)}</div>` : ''}</div>`;
   }
-  const bdHtml = (e) => (e && e.detail ? `<details class="bd"><summary>Détail complet du calcul</summary><table class="bdt">${e.detail.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></details>` : '');
+  /* Détail du calcul en 4 parties (touches / blessures / sauvegardes / dégâts) avec l'origine de chaque bonus ou malus */
+  const FXSEC = { hit: ['hit', 'rrHit', 'extraA', 'setA', 'lethal', 'sust', 'noCover', 'forceCover', 'addAbil', 'addAbilTok', 'removeAbil'], wound: ['wound', 'strength', 'rrWound', 'antis', 'anti', 'dev'], save: ['apImp'], dmg: ['dmg', 'dmgRed', 'rrDmg'] };
+  const FXORG = { strat: 'stratagème', rule: 'règle d\'armée / de détachement', det: 'règle de détachement', doctrine: 'doctrine de combat', unit: 'aptitude de l\'unité', leader: 'aptitude du meneur / de l\'appui', aura: 'aptitude d\'une autre unité', enemy: 'règle de la cible', enh: 'amélioration', manual: 'réglage manuel' };
+  const fxFromActive = (active, manual) => {
+    const l = (active || []).map((x) => ({ kind: x.src.group, name: x.src.title, sub: x.src.sub, mods: x.e.it.mods || {} }));
+    if (manual) {
+      const m = {}; ['hit', 'wound', 'strength', 'extraA', 'apImp', 'dmg', 'dmgRed'].forEach((k) => { if (+manual[k]) m[k] = +manual[k]; });
+      if (manual.rrHit && manual.rrHit !== 'none') m.rrHit = manual.rrHit; if (manual.rrWound && manual.rrWound !== 'none') m.rrWound = manual.rrWound;
+      if (manual.lethal) m.lethal = true; if (manual.dev) m.dev = true; if (manual.sust) m.sust = manual.sust; if (manual.anti) m.anti = manual.anti;
+      if (Object.keys(m).length) l.push({ kind: 'manual', name: 'Modificateurs saisis à la main', mods: m });
+    }
+    return l;
+  };
+  function fxContrib(fx, sec) {
+    return (fx || []).map((x) => {
+      const m = {}; FXSEC[sec].forEach((k) => { if (x.mods && x.mods[k]) m[k] = x.mods[k]; });
+      const t = Effects.summarize(m); return t.length ? { t: t.join(', '), x } : null;
+    }).filter(Boolean);
+  }
+  const BD_TITLES = { hit: 'Touches', wound: 'Blessures', save: 'Sauvegardes', dmg: 'Dégâts' };
+  function calcDetailHtml(e, fx, open) {
+    if (!e || !e.sec) return '';
+    const body = ['hit', 'wound', 'save', 'dmg'].map((k, i) => {
+      const rows = e.sec[k].map((r) => {
+        if (r.t === 'note') return `<tr class="bdn"><td colspan="2">${esc(r.l)}</td></tr>`;
+        const lab = esc(r.l) + (r.o ? ` <span class="muted">· ${esc(r.o)}</span>` : '');
+        return `<tr class="${r.t === 'head' || r.t === 'roll' ? 'bdh2' : ''} ${r.cls || ''}"><td>${lab}</td><td>${esc(r.v)}</td></tr>`;
+      }).join('');
+      const c = fxContrib(fx, k);
+      const org = c.length ? `<div class="bdo"><b>Bonus / malus et origine</b><ul>${c.map((q) => `<li><b>${esc(q.t)}</b> — ${esc(q.x.name)} <span class="muted">· ${esc(FXORG[q.x.kind] || '')}${q.x.sub && q.x.kind !== 'strat' ? ' · ' + esc(q.x.sub) : ''}${q.x.assumed ? ' · condition supposée remplie' : ''}</span></li>`).join('')}</ul></div>` : '<div class="bdo muted">Aucun bonus ni malus de règle, de stratagème ou d\'aptitude.</div>';
+      return `<div class="bdsec"><div class="bdt0">${i + 1}. ${BD_TITLES[k]}</div><table class="bdt">${rows}</table>${org}</div>`;
+    }).join('');
+    return open ? `<div class="bd bdopen">${body}</div>` : `<details class="bd"><summary>Détail complet du calcul</summary>${body}</details>`;
+  }
   function viewEnemy() {
     const e = S.enemy;
     if (e && S.ui.enemyUnit) { const eu = e.units.find((x) => x.id === S.ui.enemyUnit); if (eu) return unitPage(e, eu, 'enemyUnitOpen', `<button class="btn small" style="margin-top:10px" data-act="aim" data-val="${eu.id}" data-go="1">🎯 Choisir comme cible</button>`); S.ui.enemyUnit = ''; }
@@ -2782,11 +2809,13 @@
   const calcIsChar = (u) => /personnage|character/i.test(u.section || '') || (u.keywords || []).some((k) => /^(personnage|character)$/i.test(k));
   function calcOne(w, melee, n, t, raw, ctx0) {
     const ctx = Object.assign({}, ctx0, { ab: Engine.parseAbilities(w.abilities), wname: w.name, wS: +w.S || 0, tT: +t.T || 0 });
-    const act = (t.defRaw && t.defRaw.length ? raw.concat(t.defRaw) : raw).filter((x) => { const ev = Effects.evalItem(x.it, x.def ? Object.assign({}, ctx, { asTarget: true }) : ctx); return ev.applicable && (x.ideal || ev.manual.length === 0); }).map((x) => x.it);
+    const actX = (t.defRaw && t.defRaw.length ? raw.concat(t.defRaw) : raw).map((x) => ({ x, ev: Effects.evalItem(x.it, x.def ? Object.assign({}, ctx, { asTarget: true }) : ctx) })).filter((y) => y.ev.applicable && (y.x.ideal || y.ev.manual.length === 0));
+    const act = actX.map((y) => y.x.it);
+    const fxl = actX.map((y) => ({ kind: (y.x.o && y.x.o.kind) || (y.x.def ? 'enemy' : 'unit'), name: (y.x.o && y.x.o.name) || '', sub: y.x.o && y.x.o.sub, mods: y.x.it.mods || {}, assumed: y.x.ideal && y.ev.manual.length > 0 }));
     const fxm = Effects.aggregate(act);
     const mods = Object.assign({}, defaults().play.mods, { hit: fxm.hit || 0, wound: fxm.wound || 0, strength: fxm.strength || 0, extraA: fxm.extraA || 0, apImp: fxm.apImp || 0, dmg: fxm.dmg || 0, dmgRed: fxm.dmgRed || 0, rrHit: fxm.rrHit || 'none', rrWound: fxm.rrWound || 'none', lethal: !!fxm.lethal, dev: !!fxm.dev, sust: fxm.sust || 0, anti: null, antis: fxm.antis, setA: fxm.setA, addAbil: fxm.addAbil, removeAbil: fxm.removeAbil, addAbilTok: fxm.addAbilTok, noCover: !!fxm.noCover, forceCover: !!fxm.forceCover, rrDmg: !!fxm.rrDmg });
     const sit = melee ? { charged: true } : Object.assign({}, defaults().play.sit, { moved: 'stationary', halfRange: CALC.half !== false });
-    return Engine.compute({ mode: melee ? 'melee' : 'ranged', weapon: w, nModels: n, situation: sit, target: t, mods, battleShocked: false }).expected;
+    return Object.assign(Engine.compute({ mode: melee ? 'melee' : 'ranged', weapon: w, nModels: n, situation: sit, target: t, mods, battleShocked: false }).expected, { fx: fxl });
   }
   /* dégâts attendus de l'unité entière avec la MEILLEURE configuration d'armement :
      les options (règles `wr` des fiches) remplacent les armes de base, elles ne s'y ajoutent pas */
@@ -2860,7 +2889,7 @@
   };
   function calcBaseRaw(u) {
     const raw = []; let doctrines = [];
-    (u.abilities || []).forEach((ab) => { if (/^Doctrines de combat/i.test(ab.name)) { doctrines = Effects.splitDoctrines(ab.text || ''); return; } ptx(ab.text || '').forEach((it) => raw.push({ it, ideal: false })); });
+    (u.abilities || []).forEach((ab) => { if (/^Doctrines de combat/i.test(ab.name)) { doctrines = Effects.splitDoctrines(ab.text || ''); return; } ptx(ab.text || '').forEach((it) => raw.push({ it, ideal: false, o: { kind: 'unit', name: ab.name, sub: ab.from || '' } })); });
     return { raw, doctrines };
   }
   function calcCtx(u, melee, t, doctrine) {
@@ -2882,7 +2911,7 @@
   function calcOptimize1(u, melee, t) {
     const { raw: braw, doctrines } = calcBaseRaw(u); const isChar = calcIsChar(u);
     const cand = [{ doc: null }].concat(doctrines.map((d) => ({ doc: d })));
-    const mk = (doc, extra) => braw.concat(doc ? ptx(doc.text).map((it) => ({ it, ideal: true })) : []).concat(extra);
+    const mk = (doc, extra) => braw.concat(doc ? ptx(doc.text).map((it) => ({ it, ideal: true, o: { kind: 'doctrine', name: doc.name } })) : []).concat(extra);
     /* choix « X ou Y » : on ne retient que l'alternative la plus efficace (une seule par groupe) */
     const run = (doc, extra) => {
       let bestR = null; const ctx = calcCtx(u, melee, t, doc);
@@ -2897,15 +2926,15 @@
     (CALC.atkDets || []).forEach((d) => {
       const dc = chOfDet(d); if (dc && uch && dc !== uch) return; /* détachement d'un autre chapitre : interdit */
       const ukw = Object.assign({}, u, { chapter: uch || dc });
-      const dr = []; (d.abilities || []).forEach((ab) => ptx(ab.text || '').forEach((it) => dr.push({ it, ideal: true })));
+      const dr = []; (d.abilities || []).forEach((ab) => ptx(ab.text || '').forEach((it) => dr.push({ it, ideal: true, o: { kind: 'det', name: ab.name, sub: d.name } })));
       let cur = run(bestDoc, dr); if (!cur) return; let pick = { res: cur, strat: null, enh: null };
       const ph = melee ? /Fight|Any/i : /Shoot|Any/i;
       (d.strats || []).filter((s) => /Your|Either/i.test(s.turn || '') && ph.test(s.phase || '') && calcStratOk(s, ukw)).forEach((s) => {
-        const items = calcStratItems(s, melee).map((it) => ({ it, ideal: true })); if (!items.length) return;
+        const items = calcStratItems(s, melee).map((it) => ({ it, ideal: true, o: { kind: 'strat', name: s.name, sub: s.cp + ' PC' } })); if (!items.length) return;
         const r = run(bestDoc, dr.concat(items)); if (r && r.score > pick.res.score + 1e-9) pick = { res: r, strat: s, enh: null, sItems: items };
       });
       if (isChar) (d.enh || []).filter((en) => Kw.ok(T0(en.text), ukw, 'enh')).forEach((en) => {
-        const items = ptx(en.text || '').map((it) => ({ it, ideal: true })); if (!items.length) return;
+        const items = ptx(en.text || '').map((it) => ({ it, ideal: true, o: { kind: 'enh', name: en.name } })); if (!items.length) return;
         const r = run(bestDoc, dr.concat(pick.sItems || [], items)); if (r && r.score > pick.res.score + 1e-9) pick = Object.assign({}, pick, { res: r, enh: en });
       });
       if (pick.res.score > best.res.score + 1e-9) best = { res: pick.res, doc: bestDoc, det: d, strat: pick.strat, enh: pick.enh };
@@ -2927,7 +2956,7 @@
   }
   function calcTgtRows() {
     const tu0 = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (!tu0 || !CALC.atkUnits.length) return null;
-    const tu = calcTgtSized(tu0); const tee = calcTgtEff(tu0); const t = targetFrom(tee); t.defRaw = []; (tee.abilities || []).forEach((ab) => { if (!isStructural(ab.name)) ptx(ab.text || '').forEach((it) => { if (it.side === 'def') t.defRaw.push({ it, ideal: false, def: true }); }); }); const melee = CALC.mode === 'fight'; t.inCover = !melee && CALC.cover; t.stealth = false;
+    const tu = calcTgtSized(tu0); const tee = calcTgtEff(tu0); const t = targetFrom(tee); t.defRaw = []; (tee.abilities || []).forEach((ab) => { if (!isStructural(ab.name)) ptx(ab.text || '').forEach((it) => { if (it.side === 'def') t.defRaw.push({ it, ideal: false, def: true, o: { kind: 'enemy', name: ab.name, sub: tee.name } }); }); }); const melee = CALC.mode === 'fight'; t.inCover = !melee && CALC.cover; t.stealth = false;
     const sig = [CALC.tgtUnit, CALC.tgtN, CALC.atkFac, CALC.mode, CALC.cover, CALC.atkSize, CALC.atkCh, CALC.half, CALC.tgtLeader, CALC.tgtSupport, CALC.obj].join('|'); const opt = CALC.opt && CALC.opt.sig === sig ? CALC.opt : null;
     const rows = CALC.atkUnits.filter((u) => !CALC.atkCh || !u.chap || u.chap === CALC.atkCh).map((u) => {
       const ctx0 = calcCtx(u, melee, t, null); const { raw } = calcBaseRaw(u); const r = calcUnitTotal(u, melee, t, raw, ctx0); if (!r) return null;
@@ -2985,7 +3014,7 @@
       if (res.cfg && res.cfg.length) h += `<div class="note"><b>Configuration retenue</b><br>${res.cfg.map(esc).join('<br>')}</div>`;
       res.lines.forEach((y) => {
         const e = y.e; h += `<div class="note"><b>${esc(y.w.name)}</b> <span class="muted">× ${y.n}${y.base ? '' : ' (option)'} · ${y.w.range === 'Mêlée' ? 'Mêlée' : esc(String(y.w.range))} · A${esc(y.w.A)} · ${esc(y.w.skill)} · F${esc(y.w.S)} · PA${esc(y.w.AP)} · D:${esc(y.w.D)}${y.w.abilities ? ' · ' + esc(y.w.abilities) : ''}</span>
-          <div class="exp"><div><b>${e.hits.toFixed(1)}</b><span>touches</span></div><div><b>${e.wounds.toFixed(1)}</b><span>blessures</span></div><div><b>${e.unsaved.toFixed(1)}</b><span>non sauvées</span></div><div><b>${e.damage.toFixed(1)}</b><span>PV perdus</span></div></div>${bdHtml(e)}</div>`;
+          <div class="exp"><div><b>${e.hits.toFixed(1)}</b><span>touches</span></div><div><b>${e.wounds.toFixed(1)}</b><span>blessures</span></div><div><b>${e.unsaved.toFixed(1)}</b><span>non sauvées</span></div><div><b>${e.damage.toFixed(1)}</b><span>PV perdus</span></div></div>${calcDetailHtml(e, e.fx)}</div>`;
       });
       h += '</details>';
     });

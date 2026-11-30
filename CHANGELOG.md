@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.62 — 2026-11-30
+- Tous les calculs (manuel, bataille, cible) : détail en 4 parties (touches, blessures, sauvegardes, dégâts) avec le jet, chaque bonus/malus et son origine
+
 ## 1.69.61 — 2026-11-30
 - Calcul bataille : le détail explique pourquoi les dégâts par blessure diffèrent du profil (ex. 2 − 1 réduction de dégâts adverse)
 
