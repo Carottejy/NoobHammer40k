@@ -1755,7 +1755,7 @@
     return viewBuilder(h);
   }
   function viewBuilder(h) {
-    h += '<!--T-->';
+    h += '<!--T--><!--P-->';
     const ix = Wahap.index();
     if (!ix) {
       if (B.err) return h + `<div class="card"><div class="warn">${esc(B.err)}</div><p class="muted">Les fichiers du dossier « data/wahapedia » doivent être hébergés avec l'appli (GitHub Pages).</p><button class="btn small" data-act="bRetry">Réessayer</button></div>`;
@@ -1777,7 +1777,10 @@
     const pts = B.units.reduce((s, e) => s + bCost(f, e), 0), over = B.limit && pts > B.limit;
     if (B.warlord && !B.units.some((x) => x.k === B.warlord)) B.warlord = '';
     const wlc = B.units.filter((x) => { const d = bdef1(f, x.id); return d && kwOf(d).some((k) => k === 'personnage' || k === 'heros epique'); });
-    h += `<div class="card"><div class="row sp"><b style="${over ? 'color:#e5484d' : ''}">${pts}${B.limit ? ' / ' + B.limit : ''} pts</b><span class="muted">${B.units.length} unité(s) · ${B.units.reduce((s, e) => s + (+e.models || 0), 0)} fig.</span></div>${wlc.length ? `<label style="margin-top:8px">👑 Seigneur de bataille</label><select data-bf="warlord"><option value="">— non choisi —</option>${abc(wlc, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${B.warlord === x.k ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>` : '<p class="muted">Ajoute un personnage pour choisir ton seigneur de bataille.</p>'}${B.units.length ? '<div class="row" style="margin-top:6px"><button class="btn small ghost" data-act="bFoldAll" data-val="1">Tout replier</button><button class="btn small ghost" data-act="bFoldAll" data-val="">Tout déplier</button></div>' : ''}${over ? '<div class="warn">Au-dessus de la limite du format.</div>' : ''}</div>`;
+    const ptsCard = `<div class="card"><div class="row sp"><b style="${over ? 'color:#e5484d' : ''}">${pts}${B.limit ? ' / ' + B.limit : ''} pts</b><span class="muted">${B.units.length} unité(s) · ${B.units.reduce((s, e) => s + (+e.models || 0), 0)} fig.</span></div>${over ? '<div class="warn">Au-dessus de la limite du format.</div>' : ''}</div>`;
+    h = h.replace('<!--P-->', ptsCard);
+    const wsel = wlc.find((x) => x.k === B.warlord);
+    h += `<div class="card">${fh('wl', 'Seigneur de bataille' + (wsel ? ' · ' + esc(wsel.nm || T0(bdef1(f, wsel.id).name)) : ''))}<div ${B.fold.wl ? 'hidden' : ''}>${wlc.length ? `<select data-bf="warlord" style="margin-top:8px"><option value="">— non choisi —</option>${abc(wlc, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${B.warlord === x.k ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>` : '<p class="muted" style="margin:8px 0 0">Ajoute un personnage pour choisir ton seigneur de bataille.</p>'}</div></div>`;
     h += `<div class="card">${fh('add', 'Ajouter une unité')}<div ${B.fold.add ? 'hidden' : ''}><div class="chips" style="margin-top:8px"><button class="chip ${B.grp ? '' : 'on'}" data-act="bGrp" data-val="">Toutes</button>${BGRPS.map((g) => `<button class="chip ${B.grp === g ? 'on' : ''}" data-act="bGrp" data-val="${g}">${g}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><input type="search" id="bq" placeholder="Nom ou mot-clé (français ou anglais)…" value="${esc(B.q)}" autocomplete="off" style="flex:1"><select data-bf="kw" style="width:42%"><option value="">Mot-clé…</option>${bKwOpts(f).map(([k, n]) => `<option value="${esc(k)}" ${B.kw === k ? 'selected' : ''}>${esc(k)} (${n})</option>`).join('')}</select></div><div id="bres" style="margin-top:6px">${bResults(f)}</div></div></div>`;
     h += '<!--U-->' + B.units.map((e, i) => bUnitCard(f, e, i)).join('') + '<!--S-->';
