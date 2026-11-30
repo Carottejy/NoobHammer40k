@@ -73,7 +73,7 @@ const HomeArt = `<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" r
 <rect x="0" y="212" width="400" height="4" fill="#9a6d42"/>
 <path d="M78 246 L106 214 L294 214 L322 246 Z" fill="url(#ha-mat)"/>
 <path d="M78 246 L106 214 L294 214 L322 246 Z" fill="none" stroke="#2a3320" stroke-width="2"/>
-<!-- décors : ruines -->
+<!-- terrains : ruines -->
 <g>
   <rect x="176" y="198" width="22" height="16" fill="#6e6a62"/><rect x="176" y="190" width="9" height="8" fill="#6e6a62"/><rect x="190" y="194" width="8" height="4" fill="#6e6a62"/>
   <rect x="204" y="202" width="14" height="12" fill="#58554f"/>

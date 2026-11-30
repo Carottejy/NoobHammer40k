@@ -28,10 +28,10 @@ RULES11.push(
     '- Le propriétaire lance 2D6.',
     '- Réussite si le résultat est supérieur ou égal à au moins une caractéristique Cd de l\'unité ; sinon échec.',
     '- La règle qui demande le jet définit les effets de la réussite et de l\'échec. « Test de Commandement » = « jet de Commandement ».' ] },
-  { n: '01.07', t: 'Jet de Choc de Bataille', p: [
-    '- C\'est un jet de Commandement fait pour une unité par son propriétaire. Réussite : l\'unité ne subit rien. Échec : l\'unité et chacune de ses figurines sont en Choc de Bataille.',
-    '- Une unité en Choc de Bataille : le CO de toutes ses figurines devient « - » ; son propriétaire ne peut pas la cibler avec des stratagèmes ; elle ne peut pas commencer d\'action et celles déjà commencées ne peuvent pas être terminées.',
-    '! Une unité qui passe en Choc de Bataille après avoir commencé une action arrête cette action. Une unité autorisée à commencer une action en Choc de Bataille peut poursuivre celle commencée avant.' ] }
+  { n: '01.07', t: 'Jet d’ébranlement', p: [
+    '- C\'est un jet de Commandement fait pour une unité par son propriétaire. Réussite : l\'unité ne subit rien. Échec : l\'unité et chacune de ses figurines sont ébranlées.',
+    '- Une unité ébranlée : le CO de toutes ses figurines devient « - » ; son propriétaire ne peut pas la cibler avec des stratagèmes ; elle ne peut pas commencer d\'action et celles déjà commencées ne peuvent pas être terminées.',
+    '! Une unité qui passe ébranlée après avoir commencé une action arrête cette action. Une unité ébranlée autorisée à commencer une action peut poursuivre celle commencée avant.' ] }
 ] },
 { n: '02', g: 'Règles de base', t: 'Fiches techniques (datasheets)', s: [
   { n: '02.02', t: 'Profils', p: [
@@ -61,7 +61,7 @@ RULES11.push(
     '! Un mot-clé composé ne contient pas le mot-clé de base : une règle sur COMMISSAIRE n\'affecte pas COMMISSAIRE GRAVES.' ] },
   { n: '02.06', t: 'Composition d\'unité et autres règles', p: [
     '- Indique le nombre et le type de figurines, leur équipement par défaut, et d\'autres règles (quelles unités un meneur peut rejoindre, qui peut embarquer dans un TRANSPORT…).',
-    '! Si le Munitorum Field Manual donne d\'autres options de rattachement que la fiche, c\'est lui qui fait foi.' ] },
+    '! Si le Munitorum Field Manual donne d\'autres options de attachement que la fiche, c\'est lui qui fait foi.' ] },
   { n: '02.07', t: 'Options d\'équipement', p: [
     '- Certaines fiches listent des options : tu peux les utiliser à la création de l\'armée pour changer armes et équipements.' ] }
 ] },
@@ -72,9 +72,9 @@ RULES11.push(
     '- Sauf indication contraire, une figurine peut traverser les figurines amies et tout passage où son socle tient ; elle ne peut pas traverser de figurine ennemie ni sortir du champ de bataille ; elle doit respecter les conditions « pendant le mouvement ».',
     '- Ligne droite : horizontale, mesurée depuis le même point du socle au début et à la fin. Chaque ligne droite s\'ajoute au total ; il ne peut pas dépasser la distance maximale.',
     '- Rotation : autour du centre du socle, à plat ; elle ne compte pas dans la distance.',
-    '- Fin du mouvement, vérifier : l\'unité est en cohésion ; aucune figurine n\'est sur une autre ni à cheval sur une surface de décor (mur, plafond) ; toutes les conditions « après le mouvement » sont remplies. Sinon le mouvement est impossible et les figurines reviennent à leur position de départ.',
-    '- Types de mouvement : Avance (09.06), Charge (11.04), Consolidation (12.08), Débarquement (18.04), Débarquement d\'urgence (18.05), Retraite (09.07), Insertion (20.04), Normal (09.05), Mise au contact (12.03), Éclaireurs (24.32), Élan (21.02).' ] },
-  { n: '03.02', t: 'Mise en place', p: [
+    '- Fin du mouvement, vérifier : l\'unité est en cohésion ; aucune figurine n\'est sur une autre ni à cheval sur une surface de terrain (mur, plafond) ; toutes les conditions « après le mouvement » sont remplies. Sinon le mouvement est impossible et les figurines reviennent à leur position de départ.',
+    '- Types de mouvement : Avance (09.06), Charge (11.04), Consolidation (12.08), Débarquement (18.04), Débarquement d\'urgence (18.05), Retraite (09.07), Arrivée (20.04), Normal (09.05), Insertion (12.03), Éclaireurs (24.32), Élan (21.02).' ] },
+  { n: '03.02', t: 'Placement', p: [
     '- Une unité doit être posée sur le champ de bataille avant de bouger ou d\'attaquer (en général au déploiement, parfois ailleurs).',
     '- À la pose : l\'unité est en cohésion, non engagée, et respecte toutes les autres exigences.',
     '- Si toutes les figurines ne peuvent pas être posées, l\'unité est retirée et retourne à son emplacement d\'origine (réserves stratégiques, transport…).',
@@ -124,7 +124,7 @@ RULES11.push(
     '- Un D6 par dé d\'attaque. Un 1 non modifié rate. Un 6 non modifié est une touche critique.',
     '- Tout autre résultat qui égale ou dépasse la CT/CC de l\'attaquant touche ; sinon c\'est raté.',
     '- Une touche critique reste une touche et peut déclencher [TOUCHES FATALES], etc.',
-    '- Tir instinctif (État d\'Alerte, etc.) : sauf indication contraire, les attaques ne touchent que sur 6 ; une règle qui donne des critiques sur 4+ ne s\'applique pas.' ] },
+    '- Tir au jugé (État d\'Alerte, etc.) : sauf indication contraire, les attaques ne touchent que sur 6 ; une règle qui donne des critiques sur 4+ ne s\'applique pas.' ] },
   { n: '05.02', t: '2. Jet de blessure', p: [
     '- Un D6 par touche. Un 1 non modifié rate. Un 6 non modifié est une blessure critique.',
     '- Compare la Force (F) de l\'attaque à l\'Endurance (E) de la cible :',
@@ -156,16 +156,16 @@ RULES11.push(
     '- Ligne de vue : une ligne droite imaginaire de 1 mm de large peut être tracée de n\'importe quelle partie de la figurine qui observe à n\'importe quelle partie de la figurine observée. On ignore les figurines de l\'unité qui observe et de l\'unité observée.',
     '- Figurine visible : une partie quelconque est visible. Figurine entièrement visible : toute la partie tournée vers l\'observateur est visible (seule la figurine elle-même peut bloquer).',
     '- Unité visible : au moins une figurine l\'est. Unité entièrement visible : toutes ses figurines le sont (l\'observateur voit à travers les autres figurines de la même unité).',
-    '- Le décor ajoute des règles de visibilité (13.07).',
+    '- Le terrain ajoute des règles de visibilité (13.07).',
     '! Une règle qui dit « visible » sans nommer l\'observateur désigne l\'unité qui utilise la règle. Exemple : un stratagème sur une unité amie qui choisit « une unité ennemie visible » exige qu\'elle soit visible de l\'unité amie ciblée.' ] },
   { n: '06.02', t: 'Blessures mortelles', p: [
     '- Chaque blessure mortelle est appliquée à tour de rôle jusqu\'à ce que toutes soient infligées ou que l\'unité soit détruite. Pour chacune, son propriétaire choisit une figurine avec la première option applicable : 1) une figurine non-PERSONNAGE blessée ; 2) sinon une non-PERSONNAGE ; 3) sinon un PERSONNAGE blessé ; 4) sinon un PERSONNAGE.',
     '- La figurine perd 1 PV et est détruite à 0.',
     '- Si une attaque inflige des dégâts normaux et des blessures mortelles, résoudre d\'abord les dégâts normaux, puis les blessures mortelles.' ] },
-  { n: '06.03', t: 'Jets de danger (À risque)', p: [
+  { n: '06.03', t: 'Jets de risque (À risque)', p: [
     '- Lance un D6 : sur 1-2 le jet échoue et l\'unité subit 1 blessure mortelle. Si toutes les figurines de l\'unité sont MONSTRE ou VÉHICULE : 3 blessures mortelles à la place.',
-    '- Si plusieurs jets de danger sont nécessaires pour une unité, on les fait tous d\'un coup.',
-    '! Les blessures mortelles d\'un jet [À RISQUE] raté sont réparties dans l\'unité (06.02), pas seulement parmi les porteurs de l\'arme. Une unité fait un seul jet de danger quel que soit son nombre de figurines. « Test de À risque » = « jet de danger ».' ] }
+    '- Si plusieurs jets de risque sont nécessaires pour une unité, on les fait tous d\'un coup.',
+    '! Les blessures mortelles d\'un jet [À RISQUE] raté sont réparties dans l\'unité (06.02), pas seulement parmi les porteurs de l\'arme. Une unité fait un seul jet de risque quel que soit son nombre de figurines. « Jet de risque » = « jet de risque ».' ] }
 ] }
 );
 RULES11.push(
@@ -182,11 +182,11 @@ RULES11.push(
     'Les deux joueurs gagnent des Points de Commandement (PC), vérifient le moral de leurs unités et utilisent leurs aptitudes stratégiques.',
     '- 1. Début de la phase : résoudre les règles déclenchées à ce moment.',
     '- 2. Gain de PC de base : les deux joueurs gagnent 1 PC.',
-    '- 3. Étape de Choc de Bataille : le joueur actif fait un jet de Choc de Bataille pour chaque unité de son armée qui est en Choc de Bataille ou à la moitié (ou moins) de ses effectifs de départ. Une unité en Choc de Bataille qui réussit n\'y est plus. Un échec met l\'unité et ses figurines en Choc de Bataille (voir 01.07).',
-    '- 4. Aptitudes de commandement : résoudre les règles déclenchées pendant la phase (hors début/fin, gain de PC et jets de Choc de Bataille).',
+    '- 3. Étape d’ébranlement : le joueur actif fait un jet d’ébranlement pour chaque unité de son armée qui est ébranlée ou à la moitié (ou moins) de ses effectifs de départ. Une unité ébranlée qui réussit n\'y est plus. Un échec met l\'unité et ses figurines ébranlées (voir 01.07).',
+    '- 4. Aptitudes de commandement : résoudre les règles déclenchées pendant la phase (hors début/fin, gain de PC et jets d’ébranlement).',
     '- 5. Fin de la phase : règles hors mission, puis mission.',
-    '## Exemples de Choc de Bataille',
-    '- Effectif de départ 3, au-dessus de la moitié mais en Choc de Bataille : jet obligatoire (réussir = fin du Choc).',
+    '## Exemples d’ébranlement',
+    '- Effectif de départ 3, au-dessus de la moitié mais déjà ébranlée : jet obligatoire (réussir = fin de l’ébranlement).',
     '- Effectif de départ 10, 5 figurines restantes : à la moitié, jet obligatoire.',
     '- Effectif de départ 5, 2 figurines restantes : sous la moitié, jet obligatoire.',
     '- Véhicule d\'effectif 1, PV 11, à 3 PV restants : sous la moitié, jet obligatoire.' ] }
@@ -194,7 +194,7 @@ RULES11.push(
 { n: '09', g: 'Le round de bataille', t: 'Phase de Mouvement', s: [
   { n: '09.01', t: 'Déroulement', p: [
     '- Début de phase : résoudre les règles déclenchées. Étape « Déplacer les unités » (09.02). Fin de phase : résoudre les règles déclenchées.',
-    '- Étape Déplacer les unités : le joueur actif déplace ses unités une par une. Choisis une unité amie pas encore choisie ce tour (sur le champ de bataille, en réserves stratégiques ou embarquée dans un TRANSPORT), puis un type de mouvement qu\'elle peut faire et résous-le. Types : Rester immobile, Mouvement normal, Avance, Retraite, Débarquement, Insertion, et tout autre type présenté ailleurs.',
+    '- Étape Déplacer les unités : le joueur actif déplace ses unités une par une. Choisis une unité amie pas encore choisie ce tour (sur le champ de bataille, en réserves stratégiques ou embarquée dans un TRANSPORT), puis un type de mouvement qu\'elle peut faire et résous-le. Types : Rester immobile, Mouvement normal, Avance, Retraite, Débarquement, Arrivée, et tout autre type présenté ailleurs.',
     '- À la fin de l\'étape, toutes les unités de l\'armée (réserves comprises) doivent avoir été choisies, même pour rester immobiles.' ] },
   { n: '09.04', t: 'Rester immobile', p: [
     '- Distance maximale : aucune. Éligible : toute unité.',
@@ -207,12 +207,12 @@ RULES11.push(
     '- Avant : lancer 1D6 (jet d\'Avance). Après : unité non engagée ; jusqu\'à la fin du tour, sauf indication contraire, elle ne peut ni déclarer de charge ni commencer d\'action.' ] },
   { n: '09.07', t: 'Retraite', p: [
     '- Distance maximale : M. Éligible : l\'unité est engagée.',
-    '- Avant de bouger, choisir un mode : Retraite Ordonnée (si l\'unité n\'est pas en Choc de Bataille) ou Fuite Désespérée (obligatoire si l\'unité est en Choc de Bataille) : fais un jet de danger pour chaque figurine de l\'unité (06.03).',
+    '- Avant de bouger, choisir un mode : Retraite Ordonnée (si l\'unité n\'est pas ébranlée) ou Fuite Désespérée (obligatoire si l\'unité est ébranlée) : fais un jet de risque pour chaque figurine de l\'unité (06.03).',
     '- Pendant : en Fuite Désespérée, les figurines peuvent traverser les figurines ennemies.',
-    '- Après : l\'unité doit être non engagée ; jusqu\'à la fin du tour, sauf indication contraire, elle ne peut ni tirer, ni déclarer de charge, ni commencer d\'action. En Fuite Désespérée, si elle n\'est pas en Choc de Bataille, elle doit faire un jet de Choc de Bataille.',
+    '- Après : l\'unité doit être non engagée ; jusqu\'à la fin du tour, sauf indication contraire, elle ne peut ni tirer, ni déclarer de charge, ni commencer d\'action. En Fuite Désespérée, si elle n\'est pas ébranlée, elle doit faire un jet d’ébranlement.',
     '## Test de Fuite Désespérée (09.07.01)',
-    '- « Test de Fuite Désespérée » désigne les jets de danger faits pour ce mode. Un malus à ce test s\'applique à ces jets de danger (ex. une unité en Choc de Bataille qui fuit devant des Saigneurs avec Fléau des Lâches : -1 à ses jets).',
-    '- Si un stratagème ou une aptitude force une unité à faire un test de Fuite Désespérée : un jet de danger par figurine + un jet de Choc de Bataille.' ] },
+    '- « Test de Fuite Désespérée » désigne les jets de risque faits pour ce mode. Un malus à ce test s\'applique à ces jets de risque (ex. une unité ébranlée qui fuit devant des Saigneurs avec Fléau des Lâches : -1 à ses jets).',
+    '- Si un stratagème ou une aptitude force une unité à faire un test de Fuite Désespérée : un jet de risque par figurine + un jet d’ébranlement.' ] },
   { n: '09.02.02', t: 'Choix des modes', p: [
     '- Les modes s\'excluent mutuellement ; évalue-les dans l\'ordre de présentation.',
     '- Si l\'unité ne remplit les conditions d\'aucun mode, elle ne peut pas faire ce mouvement.',
@@ -222,17 +222,17 @@ RULES11.push(
     '## Mouvement d\'Éclaireurs',
     '- Distance : le X" de « Éclaireurs X" ». Éligible : étape « Résoudre les aptitudes d\'avant-bataille » et unité entièrement dans ta zone de déploiement. Après : l\'unité doit être à plus de 8" horizontalement de toutes les unités ennemies.',
     '## Mouvement d\'Élan (Surge)',
-    '- Distance : celle de la règle qui l\'autorise. Éligible : la règle est déclenchée, l\'unité n\'est pas en Choc de Bataille, est non engagée et n\'a pas bougé dans la phase.',
+    '- Distance : celle de la règle qui l\'autorise. Éligible : la règle est déclenchée, l\'unité n\'est pas ébranlée, est non engagée et n\'a pas bougé dans la phase.',
     '- Avant : choisir l\'unité ennemie la plus proche comme cible d\'élan. Pendant : chaque figurine finit engagée avec la cible si possible, sinon le plus près possible d\'elle. Après : pas engagée avec une autre unité ennemie ; ne peut plus bouger cette phase.',
     '## Mouvement à Réacteur à impulsions (Pulse Jet)',
-    '- Distance : jet d\'impulsion (1D6) + 18". Éligible : selon la règle qui l\'autorise. Ignore toute distance verticale, traverse tous les types de figurines et de décors.',
+    '- Distance : jet d\'impulsion (1D6) + 18". Éligible : selon la règle qui l\'autorise. Ignore toute distance verticale, traverse tous les types de figurines et de terrains.',
     '- Après : unité non engagée ; pas de charge ni d\'action jusqu\'à la fin du tour ; jusqu\'au début de ton prochain tour, les attaques qui la ciblent subissent -1 à la touche.' ] }
 ] },
 { n: '10', g: 'Le round de bataille', t: 'Phase de Tir', s: [
   { n: '10.01', t: 'Déroulement', p: [
     '- Début de phase, étape Tirer, fin de phase.',
     '- Étape Tirer : le joueur actif tire avec ses unités éligibles une par une jusqu\'à ce que chaque unité voulue ait été choisie et ses attaques résolues. Est éligible une unité sur le champ de bataille pas encore choisie pour tirer ce tour.',
-    '- Choisis une unité amie éligible, puis un type de tir qu\'elle peut faire : Normal, d\'Assaut, en Combat Rapproché, Indirect, ou autre type présenté ailleurs (ex. tir instinctif).',
+    '- Choisis une unité amie éligible, puis un type de tir qu\'elle peut faire : Normal, d\'Assaut, en Combat Rapproché, Indirect, ou autre type présenté ailleurs (ex. tir au jugé).',
     '- Une unité sans arme peut être choisie : elle ne fait aucune attaque mais le type de tir/combat est résolu.' ] },
   { n: '10.04', t: 'Tir normal', p: [
     '- Éligible : non engagée et n\'a pas fait d\'Avance ce tour. Tir selon « Effectuer des attaques » (04).',
@@ -249,7 +249,7 @@ RULES11.push(
     '- Éligible : non engagée, pas d\'Avance ce tour, au moins une arme [TIR INDIRECT].',
     '- Pendant : les armes [TIR INDIRECT] peuvent cibler des unités non visibles. Chaque attaque : la cible bénéficie du couvert (13.08) ; pas de relance des touches ; un jet de touche non modifié de 1-5 rate (1-3 si l\'unité est restée immobile ce tour et que la cible est visible d\'au moins une unité amie).',
     '- Après : pas d\'action jusqu\'à la fin de la phase. Les autres armes de l\'unité peuvent toujours viser des cibles visibles.' ] },
-  { n: '15.09', t: 'Tir instinctif (Snap Shooting)', p: [
+  { n: '15.09', t: 'Tir au jugé (Snap Shooting)', p: [
     '- Éligible : selon la règle qui l\'autorise (ex. stratagème État d\'Alerte).',
     '- Pendant : une seule unité ennemie visible à 24" ou moins (si c\'est une cible valide) ; chaque attaque ne touche que sur un 6 non modifié (quelle que soit la CT ou les modificateurs), et ce ne sont pas des touches critiques ; pas de relance des touches.',
     '- Après : pas d\'action jusqu\'à la fin de la phase.' ] }
@@ -265,18 +265,18 @@ RULES11.push(
     '- Distance maximale : le jet de charge. Éligible : l\'unité a déclaré une charge cette phase.',
     '- Avant : choisis une ou plusieurs unités ennemies à 12" ou moins de ton unité et dans la distance maximale ; ce sont les cibles de charge jusqu\'à la fin du mouvement.',
     '- Pendant : chaque figurine doit finir plus près d\'une ou plusieurs cibles de charge ; chaque figurine qui peut finir à 1" ou moins d\'une cible de charge doit le faire ; chaque figurine qui peut finir engagée avec une cible de charge doit le faire.',
-    '- Après : l\'unité doit être engagée avec toutes les cibles de charge et avec aucune unité ennemie qui n\'en est pas une. Jusqu\'à la fin du tour, chaque figurine de l\'unité a Frappe en Premier (24.13).',
-    '! Exemple avec un jet de 7" : une unité à 7" ou moins peut être choisie comme cible, mais la charge échoue si un décor empêche de finir engagé. Une unité à plus de 7" ne peut pas être choisie, même si le chargeur pourrait finir à 2" d\'elle.' ] }
+    '- Après : l\'unité doit être engagée avec toutes les cibles de charge et avec aucune unité ennemie qui n\'en est pas une. Jusqu\'à la fin du tour, chaque figurine de l\'unité a Combat en Premier (24.13).',
+    '! Exemple avec un jet de 7" : une unité à 7" ou moins peut être choisie comme cible, mais la charge échoue si un terrain empêche de finir engagé. Une unité à plus de 7" ne peut pas être choisie, même si le chargeur pourrait finir à 2" d\'elle.' ] }
 ] },
 { n: '12', g: 'Le round de bataille', t: 'Phase de Combat', s: [
   { n: '12.01', t: 'Déroulement', p: [
     '- Les deux joueurs agissent. Les unités se mettent d\'abord au contact (pile in), puis les combattants frappent en mêlée, puis les unités consolident.',
-    '- 1. Début de phase : résoudre les règles déclenchées. Tu dois combattre avec toutes les unités qui le peuvent ; tu n\'es pas obligé de faire une mise au contact ni de consolider.',
-    '- 2. Mise au contact (12.02) : les deux joueurs font des mouvements de mise au contact avec les unités éligibles de leur choix ; le joueur actif d\'abord, puis l\'adversaire. Une seule mise au contact par unité.',
+    '- 1. Début de phase : résoudre les règles déclenchées. Tu dois combattre avec toutes les unités qui le peuvent ; tu n\'es pas obligé de faire une insertion ni de consolider.',
+    '- 2. Insertion (12.02) : les deux joueurs font des mouvements d’insertion avec les unités éligibles de leur choix ; le joueur actif d\'abord, puis l\'adversaire. Une seule insertion par unité.',
     '- 3. Étape de combat (12.04).',
     '- 4. Consolidation (12.07).',
     '- 5. Fin de phase (12.09).' ] },
-  { n: '12.03', t: 'Mouvement de mise au contact', p: [
+  { n: '12.03', t: 'Mouvement d’insertion', p: [
     '- Distance maximale : 3". Éligible : phase de Combat et au moins une condition : l\'unité est engagée ; elle a fait une charge ce tour ; elle a été choisie pour une attaque de débordement (12.06).',
     '- Avant : si engagée, choisis toutes les unités ennemies avec lesquelles elle l\'est ; sinon une ou plusieurs unités ennemies à 5" ou moins.',
     '- Pendant : les figurines au contact de socle d\'une figurine ennemie ne peuvent pas bouger ; chaque figurine déplacée doit finir plus près de la cible la plus proche, et engagée avec elle si possible.',
@@ -284,14 +284,14 @@ RULES11.push(
   { n: '12.04', t: 'Étape de combat', p: [
     '- Une unité est éligible pour combattre si elle n\'a pas encore été choisie ce tour ET qu\'elle est engagée (ou l\'était au début de l\'étape) OU a fait une charge ce tour.',
     '- Répéter jusqu\'à ce que toutes les unités éligibles aient combattu :',
-    '- 1. Combats en Frappe en Premier : en commençant par le joueur actif, les joueurs choisissent à tour de rôle une unité amie Frappe en Premier éligible. Si aucun ne peut, on passe aux combats restants (le joueur actif choisit en premier). Si le joueur actif n\'en a pas mais l\'adversaire oui, c\'est l\'adversaire qui choisit.',
+    '- 1. Combats en Combat en Premier : en commençant par le joueur actif, les joueurs choisissent à tour de rôle une unité amie Combat en Premier éligible. Si aucun ne peut, on passe aux combats restants (le joueur actif choisit en premier). Si le joueur actif n\'en a pas mais l\'adversaire oui, c\'est l\'adversaire qui choisit.',
     '- 2. Combats restants : en commençant par le joueur qui arrive à cette étape, les joueurs choisissent à tour de rôle une unité amie éligible. S\'il n\'y en a plus, l\'étape se termine ; si un seul joueur en a, l\'autre ne choisit pas.',
-    '- Après un combat des combats restants, si une unité Frappe en Premier est devenue éligible, on retourne à l\'étape Frappe en Premier.',
-    '! Changer la distance d\'une mise au contact ou consolidation ne change pas la distance aux cibles. Les règles qui permettent de se mettre au contact ou de consolider « plus loin » s\'utilisent dans l\'étape correspondante. Si une règle fixe la distance à 6", cela change aussi la distance maximale.' ] },
+    '- Après un combat des combats restants, si une unité Combat en Premier est devenue éligible, on retourne à l\'étape Combat en Premier.',
+    '! Changer la distance d\'un mouvement d\'insertion ou de consolidation ne change pas la distance aux cibles. Les règles qui permettent de se mettre au contact ou de consolider « plus loin » s\'utilisent dans l\'étape correspondante. Si une règle fixe la distance à 6", cela change aussi la distance maximale.' ] },
   { n: '12.05', t: 'Quand une unité est choisie pour combattre', p: [
     '- Choisis un type de combat que l\'unité peut faire :',
     '- Combat normal : éligible si l\'unité est engagée ; elle combat selon « Effectuer des attaques » (04).',
-    '- Attaque de débordement (12.06, Overrun) : éligible si l\'unité est non engagée, ou l\'était au début de l\'étape mais est devenue engagée pendant la phase. Elle fait une mise au contact supplémentaire, puis combat. Ses figurines peuvent être déplacées de sorte que des unités ennemies jusque-là non engagées deviennent engagées ; elles deviennent éligibles pour combattre cette phase (et peuvent combattre ensuite si elles ont Frappe en Premier).' ] },
+    '- Attaque de débordement (12.06, Overrun) : éligible si l\'unité est non engagée, ou l\'était au début de l\'étape mais est devenue engagée pendant la phase. Elle fait un mouvement d’insertion supplémentaire, puis combat. Ses figurines peuvent être déplacées de sorte que des unités ennemies jusque-là non engagées deviennent engagées ; elles deviennent éligibles pour combattre cette phase (et peuvent combattre ensuite si elles ont Combat en Premier).' ] },
   { n: '12.08', t: 'Mouvement de consolidation', p: [
     '- Étape 4 : les deux joueurs font des consolidations avec les unités éligibles de leur choix ; le joueur actif d\'abord. Une seule par unité.',
     '- Distance maximale : 3". Éligible : phase de Combat et l\'unité était éligible pour combattre cette phase.',
@@ -303,53 +303,53 @@ RULES11.push(
 ] }
 );
 RULES11.push(
-{ n: '13', g: 'Champ de bataille et tactique', t: 'Décor', s: [
-  { n: '13.01', t: 'Placer le décor', p: [
-    'Avant la bataille, place le décor avec l\'une de ces méthodes :',
+{ n: '13', g: 'Champ de bataille et tactique', t: 'Terrain', s: [
+  { n: '13.01', t: 'Placer le terrain', p: [
+    'Avant la bataille, place le terrain avec l\'une de ces méthodes :',
     '- Marquer une limite (socle, tapis…) et placer un ou plusieurs éléments entièrement à l\'intérieur.',
     '- Placer un seul élément directement sur le champ de bataille.',
     '- Placer deux éléments ou plus qui définissent ensemble la limite d\'une zone.',
-    '- Chacune de ces zones est une zone de décor. La carte de déploiement d\'une mission peut en définir l\'emplacement et la taille ; sinon les joueurs s\'accordent avant la bataille.' ] },
-  { n: '13.02', t: 'Catégories de décor', p: [
+    '- Chacune de ces zones est une zone de terrain. La carte de déploiement d\'une mission peut en définir l\'emplacement et la taille ; sinon les joueurs s\'accordent avant la bataille.' ] },
+  { n: '13.02', t: 'Catégories de terrain', p: [
     '- Chaque élément appartient à une catégorie qui influence mouvement et visibilité.',
     '- Exposé (13.03) : peu de protection, se franchit librement (cratères, barbelés, débris).',
     '- Léger (13.04) : offre un couvert mais ne ralentit pas et n\'offre pas d\'abri durable (barricades, murets, statues).',
     '- Dense (13.05) : gêne même les plus grosses machines et peut cacher des unités entières (bâtiments, ruines, conteneurs blindés, bois).',
     '- Une carte de déploiement peut imposer les catégories d\'une zone ; des éléments de catégories différentes peuvent coexister dans la même zone.',
-    '- Décor Solide : une figurine ne peut pas finir un mouvement avec une partie d\'elle dans une partie fermée d\'un élément Solide (les éléments denses, 13.11) située à 3" ou moins du sol, même à travers portes et fenêtres.',
+    '- Terrain Plein : une figurine ne peut pas finir un mouvement avec une partie d\'elle dans une partie fermée d\'un élément Plein (les éléments denses, 13.11) située à 3" ou moins du sol, même à travers portes et fenêtres.',
     '- Tir plongeant : les figurines qui montent sur de hauts éléments peuvent en bénéficier (22.05).' ] },
-  { n: '13.06', t: 'Décor et mouvement', p: [
+  { n: '13.06', t: 'Terrain et mouvement', p: [
     '- Exposé / Léger : toutes les figurines se déplacent horizontalement et verticalement à travers, sans pénalité.',
     '- Dense : INFANTERIE, BÊTES, NUÉE et MOBILE peuvent le traverser horizontalement ; INFANTERIE, BÊTES et NUÉE peuvent aussi le traverser verticalement. Les autres figurines ne le traversent horizontalement que si chaque section sous leur socle mesure 2" ou moins de haut ; sinon elles doivent monter par-dessus (sans traverser plafonds ni sols, et sans finir sur une surface autre que le sol).',
     '- Mouvement vertical : la figurine reste à ½" horizontalement de l\'élément ; la distance montée ET la distance descendue comptent dans le total.',
-    '- Mise en place ou fin de mouvement : le niveau du sol de n\'importe quel élément est toujours autorisé. Toute autre surface exige INFANTERIE, BÊTES, NUÉE, VOLANT ou MONSTRE, et une position stable (aucun socle ne dépasse du bord).',
+    '- Placement ou fin de mouvement : le niveau du sol de n\'importe quel élément est toujours autorisé. Toute autre surface exige INFANTERIE, BÊTES, NUÉE, VOLANT ou MONSTRE, et une position stable (aucun socle ne dépasse du bord).',
     '! Un MONSTRE doit contourner un élément dense dont toutes les sections font 2" ou moins ; un VÉHICULE ne le traverse pas mais peut monter et descendre des sections de plus de 2" sans finir dessus.' ] },
-  { n: '13.07', t: 'Décor et visibilité', p: [
-    '- Le décor agit sur la visibilité par quatre règles : Bénéfice du couvert, Caché, Obscurcissant et Solide.' ] },
+  { n: '13.07', t: 'Terrain et visibilité', p: [
+    '- Le terrain agit sur la visibilité par quatre règles : Bénéfice du couvert, Caché, Occultant et Plein.' ] },
   { n: '13.08', t: 'Bénéfice du couvert', p: [
-    '- Quand une attaque à distance cible une unité, celle-ci bénéficie du couvert si chaque figurine remplit au moins une condition : elle est INFANTERIE, BÊTES ou NUÉE et se trouve dans une zone de décor ; OU elle n\'est pas entièrement visible de l\'attaquant à cause d\'éléments de décor et/ou de zones obscurcissantes.',
+    '- Quand une attaque à distance cible une unité, celle-ci bénéficie du couvert si chaque figurine remplit au moins une condition : elle est INFANTERIE, BÊTES ou NUÉE et se trouve dans une zone de terrain ; OU elle n\'est pas entièrement visible de l\'attaquant à cause d\'éléments de terrain et/ou de zones occultantes.',
     '- Chaque attaque contre une unité à couvert voit sa CT dégradée de 1 (−1 à la touche).' ] },
   { n: '13.09', t: 'Caché', p: [
-    '- Une figurine est cachée si elle est INFANTERIE, BÊTES ou NUÉE dans une zone de décor contenant au moins un élément dense, ET si son unité n\'a fait aucune attaque à distance ce tour ni au tour précédent.',
+    '- Une figurine est cachée si elle est INFANTERIE, BÊTES ou NUÉE dans une zone de terrain contenant au moins un élément dense, ET si son unité n\'a fait aucune attaque à distance ce tour ni au tour précédent.',
     '- Une figurine cachée n\'est visible que des figurines ennemies à portée de détection : 15" sauf indication contraire.' ] },
-  { n: '13.10', t: 'Obscurcissant', p: [
-    '- Les zones de décor contenant au moins un élément léger ou dense sont obscurcissantes.',
-    '- Si chaque ligne de vue entre deux figurines traverse au moins une zone obscurcissante (hors celles où elles se trouvent), elles ne se voient pas.' ] },
-  { n: '13.11', t: 'Solide', p: [
-    '- Les éléments denses sont Solides : on ne peut pas tracer de ligne de vue à travers un trou fermé de leur surface situé à 3" ou moins du sol.',
+  { n: '13.10', t: 'Occultant', p: [
+    '- Les zones de terrain contenant au moins un élément léger ou dense sont occultantes.',
+    '- Si chaque ligne de vue entre deux figurines traverse au moins une zone occultante (hors celles où elles se trouvent), elles ne se voient pas.' ] },
+  { n: '13.11', t: 'Plein', p: [
+    '- Les éléments denses sont Pleins : on ne peut pas tracer de ligne de vue à travers un trou fermé de leur surface situé à 3" ou moins du sol.',
     '! 3" correspond à peu près à la hauteur d\'un premier étage ; une mission peut changer cette hauteur. Les figurines à l\'abri au sol restent invisibles malgré portes, fenêtres ou trous.' ] }
 ] },
 { n: '14', g: 'Champ de bataille et tactique', t: 'Objectifs', s: [
-  { n: '14.01', t: 'Objectifs de décor', p: [
-    '- La mission indique où sont les objectifs. Chaque point d\'objectif doit coïncider avec une zone de décor (13.01), qui EST l\'objectif.',
+  { n: '14.01', t: 'Objectifs de terrain', p: [
+    '- La mission indique où sont les objectifs. Chaque point d\'objectif doit coïncider avec une zone de terrain (13.01), qui EST l\'objectif.',
     '- Les distances vers/depuis un objectif se mesurent à sa partie la plus proche.' ] },
   { n: '14.02', t: 'Niveau de contrôle', p: [
     '- Au début de la bataille, aucun objectif n\'est contrôlé.',
-    '- Pour en prendre le contrôle, il faut au moins une figurine avec CO 1 ou plus à portée ; une figurine est à portée quand elle est dans la zone de décor.',
+    '- Pour en prendre le contrôle, il faut au moins une figurine avec CO 1 ou plus à portée ; une figurine est à portée quand elle est dans la zone de terrain.',
     '- À la fin de chaque phase et de chaque tour, additionne le CO de toutes les figurines d\'un joueur à portée de l\'objectif : c\'est son niveau de contrôle.',
     '- Le joueur au niveau le plus élevé contrôle l\'objectif. En cas d\'égalité, personne ne le contrôle, sauf s\'il est sécurisé (14.03).',
     '- Chaque unité à portée d\'un objectif que son joueur contrôle, avec au moins une figurine de CO 1+, « contrôle » cet objectif.',
-    '! Exemple : des figurines de CO 3 et CO 2 donnent 5 ; si l\'adversaire est à 6, il contrôle l\'objectif. Une unité en Choc de Bataille a un CO « - » : elle compte 0.' ] },
+    '! Exemple : des figurines de CO 3 et CO 2 donnent 5 ; si l\'adversaire est à 6, il contrôle l\'objectif. Une unité ébranlée a un CO « - » : elle compte 0.' ] },
   { n: '14.03', t: 'Objectifs sécurisés', p: [
     '- Certaines règles permettent de sécuriser un objectif.',
     '- Un objectif sécurisé reste sous le contrôle du joueur même sans unité à portée, jusqu\'à ce que le niveau de contrôle adverse soit supérieur au sien à la fin d\'une phase.' ] }
@@ -367,7 +367,7 @@ RULES11.push(
     '- QUAND : phase de Combat, juste après qu\'une unité PERSONNAGE amie est choisie pour combattre. CIBLE : cette unité.',
     '- EFFET : choisis une figurine PERSONNAGE de l\'unité ; jusqu\'à la fin de la phase, ses armes de mêlée ont [PRÉCISION].' ] },
   { n: '15.04', t: 'Courage Insensé — 1 PC', p: [
-    '- QUAND : étape de Choc de Bataille de ta phase de Commandement, juste avant un jet de Choc de Bataille pour une unité amie.',
+    '- QUAND : étape d’ébranlement de ta phase de Commandement, juste avant un jet d’ébranlement pour une unité amie.',
     '- EFFET : ce jet réussit automatiquement. RESTRICTION : une seule fois par bataille.' ] },
   { n: '15.05', t: 'Explosifs — 1 PC', p: [
     '- QUAND : ta phase de Tir. CIBLE : une unité amie EXPLOSIFS/GRENADES non engagée, éligible pour tirer, qui n\'a pas fait d\'Avance ce tour.',
@@ -376,12 +376,12 @@ RULES11.push(
     '- QUAND : ta phase de Charge, juste après qu\'une unité MONSTRE/VÉHICULE amie termine un mouvement de charge. CIBLE : cette unité.',
     '- EFFET : choisis une unité ennemie engagée avec la tienne, et une figurine de ton unité engagée avec elle. Lance autant de D6 que son Endurance : chaque 1 inflige 1 blessure mortelle à ton unité ; chaque 5+ en inflige 1 à l\'unité ennemie (6 maximum par unité).' ] },
   { n: '15.07', t: 'Arrivée Précipitée — 1 PC', p: [
-    '- QUAND : fin de la phase de Mouvement adverse. CIBLE : une unité amie en réserves stratégiques (hors AÉRONEF).',
-    '- EFFET : elle fait un mouvement d\'Insertion (20.04). RESTRICTION : impossible au premier round.' ] },
+    '- QUAND : fin de la phase de Mouvement adverse. CIBLE : une unité amie en réserves stratégiques (hors AÉRODYNE).',
+    '- EFFET : elle fait un mouvement d\'arrivée (20.04). RESTRICTION : impossible au premier round.' ] },
   { n: '15.08', t: 'État d\'Alerte — 1 PC', p: [
     '- QUAND : fin de la phase de Mouvement adverse. CIBLE : une unité amie non engagée (hors TITANESQUE).',
-    '- EFFET : elle tire en tir instinctif (15.09) : une seule unité ennemie visible à 24", touche seulement sur 6 non modifié, pas de relance.' ] },
-  { n: '15.10', t: 'Fumigènes — 1 PC', p: [
+    '- EFFET : elle tire en tir au jugé (15.09) : une seule unité ennemie visible à 24", touche seulement sur 6 non modifié, pas de relance.' ] },
+  { n: '15.10', t: 'Écran de Fumée — 1 PC', p: [
     '- QUAND : début de la phase de Tir adverse. CIBLE : une unité amie FUMIGÈNES.',
     '- EFFET : jusqu\'à la fin de la phase, une cible bénéficie du couvert (13.08) contre les attaques si c\'est l\'unité FUMIGÈNES, ou si elle n\'est pas entièrement visible de l\'attaquant à cause de figurines FUMIGÈNES.' ] },
   { n: '15.11', t: 'Intervention Héroïque — 1 PC', p: [
@@ -391,17 +391,17 @@ RULES11.push(
     '- Dans la mêlée (+1 PC) : si le jet de charge (modifié) dépasse 6, il devient 6 ; tu peux choisir toute unité ennemie à 6" ou moins et dans la distance maximale.' ] },
   { n: '15.12', t: 'Contre-offensive — 2 PC', p: [
     '- QUAND : étape de combat de la phase de Combat adverse, juste après qu\'une unité ennemie a résolu ses attaques. CIBLE : une unité amie éligible pour combattre.',
-    '- EFFET : jusqu\'à la fin de la phase, elle a Frappe en Premier et doit être la prochaine unité que tu choisis pour combattre (12.04).' ] }
+    '- EFFET : jusqu\'à la fin de la phase, elle a Combat en Premier et doit être la prochaine unité que tu choisis pour combattre (12.04).' ] }
 ] },
 { n: '16', g: 'Champ de bataille et tactique', t: 'Actions', s: [
   { n: '16.01', t: 'Effectuer une action', p: [
     'Chaque action indique : COMMENCE (quand), UNITÉS (lesquelles), LIMITE D\'UTILISATION, TERMINE (quand), EFFET et restrictions éventuelles.',
     '## Commencer une action',
-    'Une unité ne peut pas commencer d\'action si : elle n\'est pas sur le champ de bataille ; c\'est un AÉRONEF ou une FORTIFICATION ; elle est en Choc de Bataille ; son CO est 0 ou « - » ; elle est engagée (sauf TITANESQUE) ; elle a fait une Avance ou une Retraite ce tour ; elle a déjà commencé une autre action ce tour.',
+    'Une unité ne peut pas commencer d\'action si : elle n\'est pas sur le champ de bataille ; c\'est un AÉRODYNE ou une FORTIFICATION ; elle est ébranlée ; son CO est 0 ou « - » ; elle est engagée (sauf TITANESQUE) ; elle a fait une Avance ou une Retraite ce tour ; elle a déjà commencé une autre action ce tour.',
     '- Une fois l\'action commencée, jusqu\'à la fin du tour l\'unité ne peut pas tirer (sauf TITANESQUE) ni déclarer de charge.',
     '## Terminer une action',
-    '- Si l\'unité fait un mouvement (hors mise au contact et consolidation) ou quitte le champ de bataille, elle ne termine pas l\'action. Sinon l\'effet se déclenche à la fin de l\'action.',
-    '- Exemple : COMMENCE ta phase de Tir ; UNITÉS une INFANTERIE dans une zone de décor hors de ta zone de déploiement ; LIMITE une fois par tour ; TERMINE à la fin du tour ; EFFET place un marqueur à 1" de l\'unité dans cette zone.' ] }
+    '- Si l\'unité fait un mouvement (hors insertion et consolidation) ou quitte le champ de bataille, elle ne termine pas l\'action. Sinon l\'effet se déclenche à la fin de l\'action.',
+    '- Exemple : COMMENCE ta phase de Tir ; UNITÉS une INFANTERIE dans une zone de terrain hors de ta zone de déploiement ; LIMITE une fois par tour ; TERMINE à la fin du tour ; EFFET place un marqueur à 1" de l\'unité dans cette zone.' ] }
 ] }
 );
 RULES11.push(
@@ -430,28 +430,28 @@ RULES11.push(
   { n: '18.04', t: 'Mouvement de débarquement', p: [
     '- Distance de mise en place : Rapide ou Tactique 3" ; Au contact 6".',
     '- Éligible si : l\'unité est embarquée dans un TRANSPORT sur le champ de bataille ; elle n\'y a pas embarqué cette phase ; le TRANSPORT n\'a pas fait d\'Avance ni de Retraite cette phase. Effet : mise en place selon 03.02.',
-    '- Avant, choisir un mode : Rapide (obligatoire si le TRANSPORT a fait un mouvement normal ou d\'Insertion cette phase) ; Tactique (sinon, si le TRANSPORT est resté immobile ou n\'a pas encore été choisi pour bouger, et si l\'unité peut être posée ainsi) ; Au contact (sinon : jet de danger pour chaque figurine).',
-    '- Pendant : chaque figurine est posée entièrement dans la distance de mise en place du TRANSPORT. Rapide : si le TRANSPORT a fait une Insertion ce tour, chaque figurine suit les mêmes règles que lui. Au contact : une figurine peut être posée engagée avec des unités ennemies avec lesquelles le TRANSPORT est engagé.',
-    '- Après : Rapide = pas de charge jusqu\'à la fin du tour ; Tactique = l\'unité peut être choisie pour un mouvement normal ou une Avance ; Au contact = l\'unité est en Choc de Bataille et ne peut pas déclarer de charge jusqu\'à la fin du tour.' ] },
+    '- Avant, choisir un mode : Rapide (obligatoire si le TRANSPORT a fait un mouvement normal ou d\'arrivée cette phase) ; Tactique (sinon, si le TRANSPORT est resté immobile ou n\'a pas encore été choisi pour bouger, et si l\'unité peut être posée ainsi) ; Au contact (sinon : jet de risque pour chaque figurine).',
+    '- Pendant : chaque figurine est posée entièrement dans la distance de mise en place du TRANSPORT. Rapide : si le TRANSPORT a fait un mouvement d\'arrivée ce tour, chaque figurine suit les mêmes règles que lui. Au contact : une figurine peut être posée engagée avec des unités ennemies avec lesquelles le TRANSPORT est engagé.',
+    '- Après : Rapide = pas de charge jusqu\'à la fin du tour ; Tactique = l\'unité peut être choisie pour un mouvement normal ou une Avance ; Au contact = l\'unité est ébranlée et ne peut pas déclarer de charge jusqu\'à la fin du tour.' ] },
   { n: '18.05', t: 'Débarquement d\'urgence', p: [
     '- Distance de mise en place : 6". Éligible : l\'unité est embarquée dans un TRANSPORT qui vient d\'être détruit.',
-    '- Avant : jet de danger pour chaque figurine (06.03). Pendant : chaque figurine est posée entièrement à 6" ou moins du TRANSPORT, le plus près possible ; si c\'est impossible en restant non engagée, elle est posée au plus près, engagée ; toute figurine qui ne peut pas être posée est détruite.',
-    '- Après : l\'unité est en Choc de Bataille et ne peut pas déclarer de charge jusqu\'à la fin du tour.' ] }
+    '- Avant : jet de risque pour chaque figurine (06.03). Pendant : chaque figurine est posée entièrement à 6" ou moins du TRANSPORT, le plus près possible ; si c\'est impossible en restant non engagée, elle est posée au plus près, engagée ; toute figurine qui ne peut pas être posée est détruite.',
+    '- Après : l\'unité est ébranlée et ne peut pas déclarer de charge jusqu\'à la fin du tour.' ] }
 ] },
-{ n: '19', g: 'Règles avancées', t: 'Unités rattachées', s: [
-  { n: '19.01', t: 'Former une unité rattachée', p: [
-    '- Les unités avec l\'aptitude Meneur ou Soutien peuvent mener des unités de protection précises (listées dans l\'appli Warhammer 40,000) pour former une unité rattachée.',
-    '- Une unité rattachée est « une seule unité pour toutes les règles ».' ] },
-  { n: '19.02', t: 'Attaquer une unité rattachée', p: [
+{ n: '19', g: 'Règles avancées', t: 'Unités attachées', s: [
+  { n: '19.01', t: 'Former une unité attachée', p: [
+    '- Les unités avec l\'aptitude Meneur ou Soutien peuvent mener des unités de protection précises (listées dans l\'appli Warhammer 40,000) pour former une unité attachée.',
+    '- Une unité attachée est « une seule unité pour toutes les règles ».' ] },
+  { n: '19.02', t: 'Attaquer une unité attachée', p: [
     '- Si l\'unité contient des figurines de protection, les attaques utilisent l\'Endurance la plus haute parmi ces figurines, même si un meneur/soutien a une autre Endurance. Sinon, la plus haute parmi les meneurs/soutiens.',
-    '- Les règles déclenchées par la destruction d\'une unité ne s\'appliquent que lorsque la dernière figurine qui a commencé la bataille dans l\'unité rattachée est détruite.' ] },
-  { n: '19.03', t: 'Mots-clés d\'une unité rattachée', p: [
-    '- Une unité rattachée a tous les mots-clés de toutes ses unités composantes ; les règles qui visent ces mots-clés s\'y appliquent. Une figurine n\'obtient pas pour autant les mots-clés des autres figurines.',
+    '- Les règles déclenchées par la destruction d\'une unité ne s\'appliquent que lorsque la dernière figurine qui a commencé la bataille dans l\'unité attachée est détruite.' ] },
+  { n: '19.03', t: 'Mots-clés d\'une unité attachée', p: [
+    '- Une unité attachée a tous les mots-clés de toutes ses unités composantes ; les règles qui visent ces mots-clés s\'y appliquent. Une figurine n\'obtient pas pour autant les mots-clés des autres figurines.',
     '- Les attaques visent des unités, pas des figurines. Exemple : un meneur PSYKER rend toute l\'unité PSYKER ; une arme [ANTI-PSYKER 4+] y fait des blessures critiques sur 4+ non modifié, même si l\'attaque n\'est pas attribuée au meneur.' ] },
-  { n: '19.04', t: 'Aptitudes dans une unité rattachée', p: [
+  { n: '19.04', t: 'Aptitudes dans une unité attachée', p: [
     '- Une aptitude qui affecte une figurine précise (amélioration, équipement) ne s\'applique qu\'à elle.',
-    '- Sinon, les aptitudes de niveau unité s\'appliquent à toutes les figurines de l\'unité rattachée jusqu\'à la destruction de leur source : unité meneuse/soutien = jusqu\'à la destruction de sa dernière figurine ; unité de protection = idem ; figurine précise (porteur) = jusqu\'à sa destruction.',
-    '- Les meneurs/soutiens gardent leurs aptitudes « tant que cette figurine mène une unité » après la destruction de leur unité de protection, s\'ils ont commencé la bataille rattachés.',
+    '- Sinon, les aptitudes de niveau unité s\'appliquent à toutes les figurines de l\'unité attachée jusqu\'à la destruction de leur source : unité meneuse/soutien = jusqu\'à la destruction de sa dernière figurine ; unité de protection = idem ; figurine précise (porteur) = jusqu\'à sa destruction.',
+    '- Les meneurs/soutiens gardent leurs aptitudes « tant que cette figurine mène une unité » après la destruction de leur unité de protection, s\'ils ont commencé la bataille attachés.',
     '- Si la dernière figurine source est détruite par une attaque, l\'aptitude conférée dure jusqu\'à ce que l\'unité attaquante ait résolu toutes ses attaques.' ] }
 ] },
 { n: '20', g: 'Règles avancées', t: 'Réserves stratégiques', s: [
@@ -459,25 +459,25 @@ RULES11.push(
     '- À l\'étape « Déclarer les formations de bataille », tu peux placer des unités amies (hors FORTIFICATION) en réserves stratégiques au lieu de les déployer. Elles arrivent plus tard.',
     '- Sauf indication contraire, le total en points de tes réserves ne peut pas dépasser 50 % de la limite de points de la taille de bataille (unités embarquées dans des TRANSPORTS en réserves comprises).' ] },
   { n: '20.02', t: 'Unités repositionnées', p: [
-    '- Les unités retirées du champ de bataille et placées en réserves pendant la bataille par d\'autres règles sont « repositionnées ». En plus des règles d\'arrivée : si la règle est utilisée en phase de Mouvement, elle peut cibler des unités ayant déjà bougé ; une unité posée le tour où elle a fait une Avance, Retraite ou un Débarquement est toujours considérée comme l\'ayant fait ; les effets à durée ou conditions déterminées continuent tant qu\'elles durent (ex. une unité sortie d\'une aura n\'est plus affectée si elle est hors de portée à son Insertion ; une unité en Choc de Bataille le reste).' ] },
+    '- Les unités retirées du champ de bataille et placées en réserves pendant la bataille par d\'autres règles sont « repositionnées ». En plus des règles d\'arrivée : si la règle est utilisée en phase de Mouvement, elle peut cibler des unités ayant déjà bougé ; une unité posée le tour où elle a fait une Avance, Retraite ou un Débarquement est toujours considérée comme l\'ayant fait ; les effets à durée ou conditions déterminées continuent tant qu\'elles durent (ex. une unité sortie d\'une aura n\'est plus affectée si elle est hors de portée à son arrivée ; une unité ébranlée le reste).' ] },
   { n: '20.03', t: 'Arriver des réserves', p: [
-    '- Chaque unité en réserves doit faire un mouvement d\'Insertion pour arriver. Sauf indication contraire, seulement à partir du round de bataille 2.' ] },
-  { n: '20.04', t: 'Mouvement d\'Insertion', p: [
+    '- Chaque unité en réserves doit faire un mouvement d\'arrivée pour arriver. Sauf indication contraire, seulement à partir du round de bataille 2.' ] },
+  { n: '20.04', t: 'Mouvement d\'arrivée', p: [
     '- Distance de mise en place : 6". Éligible : l\'unité est en réserves (hors unités embarquées dans des TRANSPORTS eux-mêmes en réserves). Effet : mise en place selon 03.02.',
     '- Pendant : posée entièrement à 6" ou moins d\'un ou plusieurs bords du champ de bataille, à plus de 8" horizontalement de toutes les unités ennemies. Avant le round 3, aucune figurine ne peut être posée dans la zone de déploiement adverse.',
     '- Après : sauf indication contraire, l\'unité ne peut faire aucun autre type de mouvement jusqu\'au début de la prochaine phase de Charge.',
-    '- Fin du round 3 : sauf indication contraire, les unités en réserves qui n\'ont pas fait d\'Insertion sont détruites. Exceptions : unités embarquées dans des TRANSPORTS qui ont fait une Insertion pendant la bataille ; unités repositionnées (20.02).' ] }
+    '- Fin du round 3 : sauf indication contraire, les unités en réserves qui n\'ont pas fait de mouvement d\'arrivée sont détruites. Exceptions : unités embarquées dans des TRANSPORTS qui ont fait un mouvement d\'arrivée pendant la bataille ; unités repositionnées (20.02).' ] }
 ] },
 { n: '21', g: 'Règles avancées', t: 'Vol et Élan', s: [
   { n: '21.02', t: 'Mouvement d\'Élan (Surge)', p: [
     '- Certaines règles permettent un mouvement d\'Élan, défini par chaque règle.',
-    '- Distance maximale : celle de la règle. Éligible : la règle est déclenchée, l\'unité n\'est pas en Choc de Bataille, est non engagée et n\'a pas bougé cette phase.',
+    '- Distance maximale : celle de la règle. Éligible : la règle est déclenchée, l\'unité n\'est pas ébranlée, est non engagée et n\'a pas bougé cette phase.',
     '- Avant : choisir l\'unité ennemie la plus proche comme cible d\'élan. Pendant : chaque figurine finit engagée avec la cible si possible, sinon le plus près possible. Après : l\'unité n\'est engagée avec aucune autre unité ennemie ; elle ne peut plus bouger cette phase.',
     '! Exemple : l\'unité A tire et détruit deux figurines de B ; B a un Élan D6" déclenché par ces pertes ; le D6 fait 4, chaque figurine survivante de B avance de 4" au plus vers l\'ennemi le plus proche (C) et finit engagée avec C.' ] },
   { n: '21.03', t: 'Figurines volantes', p: [
     '- Les figurines avec VOLANT (et leurs unités) peuvent voler.',
-    '- Quand une unité VOLANTE est choisie pour un mouvement normal, une Avance, une Retraite ou une charge, le joueur actif peut déclarer qu\'elle prend son envol avant de bouger. Pendant ce mouvement : −2" à la distance maximale ; chaque figurine VOLANTE ignore toute distance verticale, peut traverser tous les types de figurines (ennemies et MONSTRE/VÉHICULE comprises) et tous les décors, horizontalement et verticalement.',
-    '- Un jet de charge de 9" en prenant son envol donne donc 7" de distance maximale (voir aussi Vol Stationnaire).' ] }
+    '- Quand une unité VOLANTE est choisie pour un mouvement normal, une Avance, une Retraite ou une charge, le joueur actif peut déclarer qu\'elle prend son envol avant de bouger. Pendant ce mouvement : −2" à la distance maximale ; chaque figurine VOLANTE ignore toute distance verticale, peut traverser tous les types de figurines (ennemies et MONSTRE/VÉHICULE comprises) et tous les terrains, horizontalement et verticalement.',
+    '- Un jet de charge de 9" en prenant son envol donne donc 7" de distance maximale (voir aussi Stationnaire).' ] }
 ] },
 { n: '22', g: 'Règles avancées', t: 'Autres règles et aptitudes', s: [
   { n: '22.01', t: 'Aptitudes d\'aura', p: [
@@ -490,20 +490,20 @@ RULES11.push(
   { n: '22.04', t: 'Aptitudes d\'équipement', p: [
     '- Elles viennent d\'un équipement précis et sont listées dans la section correspondante de la fiche. Si l\'unité a l\'équipement, l\'aptitude s\'applique à l\'unité ; si une figurine le porte, elle est le porteur et l\'aptitude dure jusqu\'à sa destruction.' ] },
   { n: '22.05', t: 'Tir plongeant', p: [
-    '- Quand une figurine fait une attaque à distance contre une unité visible qui a au moins une figurine au niveau du sol, améliore de 1 la CT de l\'attaque si : la figurine attaquante est sur une section de décor de 3" ou plus de haut ; OU elle a le mot-clé TITANESQUE (TOWERING) et la cible est à 12" ou moins.' ] }
+    '- Quand une figurine fait une attaque à distance contre une unité visible qui a au moins une figurine au niveau du sol, améliore de 1 la CT de l\'attaque si : la figurine attaquante est sur une section de terrain de 3" ou plus de haut ; OU elle a le mot-clé TITANESQUE (TOWERING) et la cible est à 12" ou moins.' ] }
 ] },
-{ n: '23', g: 'Règles avancées', t: 'Aéronefs', s: [
-  { n: '23.01', t: 'Déploiement', p: [ '- À l\'étape « Déclarer les formations de bataille », toutes les unités AÉRONEF doivent être placées en réserves stratégiques (20.01).' ] },
+{ n: '23', g: 'Règles avancées', t: 'Aérodynes', s: [
+  { n: '23.01', t: 'Déploiement', p: [ '- À l\'étape « Déclarer les formations de bataille », toutes les unités AÉRODYNE doivent être placées en réserves stratégiques (20.01).' ] },
   { n: '23.02', t: 'Mouvement', p: [
-    '- Un AÉRONEF ne peut faire qu\'un mouvement d\'Insertion (20.04), aucun autre type de mouvement.',
-    '- À la fin du tour adverse, tous tes AÉRONEFS sur le champ de bataille retournent en réserves stratégiques.',
-    '- Quand une unité fait un mouvement de n\'importe quel type, ses figurines peuvent traverser les figurines AÉRONEF.',
-    '- Pour une mise au contact, une consolidation ou un élan, sauf si elle peut VOLER, une unité ignore les AÉRONEFS pour choisir les unités ennemies et déterminer la plus proche.',
-    '- Être engagée uniquement avec des AÉRONEFS n\'empêche pas une unité de faire un mouvement normal ou une Avance.' ] },
-  { n: '23.03', t: 'Tir', p: [ '- Le Tir plongeant (22.05) n\'a aucun effet sur les attaques faites par des AÉRONEFS ou qui les ciblent.' ] },
+    '- Un AÉRODYNE ne peut faire qu\'un mouvement d\'arrivée (20.04), aucun autre type de mouvement.',
+    '- À la fin du tour adverse, tous tes AÉRODYNES sur le champ de bataille retournent en réserves stratégiques.',
+    '- Quand une unité fait un mouvement de n\'importe quel type, ses figurines peuvent traverser les figurines AÉRODYNE.',
+    '- Pour une insertion, une consolidation ou un élan, sauf si elle peut VOLER, une unité ignore les AÉRODYNES pour choisir les unités ennemies et déterminer la plus proche.',
+    '- Être engagée uniquement avec des AÉRODYNES n\'empêche pas une unité de faire un mouvement normal ou une Avance.' ] },
+  { n: '23.03', t: 'Tir', p: [ '- Le Tir plongeant (22.05) n\'a aucun effet sur les attaques faites par des AÉRODYNES ou qui les ciblent.' ] },
   { n: '23.04', t: 'Charge et combat', p: [
-    '- Un AÉRONEF ne peut pas déclarer de charge et ne peut faire que des attaques de mêlée contre des unités VOLANTES.',
-    '- Seules les unités VOLANTES peuvent choisir un AÉRONEF comme cible de charge ; seules les figurines VOLANTES peuvent faire des attaques de mêlée contre eux.' ] }
+    '- Un AÉRODYNE ne peut pas déclarer de charge et ne peut faire que des attaques de mêlée contre des unités VOLANTES.',
+    '- Seules les unités VOLANTES peuvent choisir un AÉRODYNE comme cible de charge ; seules les figurines VOLANTES peuvent faire des attaques de mêlée contre eux.' ] }
 ] }
 );
 RULES11.push(
@@ -518,7 +518,7 @@ RULES11.push(
     '- [COMBAT RAPPROCHÉ] : l\'unité peut tirer en tir en combat rapproché (10.06). Au tir normal, chaque figurine non MONSTRE/VÉHICULE choisit soit ses armes [COMBAT RAPPROCHÉ], soit ses autres armes à distance.',
     '- [PISTOLET] : identique à [COMBAT RAPPROCHÉ].',
     '- [BLESSURES DÉVASTATRICES] : une blessure critique met fin à la séquence de cette attaque et inflige des blessures mortelles égales aux Dégâts de l\'arme, après les dégâts normaux. Chaque blessure critique ne peut détruire qu\'une figurine ; les blessures mortelles en excès sont perdues.',
-    '- [À RISQUE] : après que l\'unité a tiré ou combattu, fais un jet de danger (06.03) pour chaque arme [À RISQUE] choisie.',
+    '- [À RISQUE] : après que l\'unité a tiré ou combattu, fais un jet de risque (06.03) pour chaque arme [À RISQUE] choisie.',
     '- [LOURD] : +1 à la touche si l\'unité est non engagée, n\'a pas été posée ce tour et qu\'aucune figurine n\'a bougé de plus de 3" ce tour.',
     '- [IGNORE LE COUVERT] : la cible ne bénéficie pas du couvert contre cette attaque.' ] },
   { n: '24.02', t: 'Aptitudes d\'arme (2/2)', p: [
@@ -534,19 +534,19 @@ RULES11.push(
     '- [TORRENT] : les attaques de cette arme touchent automatiquement.',
     '- [JUMELÉ] : tu peux relancer le jet de blessure.' ] },
   { n: '24.03', t: 'Aptitudes d\'unité (1/2)', p: [
-    '- Destruction Fatale X (24.08) : quand une figurine avec cette aptitude est détruite, une fois que les unités embarquées ont fait leur débarquement d\'urgence, lance un D6 ; sur 6, chaque unité à 6" ou moins subit un nombre de blessures mortelles égal à X (si X est aléatoire, on lance séparément pour chaque unité).',
-    '- Frappe en Profondeur (24.09) : à chaque Insertion, si toutes les figurines de l\'unité l\'ont, elle peut être posée n\'importe où sur le champ de bataille à plus de 8" horizontalement de toutes les unités ennemies, même dans la zone de déploiement adverse.',
+    '- Destruction Néfaste X (24.08) : quand une figurine avec cette aptitude est détruite, une fois que les unités embarquées ont fait leur débarquement d\'urgence, lance un D6 ; sur 6, chaque unité à 6" ou moins subit un nombre de blessures mortelles égal à X (si X est aléatoire, on lance séparément pour chaque unité).',
+    '- Frappe en Profondeur (24.09) : à chaque mouvement d\'arrivée, si toutes les figurines de l\'unité l\'ont, elle peut être posée n\'importe où sur le champ de bataille à plus de 8" horizontalement de toutes les unités ennemies, même dans la zone de déploiement adverse.',
     '- Insensible à la Douleur X+ (24.12) : chaque fois qu\'une figurine avec cette aptitude perdrait un PV, lance un D6 ; sur X+, ce PV n\'est pas perdu.',
-    '- Frappe en Premier (24.13) : tant que toutes les figurines de l\'unité l\'ont, c\'est une unité Frappe en Premier (étape Combats en Frappe en Premier, 12.04).',
+    '- Combat en Premier (24.13) : tant que toutes les figurines de l\'unité l\'ont, c\'est une unité Combat en Premier (étape Combats en Combat en Premier, 12.04).',
     '- Pont de Tir X (24.14) : dans ta phase de Tir, chaque fois que ce TRANSPORT est choisi pour tirer, si des unités sont embarquées : choisis jusqu\'à X figurines embarquées (dont l\'unité n\'a pas déjà été choisie pour tirer), puis une arme à distance de chacune (hors [UN SEUL TIR]) ; jusqu\'à la fin de ses attaques, le TRANSPORT a ces armes en plus des siennes ; jusqu\'à la fin du tour, les unités embarquées ne peuvent pas tirer.',
-    '- Vol Stationnaire (24.17) : quand l\'unité prend son envol (21.03), ne retire pas 2" à la distance maximale.',
+    '- Stationnaire (24.17) : quand l\'unité prend son envol (21.03), ne retire pas 2" à la distance maximale.',
     '- Infiltrateurs (24.20) : au déploiement, si toutes les figurines l\'ont, l\'unité peut être posée n\'importe où à plus de 8" horizontalement de la zone de déploiement adverse et de toutes les unités ennemies.' ] },
   { n: '24.04', t: 'Aptitudes d\'unité (2/2)', p: [
-    '- Meneur (24.22) / Soutien (24.34) : avant la bataille, à l\'étape « Muster Armies », pour chaque unité meneur et soutien, choisis une unité de protection amie qu\'elle peut mener ; elles forment une unité rattachée (19). Sauf indication contraire, une unité de protection a au plus un meneur et un soutien.',
-    '- Agent Solitaire (24.24) : sauf si l\'unité fait partie d\'une unité rattachée, elle n\'est visible des figurines ennemies qu\'à 12" ou moins (ou X" pour « Agent Solitaire X" »), et ne peut être ciblée par des armes [TIR INDIRECT] que si la figurine attaquante est dans cette portée.',
+    '- Meneur (24.22) / Soutien (24.34) : avant la bataille, à l\'étape « Muster Armies », pour chaque unité meneur et soutien, choisis une unité de protection amie qu\'elle peut mener ; elles forment une unité attachée (19). Sauf indication contraire, une unité de protection a au plus un meneur et un soutien.',
+    '- Agent Solitaire (24.24) : sauf si l\'unité fait partie d\'une unité attachée, elle n\'est visible des figurines ennemies qu\'à 12" ou moins (ou X" pour « Agent Solitaire X" »), et ne peut être ciblée par des armes [TIR INDIRECT] que si la figurine attaquante est dans cette portée.',
     '- Éclaireurs X" (24.31) : à l\'étape « Résoudre les aptitudes d\'avant-bataille », si toutes les figurines l\'ont, l\'unité peut soit être posée en réserves stratégiques n\'importe où entièrement dans ta zone de déploiement, soit (si elle est entièrement dans ta zone de déploiement) faire un mouvement d\'Éclaireurs de X" au plus (à plus de 8" horizontalement des ennemis). Un TRANSPORT ASSIGNÉ dont toutes les figurines embarquées ont Éclaireurs peut aussi faire ce mouvement.',
     '- Discrétion (24.33) : si toutes les figurines de l\'unité l\'ont, chaque attaque à distance qui la cible lui donne le bénéfice du couvert (13.08).',
-    '- Super-lourd Marcheur (24.35) : à chaque mouvement normal, Avance ou Retraite : ses figurines peuvent traverser les figurines (MONSTRE/VÉHICULE comprises, TITANESQUE exclues) et traverser horizontalement les sections de décor de 4" ou moins ; avant de bouger, tu peux donner le mot-clé MOBILE à toutes ses figurines jusqu\'à la fin du mouvement ; si tu le fais, lance un D6 à la fin du mouvement : sur 1, l\'unité est en Choc de Bataille.',
+    '- Super-lourd Marcheur (24.35) : à chaque mouvement normal, Avance ou Retraite : ses figurines peuvent traverser les figurines (MONSTRE/VÉHICULE comprises, TITANESQUE exclues) et traverser horizontalement les sections de terrain de 4" ou moins ; avant de bouger, tu peux donner le mot-clé MOBILE à toutes ses figurines jusqu\'à la fin du mouvement ; si tu le fais, lance un D6 à la fin du mouvement : sur 1, l\'unité est ébranlée.',
     '- Endommagé X (24.39) : tant que les PV restants d\'une figurine sont égaux ou inférieurs à X, elle est endommagée : ses attaques subissent -1 à la touche.',
     '- Attaques Bonus : en mêlée, ces figurines attaquent avec toutes leurs armes Attaques Bonus plus une autre arme de mêlée.' ] }
 ] }

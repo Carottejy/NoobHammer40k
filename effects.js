@@ -6,12 +6,12 @@ const Effects = (() => {
   const num = (s) => parseInt(String(s).replace(/[−–]/g, '-').replace(/\s/g, ''), 10);
 
   /* ---------- Vocabulaire ---------- */
-  const KW_LIST = 'gravis|infanterie|vehicules?|monstres?|personnages?|terminator|tacticus|phobos|volant|bete|nuee|titanesque|titanic|psyker|walker|fortification|aeronef';
-  const KW_ID = { infanterie: 'infantry', vehicule: 'vehicle', monstre: 'monster', personnage: 'character', volant: 'fly', bete: 'beast', nuee: 'swarm', titanesque: 'titanic', aeronef: 'aircraft' };
+  const KW_LIST = 'gravis|infanterie|vehicules?|monstres?|personnages?|terminator|tacticus|phobos|volant|bete|nuee|titanesque|titanic|psyker|walker|fortification|aeronef|aerodyne';
+  const KW_ID = { infanterie: 'infantry', vehicule: 'vehicle', monstre: 'monster', personnage: 'character', volant: 'fly', bete: 'beast', nuee: 'swarm', titanesque: 'titanic', aeronef: 'aircraft', aerodyne: 'aircraft' };
   const kwId = (k) => { const x = String(k).trim(); const y = x.replace(/s$/, ''); return KW_ID[x] || KW_ID[y] || x; };
   const parseKws = (s) => [...String(s).matchAll(new RegExp('\\b(' + KW_LIST + ')\\b', 'g'))].map((m) => kwId(m[1]));
   const cap = (s) => { s = String(s || '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const KWFR = { infantry: 'infanterie', vehicle: 'véhicule', monster: 'monstre', character: 'personnage', fly: 'volant', beast: 'bête', swarm: 'nuée', titanic: 'titanesque', aircraft: 'aéronef' };
+  const KWFR = { infantry: 'infanterie', vehicle: 'véhicule', monster: 'monstre', character: 'personnage', fly: 'volant', beast: 'bête', swarm: 'nuée', titanic: 'titanesque', aircraft: 'aérodyne' };
   const kwFr = (k) => String(KWFR[k] || k).toUpperCase();
 
   /* ---------- Conditions ---------- */

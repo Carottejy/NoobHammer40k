@@ -61,10 +61,10 @@
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors votre objectif de départ) : 4 PV. Plus d\'objectifs que l\'adversaire : 6 PV.'],
       [T, 'Plus d\'unités ennemies détruites ce tour que d\'unités à vous détruites au tour précédent : 4 PV.']] },
     'death-trap': { n: 'Piège mortel', e: 'Death Trap', s: [
-      ['Tout round · ' + T, 'Par zone de décor piégée ce tour : 2 PV. +3 PV (cumulatif) si cette zone est un objectif.'],
-      ['Tout round · ' + T, 'Une unité ennemie ou plus qui avait débuté le tour dans une zone de décor piégée a été détruite : 3 PV.'],
+      ['Tout round · ' + T, 'Par zone de terrain piégée ce tour : 2 PV. +3 PV (cumulatif) si cette zone est un objectif.'],
+      ['Tout round · ' + T, 'Une unité ennemie ou plus qui avait débuté le tour dans une zone de terrain piégée a été détruite : 3 PV.'],
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors votre objectif de départ) : 4 PV.']],
-      act: { n: 'Piège (Booby Trap)', t: 'Votre phase de Tir · une unité à portée d\'un objectif (hors le vôtre) ou dans une zone de décor hors de votre zone de déploiement, non encore piégée. Illimitée (une zone de décor différente par unité). Terminée immédiatement : la zone est piégée, posez un de vos marqueurs d\'opération dedans.' } },
+      act: { n: 'Piège (Booby Trap)', t: 'Votre phase de Tir · une unité à portée d\'un objectif (hors le vôtre) ou dans une zone de terrain hors de votre zone de déploiement, non encore piégée. Illimitée (une zone de terrain différente par unité). Terminée immédiatement : la zone est piégée, posez un de vos marqueurs d\'opération dedans.' } },
     'delaying-action': { n: 'Action retardatrice', e: 'Delaying Action', s: [
       ['Tout round · ' + T, 'Par unité ennemie détruite ce tour : 2 PV.'],
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors objectifs de départ) : 4 PV.'],
@@ -79,8 +79,8 @@
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors le vôtre) : 4 PV.'],
       ['Fin de la bataille', '4 objectifs leurrés ou plus : 10 PV.']],
       act: { n: 'Leurre (Decoy)', t: 'Votre phase de Tir · une unité à portée d\'un objectif (hors le vôtre) non leurré. Illimitée (un objectif différent par unité). Terminée à la fin de votre tour si votre unité contrôle l\'objectif : il est leurré, posez un de vos marqueurs d\'opération à portée.' } },
-    'locate-and-deny': { n: 'Localiser et interdire', e: 'Locate and Deny', a: 'Début de la bataille : choisissez 5 zones de décor hors de votre zone de déploiement (sinon toutes celles qui y sont hors) et posez-y un de vos marqueurs d\'opération chacune.', s: [
-      ['Tout round · ' + T, 'Une unité ennemie ou plus qui avait débuté le tour à portée d\'un objectif est détruite : 4 PV. Un seul de vos marqueurs reste sur le champ de bataille, l\'une de vos unités est dans la même zone de décor et aucune unité ennemie : 4 PV.'],
+    'locate-and-deny': { n: 'Localiser et interdire', e: 'Locate and Deny', a: 'Début de la bataille : choisissez 5 zones de terrain hors de votre zone de déploiement (sinon toutes celles qui y sont hors) et posez-y un de vos marqueurs d\'opération chacune.', s: [
+      ['Tout round · ' + T, 'Une unité ennemie ou plus qui avait débuté le tour à portée d\'un objectif est détruite : 4 PV. Un seul de vos marqueurs reste sur le champ de bataille, l\'une de vos unités est dans la même zone de terrain et aucune unité ennemie : 4 PV.'],
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors le vôtre) : 4 PV.'],
       ['Fin de la bataille', 'Un seul de vos marqueurs reste, une de vos unités est dans sa zone et aucune ennemie : 5 PV.']],
       act: { n: 'Balayage de capteurs (Sensor Sweep)', t: 'Votre phase de Tir · une unité à portée d\'un objectif central. Une fois par tour. Terminée à la fin de votre tour si elle contrôle cet objectif : retirez un marqueur d\'opération du champ de bataille. Impossible s\'il n\'en reste qu\'un.' } },
@@ -105,7 +105,7 @@
       ['Fin de la bataille', '3 de vos marqueurs d\'opération ou plus sur le champ : 5 PV. Un de vos marqueurs à portée de l\'objectif de départ adverse : 5 PV.']],
       act: { n: 'Extraire du renseignement (Extract Intelligence)', t: 'Votre phase de Tir, dès le round 2 · une unité à portée d\'un objectif (hors le vôtre) sans marqueur à vous à portée. Illimitée (un objectif différent par unité). Terminée à la fin de votre tour si elle contrôle l\'objectif : posez un de vos marqueurs d\'opération à portée.' } },
     'search-and-scour': { n: 'Fouiller et ratisser', e: 'Search and Scour', s: [
-      ['Tout round · ' + T, 'Vous contrôlez un objectif central ou plus : 3 PV. Une unité ennemie ou plus qui avait débuté le tour dans une zone de décor est détruite : 2 PV.'],
+      ['Tout round · ' + T, 'Vous contrôlez un objectif central ou plus : 3 PV. Une unité ennemie ou plus qui avait débuté le tour dans une zone de terrain est détruite : 2 PV.'],
       ['Round 2 et suivants · ' + C, 'Par objectif contrôlé (hors le vôtre) : 4 PV.'],
       ['Fin de la bataille', 'Aucune unité ennemie entièrement dans votre territoire : 5 PV.']] },
     'secure-asset': { n: 'Sécuriser un atout', e: 'Secure Asset', s: [
@@ -118,7 +118,7 @@
       ['Fin de la bataille', 'Vous contrôlez l\'objectif de départ adverse : 10 PV.']],
       act: { n: 'Maintenir le contrôle (Maintain Control)', t: 'Votre phase de Tir · une unité à portée d\'un objectif central. Une fois par tour. Terminée à la fin de votre tour si elle contrôle l\'objectif : posez un de vos marqueurs d\'opération à portée.' } },
     'extract-relic': { n: 'Extraire la relique', e: 'Extract Relic', s: [
-      ['Tout round · ' + T, 'Une de vos unités a effectué un balayage de capteurs ce tour : 4 PV. Une unité ennemie ou plus qui avait débuté le tour à portée d\'un objectif est détruite : 3 PV. Un seul marqueur adverse reste sur le champ, une de vos unités est dans sa zone de décor et aucune unité ennemie : 4 PV.'],
+      ['Tout round · ' + T, 'Une de vos unités a effectué un balayage de capteurs ce tour : 4 PV. Une unité ennemie ou plus qui avait débuté le tour à portée d\'un objectif est détruite : 3 PV. Un seul marqueur adverse reste sur le champ, une de vos unités est dans sa zone de terrain et aucune unité ennemie : 4 PV.'],
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors le vôtre) : 4 PV.'],
       ['Fin de la bataille', 'Un seul marqueur adverse reste, une de vos unités est dans sa zone et aucune ennemie : 5 PV.']],
       act: { n: 'Balayage de capteurs (Sensor Sweep)', t: 'Votre phase de Tir · une unité à portée d\'un objectif central. Une fois par tour. Terminée à la fin de votre tour si elle contrôle cet objectif : retirez un marqueur d\'opération du champ de bataille. Impossible s\'il n\'en reste qu\'un.' } },
@@ -126,7 +126,7 @@
       ['Tout round · ' + T, 'Une de vos unités a mené une opération d\'avant-garde ce tour : 4 PV. Une unité ennemie ou plus détruite ce tour : 2 PV.'],
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors le vôtre) : 4 PV.'],
       ['Fin de la bataille', 'Vous contrôlez l\'objectif de départ adverse : 10 PV.']],
-      act: { n: 'Opération d\'avant-garde (Vanguard Operation)', t: 'Votre phase de Tir · une unité dans une zone de décor du territoire adverse. Une fois par tour. Terminée à la fin de votre tour si aucune unité ennemie n\'est dans cette zone.' } },
+      act: { n: 'Opération d\'avant-garde (Vanguard Operation)', t: 'Votre phase de Tir · une unité dans une zone de terrain du territoire adverse. Une fois par tour. Terminée à la fin de votre tour si aucune unité ennemie n\'est dans cette zone.' } },
     'sabotage': { n: 'Sabotage', e: 'Sabotage', s: [
       ['Tout round · ' + T, 'Par unité ayant commis un sabotage ce tour : 3 PV. +2 PV (cumulatif) si elle est à portée d\'un objectif du territoire adverse.'],
       ['Round 2 et suivants · ' + C, 'Vous contrôlez un objectif ou plus (hors le vôtre) : 4 PV.']],
@@ -136,7 +136,7 @@
   const SM = [
     { id: 'no-prisoners', n: 'Pas de prisonniers', e: 'No Prisoners', t: 'Fin d\'un tour : 2 PV par unité ennemie détruite ce tour (max 5 PV).' },
     { id: 'overwhelming-force', n: 'Force écrasante', e: 'Overwhelming Force', t: 'Fin d\'un tour : 3 PV par unité ennemie détruite qui avait débuté le tour à portée d\'un objectif (max 5 PV).' },
-    { id: 'plunder', n: 'Pillage', e: 'Plunder', t: 'Action (phase de Tir, une fois par tour) : une unité dans une zone de décor hors de votre territoire la pille. Fin de votre tour : une zone pillée ce tour : 5 PV. (Si Purification est active, vous pouvez repiocher.)' },
+    { id: 'plunder', n: 'Pillage', e: 'Plunder', t: 'Action (phase de Tir, une fois par tour) : une unité dans une zone de terrain hors de votre territoire la pille. Fin de votre tour : une zone pillée ce tour : 5 PV. (Si Purification est active, vous pouvez repiocher.)' },
     { id: 'display-of-might', n: 'Démonstration de force', e: 'Display of Might', t: 'Plus d\'unités à vous que d\'ennemies (hors AIRCRAFT et en déroute) entièrement dans le No Man\'s Land : 2 PV à la fin de votre tour ; 5 PV à la fin du tour adverse.' },
     { id: 'outflank', n: 'Débordement', e: 'Outflank', t: 'Fin de votre tour : une unité à moins de 6" d\'un bord hors de votre territoire : 3 PV. OU deux unités à moins de 6" de bords opposés (dont une hors de votre territoire) : 5 PV. (Hors AIRCRAFT et en déroute.)' },
     { id: 'beacon', n: 'Balise', e: 'Beacon', t: 'À la pioche : désignez votre unité balise. Fin du tour adverse (ou fin du round 5) : balise sur le champ de bataille hors de votre zone de déploiement : 3 PV ; hors de votre territoire : 5 PV.' },
@@ -154,7 +154,7 @@
     { id: 'burden-of-trust', n: 'Fardeau de confiance', e: 'Burden of Trust', t: 'À la pioche / début de votre tour : une unité peut garder chaque objectif. Fin du tour adverse (ou fin du round 5) : 2 PV par objectif gardé par votre armée (max 5 PV).' }
   ];
   const TWISTS = [
-    { id: 'nowhere', n: 'Aucun abri', e: 'Nowhere to Hide', t: 'Les éléments de décor n\'ont plus la règle Solide.' },
+    { id: 'nowhere', n: 'Aucun abri', e: 'Nowhere to Hide', t: 'Les éléments de terrain n\'ont plus la règle Solide.' },
     { id: 'mirror', n: 'Monde miroir', e: 'Mirrored World', t: 'Les deux joueurs utilisent la même carte Mission primaire parmi : Suprématie, Hachoir, Débordement, Recueillir du renseignement, Sabotage (accord ou D6, relancer sur 6).' },
     { id: 'scrambled', n: 'Communications brouillées', e: 'Scrambled Communications', t: 'Les joueurs échangent leurs cartes Mission primaire.' },
     { id: 'pride', n: 'Fierté martiale', e: 'Martial Pride', t: 'Une unité BATTLELINE peut commencer une action après avoir avancé et peut tirer après avoir commencé une action.' },
@@ -175,7 +175,7 @@
     ['Constituer les armées', 'Chacun apporte sa liste.'],
     ['Déterminer la mission', 'Chacun choisit en secret une Force Disposition parmi celles de ses détachements, puis on les révèle.'],
     ['Déterminer le déploiement', 'Une carte de déploiement est tirée. Péripétie facultative si les deux joueurs sont d\'accord.'],
-    ['Créer le champ de bataille', '44" × 60". Objectifs, puis décors posés à tour de rôle.'],
+    ['Créer le champ de bataille', '44" × 60". Objectifs, puis terrains posés à tour de rôle.'],
     ['Attaquant et Défenseur', 'Le gagnant du jet de dé choisit son rôle.'],
     ['Missions secondaires', 'Chacun choisit en secret Tactique ou Fixe.'],
     ['Formations de bataille', 'Déclarez les unités en réserve, transportées, etc.'],

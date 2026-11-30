@@ -54,7 +54,7 @@
   const normT = (s) => Engine.norm(String(s || '').replace(/[’]/g, "'"));
   const stripN = (n) => String(n || '').replace(/\s*#\d+$/, '');
 
-  /* ---------- Effectifs, meneurs/appuis rattachés ---------- */
+  /* ---------- Effectifs, meneurs/appuis attachés ---------- */
   const maxModels = (u) => { const n = parseInt(u.models, 10); return n > 0 ? n : 1; };
   const curModels = (u) => (u.cur == null || u.cur === '' || isNaN(+u.cur) ? maxModels(u) : clamp(+u.cur, 0, maxModels(u)));
   const curHp = (u) => { const W = parseInt(u.W, 10) || 1; return u.hp == null || u.hp === '' || isNaN(+u.hp) ? W : clamp(+u.hp, 0, W); };
@@ -515,7 +515,7 @@
   }
 
   /* ----- Effets des règles et stratagèmes (lus dans leur texte) ----- */
-  const FX_GROUPS = [['strat', 'Stratagèmes'], ['rule', 'Règles d\'armée et de détachement'], ['doctrine', 'Doctrines de combat'], ['unit', 'Règles de l\'unité'], ['leader', 'Meneurs et appuis rattachés'], ['aura', 'Règles d\'autres unités (aura)'], ['enemy', 'Règles de la cible (défense)']];
+  const FX_GROUPS = [['strat', 'Stratagèmes'], ['rule', 'Règles d\'armée et de détachement'], ['doctrine', 'Doctrines de combat'], ['unit', 'Règles de l\'unité'], ['leader', 'Meneurs et appuis attachés'], ['aura', 'Règles d\'autres unités (aura)'], ['enemy', 'Règles de la cible (défense)']];
   function armyKwSet() {
     const ar = army(); if (!ar) return [];
     const set = new Set(); const add = (x) => { const n = normT(x); if (n) set.add(n); };
@@ -628,17 +628,17 @@
     return h;
   }
 
-  /* ----- Ligne d'unité (mon armée / adverse) : effectifs et rattachement des meneurs/appuis ----- */
+  /* ----- Ligne d'unité (mon armée / adverse) : effectifs et attachement des meneurs/appuis ----- */
   function attachHtml(who, ar, u, role) {
     let h = '';
     if (role) {
       const hosts = ar.units.filter((b) => b.id !== u.id && !roleOf(b));
       const clash = u.attachedTo && ar.units.some((b) => b.id !== u.id && b.attachedTo === u.attachedTo && roleOf(b) === role);
-      h += `<div class="mdl"><label>${role === 'support' ? 'Appui' : 'Meneur'} rattaché à…</label><select data-attach="${u.id}" data-who="${who}" ${liveEnemy(who) ? 'disabled' : ''}><option value="">Non rattaché</option>${abc(hosts, (x) => x.name).map((b) => { const el = eligibleFor(u, b); return `<option value="${b.id}" ${u.attachedTo === b.id ? 'selected' : ''}>${el === true ? '✓ ' : el === false ? '✗ ' : ''}${esc(b.name)}</option>`; }).join('')}</select>
-        <div class="muted">✓ = éligible d'après le texte de la règle · ✗ = non listé.</div>${clash ? '<div class="warn">Max. 1 meneur et 1 appui par unité : un autre est déjà rattaché ici.</div>' : ''}</div>`;
+      h += `<div class="mdl"><label>${role === 'support' ? 'Appui' : 'Meneur'} attaché à…</label><select data-attach="${u.id}" data-who="${who}" ${liveEnemy(who) ? 'disabled' : ''}><option value="">Non attaché</option>${abc(hosts, (x) => x.name).map((b) => { const el = eligibleFor(u, b); return `<option value="${b.id}" ${u.attachedTo === b.id ? 'selected' : ''}>${el === true ? '✓ ' : el === false ? '✗ ' : ''}${esc(b.name)}</option>`; }).join('')}</select>
+        <div class="muted">✓ = éligible d'après le texte de la règle · ✗ = non listé.</div>${clash ? '<div class="warn">Max. 1 meneur et 1 appui par unité : un autre est déjà attaché ici.</div>' : ''}</div>`;
     } else {
       const att = ar.units.filter((l) => l.attachedTo === u.id);
-      if (att.length) h += `<div class="muted">Rattaché(s) : ${att.map((l) => esc(l.name)).join(', ')}</div>`;
+      if (att.length) h += `<div class="muted">Attaché(s) : ${att.map((l) => esc(l.name)).join(', ')}</div>`;
     }
     return h;
   }
@@ -977,7 +977,7 @@
     const rest = strats.filter((s) => !used.has(s.id));
     return out + (rest.length ? `<details class="note"><summary><b>Autres stratagèmes</b> · ${rest.length}</summary>${rest.map(sline).join('')}</details>` : '');
   }
-  /* Ligne d'unité de l'éditeur de liste : nom, points, profil, rattachement et boutons (sans compteurs de partie) */
+  /* Ligne d'unité de l'éditeur de liste : nom, points, profil, attachement et boutons (sans compteurs de partie) */
   function editRow(a, u) {
     const role = roleOf(u);
     const info = [u.pts ? esc(u.pts) + ' pts' + (u.ptsNote ? ' (' + esc(u.ptsNote) + ')' : '') : '', u.models ? esc(u.models) + ' fig.' : '', role ? (role === 'support' ? 'Appui' : 'Meneur') : '', u.hasProfile || (u.weapons || []).length ? '✅ ' + (u.weapons || []).length + ' arme(s)' : '⚠️ sans profil'].filter(Boolean).join(' · ');
@@ -1025,10 +1025,10 @@
     if (ab.length) h += `<div class="card"><h2>Aptitudes (${ab.length})</h2>${ab.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>`;
     if (!hasStat && !ws.length && !ab.length) h += '<div class="card"><div class="muted">Aucun profil enregistré pour cette unité.</div></div>';
     const att = a.units.filter((l) => l.attachedTo === u.id), host = u.attachedTo && a.units.find((x) => x.id === u.attachedTo);
-    if (att.length || host) h += `<div class="card"><h2>Rattachements</h2>${host ? `<div class="muted">${roleOf(u) === 'support' ? 'Appui' : 'Meneur'} de :</div>${unitDetail(host, act)}` : ''}${att.length ? '<div class="muted">Rattaché(s) :</div>' + att.map((x) => unitDetail(x, act)).join('') : ''}</div>`;
+    if (att.length || host) h += `<div class="card"><h2>Attachements</h2>${host ? `<div class="muted">${roleOf(u) === 'support' ? 'Appui' : 'Meneur'} de :</div>${unitDetail(host, act)}` : ''}${att.length ? '<div class="muted">Attaché(s) :</div>' + att.map((x) => unitDetail(x, act)).join('') : ''}</div>`;
     return h;
   }
-  /* Unités regroupées : chaque escouade suivie de ses meneurs / appuis rattachés */
+  /* Unités regroupées : chaque escouade suivie de ses meneurs / appuis attachés */
   function armyUnitsHtml(a) {
     const out = [];
     a.units.forEach((u) => {
@@ -1188,7 +1188,7 @@
     const buf = await file.arrayBuffer();
     return pdfToText(buf);
   }
-  /* Import texte : complète chaque unité depuis les codex (profil, armes, aptitudes, mots-clés) comme le Creator, rattache les meneurs et rapproche le détachement */
+  /* Import texte : complète chaque unité depuis les codex (profil, armes, aptitudes, mots-clés) comme le Creator, attache les meneurs et rapproche le détachement */
   async function enrichFromBase(a, r) {
     await Wahap.ready();
     const hint = Wahap.facIds(a.faction); const ix = Wahap.index();
@@ -1238,7 +1238,7 @@
       else out.push(s2);
       return out;
     }, []);
-    lines.push(`+ ${nOk}/${a.units.length} unité(s) complétée(s) depuis les codex` + (nAtt ? `, ${nAtt} meneur(s) rattaché(s)` : '') + '.');
+    lines.push(`+ ${nOk}/${a.units.length} unité(s) complétée(s) depuis les codex` + (nAtt ? `, ${nAtt} meneur(s) attaché(s)` : '') + '.');
     if (miss.length) lines.push('Introuvables dans les codex : ' + [...new Set(miss)].join(', '));
     return lines.join('\n');
   }
@@ -1466,7 +1466,7 @@
   const bfac = () => (B.fac ? Wahap.cached(B.fac) : null);
   const bdef1 = (f, id) => f.units.find((x) => x.id === id);
   const kwOf = (d) => (d.kw || []).map((k) => Wahap.norm(k));
-  const bgrp = (d) => { const k = kwOf(d), r = Wahap.norm(d.role); if (d.support) return 'Appuis'; if (k.includes('personnage') || k.includes('heros epique') || (d.leads || []).length) return 'Chefs'; if (/transport/.test(r)) return 'Transports'; if (/vehicule|marcheur|monstre|titanesque|aeronef|monte/.test(r)) return 'Véhicules & monstres'; return 'Troupes'; };
+  const bgrp = (d) => { const k = kwOf(d), r = Wahap.norm(d.role); if (d.support) return 'Appuis'; if (k.includes('personnage') || k.includes('heros epique') || (d.leads || []).length) return 'Chefs'; if (/transport/.test(r)) return 'Transports'; if (/vehicule|marcheur|monstre|titanesque|aeronef|aerodyne|monte/.test(r)) return 'Véhicules & monstres'; return 'Troupes'; };
   /* Chapitres Space Marines : filtre les détachements et les unités selon le mot-clé de faction du chapitre */
   const CHAPTERS = { SM: [['Ultramarines', 'Ultramarines'], ['Dark Angels', 'Dark Angels (Anges Sombres)'], ['Blood Angels', 'Blood Angels (Anges Sanglants)'], ['Space Wolves', 'Space Wolves (Loups Spatiaux)'], ['Black Templars', 'Black Templars (Templiers Noirs)'], ['Deathwatch', 'Deathwatch'], ['Iron Hands', 'Iron Hands (Mains de Fer)'], ['Salamanders', 'Salamanders (Salamandres)'], ['Imperial Fists', 'Imperial Fists (Poings Impériaux)'], ['Raven Guard', 'Raven Guard (Garde du Corbeau)'], ['White Scars', 'White Scars (Cicatrices Blanches)']] };
   const DET_CHAPTER = { 'Black Spear Task Force': 'Deathwatch', 'Deathwatch Support': 'Deathwatch', 'Inner Circle Task Force': 'Dark Angels', 'Wrath of the Rock': 'Dark Angels', 'Darkflight Pursuit': 'Dark Angels', 'Angelic Inheritors': 'Blood Angels', 'Encarmine Speartip': 'Blood Angels', 'Wrath of the Doomed': 'Blood Angels', 'Champions of Fenris': 'Space Wolves', 'Saga of the Beastslayer': 'Space Wolves', 'Saga of the Great Wolf': 'Space Wolves', "Forgefather's Seekers": 'Salamanders', 'Spearpoint Task Force': 'White Scars', 'Ceramite Sentinels': 'Imperial Fists', 'Blade of Ultramar': 'Ultramarines', 'Shadowmark Talon': 'Raven Guard', "Marshal's Household": 'Black Templars', 'Vow-sworn Crusaders': 'Black Templars', 'Fist of the God-Emperor': 'Black Templars', "Medusa's Wrath": 'Iron Hands' };
@@ -1839,7 +1839,7 @@
     f.units.forEach((d) => {
       if (!d.pc || !chOkUnit(d, o.ch, o.fac)) return;
       const r = Wahap.norm(d.role); if (/fortification|transport (?:dedie|assigne)/.test(r)) return;
-      const air = /aeronef/.test(r); if (air && o.air !== 'oui') return;
+      const air = /aeronef|aerodyne/.test(r); if (air && o.air !== 'oui') return;
       const epic = /heros epique/.test(r); if (epic && o.epic === 'non') return;
       if (!aSizes(d, 1).length) return;
       const c = { d, grp: bgrp(d), epic, air, ligne: /ligne/.test(r), veh: /vehicule|marcheur|monstre|titanesque|artillerie/.test(r) };
@@ -1848,7 +1848,7 @@
     });
     return out;
   }
-  /* ---- champ libre : « beaucoup de terminators, sans aéronefs, 2 dreadnought… » ---- */
+  /* ---- champ libre : « beaucoup de terminators, sans aérodynes, 2 dreadnought… » ---- */
   const A_STYLEW = [[/corps a corps|melee|assaut/, 'melee'], [/\btir\b|a distance|tireurs?|artillerie/, 'tir'], [/objectifs?/, 'objectifs'], [/horde|nombreu|beaucoup de figurines|masse/, 'horde'], [/elite|peu de figurines/, 'elite'], [/blindes?|chars?\b|vehicules?|monstres?/, 'blindes'], [/mobil|rapide|vitesse|frappe en profondeur/, 'mobile'], [/resistan|durable|solide|encaiss/, 'durable']];
   function aParse(txt, f, o) {
     const nz = Wahap.norm; const R = { boost: [], excl: [], must: [], styles: [], avoid: [], notes: [], unknown: [], flags: {} };
@@ -1868,7 +1868,7 @@
       const term = sing(n.replace(/^(les |des |du |de la |de l'|d'|de |la |le |l'|un |une |unites? |escouades? |figurines? )+/, '').trim()); if (term.length < 2) return;
       const label = raw.trim();
       // options générales
-      if (/aeronef|avion|flyer/.test(term)) { R.flags.air = neg ? 'non' : 'oui'; R.notes.push((neg ? 'Sans' : 'Avec') + ' aéronefs'); return; }
+      if (/aeronef|aerodyne|avion|flyer/.test(term)) { R.flags.air = neg ? 'non' : 'oui'; R.notes.push((neg ? 'Sans' : 'Avec') + ' aérodynes'); return; }
       if (/heros epique|personnage unique|champion/.test(term) && !/chef/.test(term)) { R.flags.epic = neg ? 'non' : 'oui'; R.notes.push((neg ? 'Sans' : 'Avec') + ' héros épiques'); return; }
       if (/transport/.test(term)) { R.unknown.push(label + ' (transports non gérés par l\'assistant)'); return; }
       if (/^(chefs?|leaders?|heros)$/.test(term)) { R.flags.leaders = neg || w < 1 ? 'few' : (w > 2 ? 'many' : 'normal'); R.notes.push('Chefs : ' + (R.flags.leaders === 'few' ? 'peu' : R.flags.leaders === 'many' ? 'beaucoup' : 'normal')); return; }
@@ -2045,13 +2045,13 @@
     else if (dN >= 0.45) { key = 'tank'; role = 'Encaisseur'; }
     const oc = aNum(m.OC);
     const goals = {
-      obj: `Reste sur ou près d'un objectif de ta moitié de table et ne le lâche que pour le sécuriser ou en reprendre un. ${oc ? 'CO ' + oc + ' par figurine, ' + Math.round(t.o) + ' pour l\'unité.' : ''} Garde-la à couvert : en décor dense, l'infanterie est cachée (visible à 15" seulement) tant qu'elle ne tire pas.`,
-      ds: `Garde-la en réserves stratégiques : elle arrive par Insertion (dès le round 2, à plus de 8" des ennemis) pour prendre un objectif adverse ou frapper l'arrière d'une unité de tir.`,
+      obj: `Reste sur ou près d'un objectif de ta moitié de table et ne le lâche que pour le sécuriser ou en reprendre un. ${oc ? 'CO ' + oc + ' par figurine, ' + Math.round(t.o) + ' pour l\'unité.' : ''} Garde-la à couvert : en terrain dense, l'infanterie est cachée (visible à 15" seulement) tant qu'elle ne tire pas.`,
+      ds: `Garde-la en réserves stratégiques : elle arrive par mouvement d’arrivée (dès le round 2, à plus de 8" des ennemis) pour prendre un objectif adverse ou frapper l'arrière d'une unité de tir.`,
       scout: `Déploie-la en avant (Éclaireurs / Infiltrateurs) pour poser un objectif en premier ou gêner l'avance adverse.`,
       at: `Cible prioritaire : véhicules et monstres ennemis. ${rw[0] ? 'Arme clé : ' + wdesc(rw[0]) + '.' : ''} Tire dès le tour 1 depuis un couvert et reste hors de portée de charge.`,
       ai: `Nettoie les unités d'infanterie nombreuses et les unités qui tiennent un objectif. ${rw[0] ? 'Arme clé : ' + wdesc(rw[0]) + '.' : ''} Avance avec le milieu de table pour couvrir les objectifs.`,
       tir: `Appuie le reste de l'armée en tirant sur la menace la plus proche. ${rw[0] ? 'Arme clé : ' + wdesc(rw[0]) + '.' : ''} Reste à couvert (le couvert coûte −1 à la touche à l'adversaire).`,
-      cac: `Avance à couvert, puis charge au tour 2 (une unité qui a Avancé ne peut pas charger) : après une charge elle a Frappe en Premier. ${mw[0] ? 'Arme clé : ' + wdesc(mw[0]) + '.' : ''} Vise des unités déjà affaiblies par ton tir.`,
+      cac: `Avance à couvert, puis charge au tour 2 (une unité qui a Avancé ne peut pas charger) : après une charge elle a Combat en Premier. ${mw[0] ? 'Arme clé : ' + wdesc(mw[0]) + '.' : ''} Vise des unités déjà affaiblies par ton tir.`,
       tank: `Avance en tête pour absorber les tirs adverses et protéger les unités derrière elle ; sa résistance (${aNum(m.W)} PV, E${aNum(m.T)}, sauvegarde ${m.Sv || '?'}) lui permet de tenir un objectif central.`,
       poly: `Unité de remplissage : adapte-la à la situation (tir ou mêlée selon la cible) et garde-la près d'un objectif.`,
       lead: host ? `Rejoint ${host.c.d.name ? T0(host.c.d.name) : 'son escouade'} pour la faire profiter de ses aptitudes${(d.abilities || []).length ? ' (' + (d.abilities || []).filter((a) => a.type !== 'Core' && a.type !== 'Faction').slice(0, 2).map((a) => T0(a.name)).join(', ') + ')' : ''}. Reste dans l'unité : seul, il serait une cible facile.` : `Sans escouade à rejoindre dans cette liste : garde-le derrière tes lignes et utilise ses aptitudes (${(d.abilities || []).slice(0, 2).map((a) => T0(a.name)).join(', ') || 'voir la fiche'}) en soutien.`
@@ -2061,7 +2061,7 @@
     if (e.origin === 'must') why.push('Tu l\'as demandé dans tes préférences.');
     (e.pref || []).filter((x) => e.origin !== 'must' || true).slice(0, 2).forEach((x) => { if (e.origin !== 'must') why.push('Correspond à ta préférence : ' + x + '.'); });
     if (e.origin === 'ligne') why.push('Unité de Ligne : nécessaire pour disposer d\'assez de CO sur les objectifs.');
-    if (lead) why.push(host ? 'Se rattache à une unité de ta liste, ce qui multiplie sa valeur.' : 'Chef retenu pour son efficacité par point.');
+    if (lead) why.push(host ? 'Se attache à une unité de ta liste, ce qui multiplie sa valeur.' : 'Chef retenu pour son efficacité par point.');
     const sl = (o.styles || []).map((s) => (STYLES.find((x) => x[0] === s) || [0, s])[1]);
     if (!lead) {
       if (key === 'at' || key === 'tir' || key === 'ai') why.push(`Bonne puissance de tir pour son prix (${e.p} pts)${sl.length ? ', cohérente avec le style « ' + sl.join(' + ') + ' »' : ''}.`);
@@ -2097,7 +2097,7 @@
     if (AS.fac && chList(AS.fac)) h += `<label style="margin-top:8px">Chapitre</label><select data-af="ch">${opt('', '— tous les chapitres —', !AS.ch)}${opt('codex', 'Chapitre générique (Codex)', AS.ch === 'codex')}${chList(AS.fac).map((c) => opt(c[0], c[1], AS.ch === c[0])).join('')}</select>`;
     h += `<div class="row" style="margin-top:8px"><div style="flex:1"><label>Format</label><select data-af="fmt">${FORMATS.map((x) => opt(x[0], x[1], x[0] === AS.fmt)).join('')}</select></div><div style="width:110px"><label>Limite (pts)</label><input type="number" inputmode="numeric" data-af="limit" value="${AS.limit || ''}"></div></div>
       <label style="margin-top:8px">Style de jeu (plusieurs possibles)</label><div class="chips">${STYLES.map(([k, l]) => `<button type="button" class="chip${(AS.styles || []).includes(k) ? ' on' : ''}" data-act="asStyle" data-val="${k}">${l}</button>`).join('')}</div>
-      <label style="margin-top:10px">Tes préférences, en français libre</label><textarea data-af="free" placeholder="ex : beaucoup de Terminators, au moins 2 Dreadnought, avec un Apothicaire, sans aéronefs, pas de Lieutenant, peu de chefs" style="min-height:70px">${esc(AS.free || '')}</textarea>
+      <label style="margin-top:10px">Tes préférences, en français libre</label><textarea data-af="free" placeholder="ex : beaucoup de Terminators, au moins 2 Dreadnought, avec un Apothicaire, sans aérodynes, pas de Lieutenant, peu de chefs" style="min-height:70px">${esc(AS.free || '')}</textarea>
       <div class="muted">Mots reconnus : <i>sans / pas de</i> (exclure), <i>beaucoup de / plus de</i> (favoriser), <i>peu de</i> (limiter), <i>2 …</i> ou <i>avec …</i> (inclure), un nom d'unité, un mot-clé, un style (tir, corps à corps, objectifs…).</div>`;
     if (f) {
       h += `<label style="margin-top:10px">Mots-clés : touche une fois pour privilégier ✓, deux fois pour exclure ✗</label><input type="search" id="asq" placeholder="Filtrer les mots-clés…" value="${esc(AS.q || '')}" autocomplete="off"><div class="chips" id="askw" style="margin-top:6px">${asKwChips(f)}</div>`;
@@ -2109,7 +2109,7 @@
       <div><label>Taille des escouades</label>${sel2('sizeMode', [['small', 'Petites'], ['auto', 'Auto'], ['big', 'Grandes']])}</div>
       <div><label>Doublons</label>${sel2('dups', [['low', 'Peu (variété)'], ['ok', 'Autorisés']])}</div>
       <div><label>Héros épiques</label>${sel2('epic', [['oui', 'Oui'], ['non', 'Non']])}</div>
-      <div><label>Aéronefs</label>${sel2('air', [['non', 'Non'], ['oui', 'Oui']])}</div></div></details>`;
+      <div><label>Aérodynes</label>${sel2('air', [['non', 'Non'], ['oui', 'Oui']])}</div></div></details>`;
     h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="asRun" ${f ? '' : 'disabled'}>🧭 Proposer 3 listes</button>${AS.res.length ? '<button class="btn ghost" data-act="asMore">🎲 Autres</button>' : ''}</div>${AS.err ? '<div class="warn" style="margin-top:8px">' + esc(AS.err) + '</div>' : ''}</div>`;
     if (AS.res.length && (AS.parsed.notes.length || AS.parsed.unknown.length)) h += `<div class="card"><h2>Ce que j'ai compris</h2><ul class="fxlist">${AS.parsed.notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${AS.parsed.unknown.length ? `<div class="warn">Non compris (ignoré) : ${AS.parsed.unknown.map(esc).join(' · ')}</div>` : ''}</div>`;
     if (AS.res.length) h += `<div class="row" style="margin:0 0 8px"><button class="btn small ghost" data-act="asExpand">${AS.expand ? '▴ Replier les explications' : '▾ Déplier les explications'}</button></div>`;
@@ -2802,7 +2802,7 @@
     else {
       h += `<label>Codex de la cible</label>${facSel(ix, 'data-calctf', CALC.tgtFac, '— choisir un codex —')}`;
       if (CALC.tgtFac && CALC.tgtUnits.length) h += `<label style="margin-top:8px">Unité cible</label><select data-calctu="1"><option value="">— choisir une unité —</option>${CALC.tgtUnits.map((u) => `<option value="${u.id}" ${CALC.tgtUnit === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`;
-      { const tu0 = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (tu0) [['leader', 'Meneur', 'tgtLeader'], ['support', 'Appui', 'tgtSupport']].forEach(([role, lab, k]) => { const os = calcTgtOptions(tu0, role); if (os.length) h += `<label style="margin-top:8px">${lab} rattaché (optionnel)</label><select data-calcatt="1" data-key="${role}"><option value="">— aucun —</option>${os.map((u) => `<option value="${u.id}" ${CALC[k] === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`; }); }
+      { const tu0 = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (tu0) [['leader', 'Meneur', 'tgtLeader'], ['support', 'Appui', 'tgtSupport']].forEach(([role, lab, k]) => { const os = calcTgtOptions(tu0, role); if (os.length) h += `<label style="margin-top:8px">${lab} attaché (optionnel)</label><select data-calcatt="1" data-key="${role}"><option value="">— aucun —</option>${os.map((u) => `<option value="${u.id}" ${CALC[k] === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`; }); }
       if (CALC.tgtLeader) h += `<label style="margin-top:8px">Objectif du classement</label><div class="chips" style="margin:6px 0 4px">${chip('Détruire toute la cible', CALC.obj !== 'leader', 'data-act="calcObj" data-val="pv"')}${chip('Tuer le meneur', CALC.obj === 'leader', 'data-act="calcObj" data-val="leader"')}</div>${CALC.obj === 'leader' ? '<p class="muted" style="margin:0">Les armes les plus efficaces contre l\'escorte tirent en premier ; Précision alloue ses touches critiques au meneur.</p>' : ''}`;
       const tu = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit);
       if (tu) h += unitStatLine(eff({ units: [tu] }, tu));
@@ -3222,7 +3222,7 @@
       if (S.tab === 'calc') { const k0 = stratKey(); const u0 = S.used[k0] || []; const m0 = u0.find((x) => x.strat === id && x.unitId === u.id); S.used[k0] = m0 ? u0.filter((x) => x !== m0) : u0.concat([{ strat: id, name: s.name, unitId: u.id }]); return; }
       const k = stratKey(); const used = S.used[k] || []; const mine = used.find((x) => x.strat === id && x.unitId === u.id);
       if (mine) { S.used[k] = used.filter((x) => x !== mine); S.cp += s.cp; S.once = S.once.filter((x) => x !== id); return; }
-      if (S.bs[u.id]) { alert('Unité en Choc de Bataille : elle ne peut pas être ciblée par un stratagème.'); return; }
+      if (S.bs[u.id]) { alert('Unité ébranlée : elle ne peut pas être ciblée par un stratagème.'); return; }
       if (used.find((x) => x.strat === id)) { alert('Ce stratagème a déjà été joué cette phase.'); return; }
       if (S.once.includes(id)) { alert('Ce stratagème est limité à une fois par bataille et a déjà été utilisé.'); return; }
       if (used.find((x) => x.unitId === u.id)) { alert('Cette unité a déjà bénéficié d\'un stratagème cette phase (un seul par unité et par phase).'); return; }
@@ -3339,14 +3339,14 @@
     ['touches soutenues', '24.02'], ['touche soutenue', '24.02'], ['coups fatals', '24.02'], ['coup fatal', '24.02'], ['touches létales', '24.02'], ['touches fatales', '24.02'], ['touche fatale', '24.02'], ['touche létale', '24.02'],
     ['blessures dévastatrices', '24.01'], ['blessure dévastatrice', '24.01'], ['précision', '24.02'], ['fusion', '24.02'], ['melta', '24.02'], ['torrent', '24.02'], ['jumelée', '24.02'], ['jumelé', '24.02'],
     ['tir rapide', '24.02'], ['un seul tir', '24.02'], ['ignore le couvert', '24.01'], ['dangereux', '24.01'], ['à risque', '24.01'], ['explosion', '24.01'], ['tir indirect', '10.07'],
-    ['ignore la douleur', '24.03'], ['insensible à la douleur', '24.03'], ['frappe en profondeur', '24.03'], ['infiltrateurs', '24.03'], ['combat en premier', '24.03'], ['frappe en premier', '24.03'], ['fin mortelle', '24.03'], ['destruction fatale', '24.03'], ['vol stationnaire', '24.03'], ['plateforme de tir', '24.03'], ['pont de tir', '24.03'],
+    ['ignore la douleur', '24.03'], ['insensible à la douleur', '24.03'], ['frappe en profondeur', '24.03'], ['infiltrateurs', '24.03'], ['combat en premier', '24.03'], ['combat en premier', '24.03'], ['fin mortelle', '24.03'], ['destruction néfaste', '24.03'], ['vol stationnaire', '24.03'], ['pont de tir', '24.03'],
     ['éclaireurs', '24.04'], ['furtivité', '24.04'], ['discrétion', '24.04'], ['agent solitaire', '24.04'], ['attaques supplémentaires', '24.04'], ['attaques bonus', '24.04'],
-    ['bénéfice du couvert', '13.08'], ['le couvert', '13.08'], ['blessures mortelles', '06.02'], ['blessure mortelle', '06.02'], ['jet de danger', '06.03'], ['jets de danger', '06.03'],
-    ['cohésion', '03.03'], ['jet de commandement', '01.06'], ['jet de choc de bataille', '01.07'], ['réserves stratégiques', '20.01'], ['mouvement d\'insertion', '20.04'], ['insertion', '20.04'],
+    ['bénéfice du couvert', '13.08'], ['le couvert', '13.08'], ['blessures mortelles', '06.02'], ['blessure mortelle', '06.02'], ['jet de risque', '06.03'], ['jets de risque', '06.03'],
+    ['cohésion', '03.03'], ['jet de commandement', '01.06'], ['jet d’ébranlement', '01.07'], ['réserves stratégiques', '20.01'], ['mouvement d\'arrivée', '20.04'], ['arrivée', '20.04'], ['mouvement d\'insertion', '12.03'],
     ['débarquement d\'urgence', '18.05'], ['mouvement de charge', '11.04'], ['mouvement de consolidation', '12.08'], ['mouvement d\'élan', '21.02'], ['retraite', '09.07'], ['tir d\'assaut', '10.05'],
-    ['tir en combat rapproché', '10.06'], ['niveau de contrôle', '14.02'], ['objectif sécurisé', '14.03'], ['objectifs sécurisés', '14.03'], ['tir plongeant', '22.05'], ['unité rattachée', '19.01'], ['unités rattachées', '19.01'],
-    ['état d\'alerte', '15.08'], ['fumigènes', '15.10'], ['relance de commandement', '15.02'], ['défi épique', '15.03'], ['courage insensé', '15.04'], ['impact écrasant', '15.06'], ['arrivée précipitée', '15.07'],
-    ['intervention héroïque', '15.11'], ['contre-offensive', '15.12'], ['obscurcissant', '13.10'], ['aptitudes d\'aura', '22.01']
+    ['tir en combat rapproché', '10.06'], ['niveau de contrôle', '14.02'], ['objectif sécurisé', '14.03'], ['objectifs sécurisés', '14.03'], ['tir plongeant', '22.05'], ['unité attachée', '19.01'], ['unités attachées', '19.01'],
+    ['état d\'alerte', '15.08'], ['écran de fumée', '15.10'], ['relance de commandement', '15.02'], ['défi épique', '15.03'], ['courage insensé', '15.04'], ['impact écrasant', '15.06'], ['arrivée précipitée', '15.07'],
+    ['intervention héroïque', '15.11'], ['contre-offensive', '15.12'], ['occultant', '13.10'], ['aptitudes d\'aura', '22.01']
   ];
   const rlNorm = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’]/g, "'");
   const RL_MAP = {}; RL_TERMS.forEach(([t, n]) => { RL_MAP[rlNorm(t)] = n; });

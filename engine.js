@@ -75,7 +75,7 @@ const Engine = (() => {
   const KW_ALIASES = {
     infantry: ['infantry', 'infanterie'], vehicle: ['vehicle', 'vehicule'], monster: ['monster', 'monstre'],
     character: ['character', 'personnage'], swarm: ['swarm', 'nuee'], beast: ['beast', 'bete'], fly: ['fly', 'volant'],
-    titanic: ['titanic', 'titanesque'], aircraft: ['aircraft', 'aeronef'],
+    titanic: ['titanic', 'titanesque'], aircraft: ['aircraft', 'aeronef', 'aerodyne'],
   };
   function hasKw(targetKw, wanted) {
     const w = norm(wanted);
@@ -109,7 +109,7 @@ const Engine = (() => {
       if (s.moved === 'advanced' && !ab.assault) res.warnings.push("L'unité a Avancé : cette arme ne peut pas tirer (pas Assaut).");
       if (s.moved === 'fellback') res.warnings.push("L'unité a battu en retraite : elle ne peut normalement pas tirer.");
       if (s.engaged && !ab.pistol) res.warnings.push("Unité engagée : seules les armes Pistolet peuvent tirer (hors règles Monstre/Véhicule — à vérifier dans la règle actuelle).");
-      if (c.battleShocked) res.notes.push("Unité en Choc de Bataille : OC réduit, aucune action, et aucun stratagème ne peut la cibler.");
+      if (c.battleShocked) res.notes.push("Unité ébranlée : OC réduit, aucune action, et aucun stratagème ne peut la cibler.");
     }
 
     /* — 1. Nombre d'attaques — */
@@ -167,7 +167,7 @@ const Engine = (() => {
       const critMin = 6;
       pCrit = (7 - critMin) / 6;
       hitMain = onlySix ? 'Touche sur 6 non modifié' : `${shown(req)}+`;
-      hitSub = onlySix ? (snap ? 'Tir de réaction (tir instinctif) : 6 non modifié, relances interdites.' : 'Cible cachée : 6 non modifié seulement.') : `CT/CC ${base}+`;
+      hitSub = onlySix ? (snap ? 'Tir de réaction (tir au jugé) : 6 non modifié, relances interdites.' : 'Cible cachée : 6 non modifié seulement.') : `CT/CC ${base}+`;
       if (snap) rrHit = 'none';
       if (!onlySix && sum !== net) addNote(`Modificateurs de touche cumulés ${sum > 0 ? '+' : ''}${sum} : limités à ${net > 0 ? '+1' : '−1'} (un jet ne peut être modifié de plus de ±1).`);
       if (!onlySix && req > 6) addNote('Même avec les modificateurs, un 6 non modifié touche toujours.');
@@ -290,7 +290,7 @@ const Engine = (() => {
         const dN = Math.min(dAvg, Wg); const rate = (a * (1 - ps) * dN + (1 - a) * dN) * (1 - pf);
         return { g, gi, uInv, fS, ps, f, pf, Wg, mg, rate, left: Math.max(0, mg * Wg - (pre[gi] || 0)), x: 0, pre: pre[gi] || 0 };
       });
-      /* Précision : les blessures issues de touches critiques peuvent être allouées au personnage rattaché (meneur) */
+      /* Précision : les blessures issues de touches critiques peuvent être allouées au personnage attaché (meneur) */
       let precW = 0; const ld = info.filter((r) => r.g.leader)[0];
       if (ab.precision && ld) {
         precW = Math.min(totW, crits * (lethal ? 1 : pW));
