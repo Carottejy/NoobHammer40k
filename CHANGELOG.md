@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.61 — 2026-11-30
+- Calcul bataille : le détail explique pourquoi les dégâts par blessure diffèrent du profil (ex. 2 − 1 réduction de dégâts adverse)
+
 ## 1.69.45 — 2026-11-30
 - Listes importées (PDF, texte, JSON…) : ouvertes dans le même Creator que les autres listes (si toutes les unités sont reconnues dans la base)
 

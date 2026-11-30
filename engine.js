@@ -334,6 +334,7 @@ const Engine = (() => {
         bd.push([`Sauvegarde ${r.fS > 6 ? 'impossible' : r.fS + '+'}${r.uInv ? ' (invulnérable)' : ''}`, '−' + f1(r.xn * r.ps) + ' sauvegardées']);
         bd.push(['Non sauvegardées' + (dev ? ' + mortelles' : ''), f1(r.un1 + r.xm)]);
         bd.push(['Dégâts par blessure (plafonné aux PV)', f1(Math.min(dAvg, r.Wg))]);
+        if (dText !== dBase.text) bd.push(['… détail des dégâts', dText]);
         bd.push(['Dégâts avant Insensible à la douleur', f1(r.raw)]);
         if (r.f) bd.push([`Insensible à la douleur ${r.f}+ (ignore ${Math.round(r.pf * 100)} %)`, '−' + f1(r.raw * r.pf)]);
         bd.push(['PV perdus / figurines tuées', `${f1(r.pv)} / ${f1(r.kill)}` + (r.full ? ' (groupe détruit)' : '')]);
@@ -345,6 +346,7 @@ const Engine = (() => {
       bd.push(['Non sauvegardées', f1(unsaved)]);
       if (dev) bd.push(['Blessures mortelles + non sauvegardées', f1(unsaved + critWounds)]);
       bd.push(['Dégâts par blessure', f1(dAvg) + (W && dAvg > W ? ` (plafonné à ${W} sur les blessures normales)` : '')]);
+      if (dText !== dBase.text) bd.push(['… détail des dégâts', dText]);
       bd.push(['Dégâts avant Insensible à la douleur', f1(rawDmg)]);
       if (fnp) bd.push([`Insensible à la douleur ${fnp}+ (ignore ${Math.round(pFnp * 100)} %)`, '−' + f1(rawDmg * pFnp)]);
       bd.push(['PV perdus (espérance)', f1(dmgTotal)]);
