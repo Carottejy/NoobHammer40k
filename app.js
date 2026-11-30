@@ -1500,8 +1500,8 @@
     if (dbs.msg) h += `<div class="note">${esc(dbs.msg)}</div>`;
     if (dbs.mode === 'det') return h + dbDetView();
     if (dbs.unit && !sheet) return h + dbUnitView(dbs.unit);
-    h += `<div class="card" id="dbres">${dbResults()}</div>`;
-    return sheet ? splitWrap(h, sheet) : h;
+    const res = `<div class="card" id="dbres">${dbResults()}</div>`;
+    return sheet ? h + splitWrap(res, sheet) : h + res;
   }
   function dbKwSel() {
     const f = dbs.fac && Wahap.cached(dbs.fac); if (!f) return '';
