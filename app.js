@@ -1004,8 +1004,11 @@
   const unitImg = (wid, name) => {
     const p = wid && window.UNIT_IMG && window.UNIT_IMG[wid]; if (!p) return '';
     const base = window.UNIT_IMG_BASE || ''; const file = p.slice(p.lastIndexOf('/') + 1);
-    const th = base + 'thumb/' + p + '/200px-' + file, big = base + 'thumb/' + p + '/800px-' + file, full = base + p;
-    return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${th}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-full="${full}" data-big="${big}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.display='none'}">`;
+    const full = base + p, px = (w) => base + 'thumb/' + p + '/' + w + 'px-' + file;
+    /* proxy d'images (réduit et compresse, évite le blocage « hotlink » de certains navigateurs), puis repli sur Lexicanum en direct */
+    const wsrv = (w, q) => 'https://wsrv.nl/?url=' + encodeURIComponent(full) + '&w=' + w + '&h=' + Math.round(w * 1.4) + '&fit=inside&q=' + q + '&output=webp';
+    const chain = (list) => list.map(encodeURI).join('|');
+    return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${wsrv(200, 70)}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-n="${esc(chain([px(200), full]))}" data-big="${esc([wsrv(900, 80), px(800), full].join('|'))}" onerror="var a=(this.dataset.n||'').split('|');var n=a.shift();if(n){this.dataset.n=a.join('|');this.src=n}else{this.style.display='none'}">`;
   };
   const unitHead = (img, main) => (img ? `<div class="uhd">${img}<div class="umain">${main}</div></div>` : main);
   const statBoxes = (p, fnp, compact) => {
@@ -1394,6 +1397,7 @@
       if (!dbs.loading) { dbs.loading = true; Wahap.ready().then(() => { dbs.loading = false; render(); }).catch((e) => { dbs.loading = false; dbs.err = e.message; render(); }); }
       return h + '<div class="card"><p class="muted">Chargement de la base…</p></div>';
     }
+    if (dbs.unit && dbs.mode !== 'det') return dbUnitView(dbs.unit);
     const facOpts = abc(ix.factions, (f) => f.name).map((f) => `<option value="${f.id}" ${f.id === (dbs.mode === 'det' ? dbs.detFac : dbs.fac) ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
     h += `<div class="card"><p class="muted">Données Wahapedia (11e édition) : ${ix.units.length} fiches. Les textes encore non traduits sont repérés <span class="tag">EN</span>.</p>
       <div class="chips"><button class="chip ${dbs.mode === 'units' ? 'on' : ''}" data-act="dbMode" data-val="units">Unités</button><button class="chip ${dbs.mode === 'det' ? 'on' : ''}" data-act="dbMode" data-val="det">Détachements</button></div>
@@ -1437,10 +1441,10 @@
     const lre = lnames.size ? new RegExp('(^|[^A-Za-zÀ-ÿ0-9])(' + [...lnames.keys()].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-zÀ-ÿ0-9])', 'gi') : null;
     const linkUnits = (html) => (lre ? String(html).split(/(<[^>]*>)/).map((p, k) => (k % 2 ? p : p.replace(lre, (m0, pre, nm) => pre + '<button class="ulink" data-act="dbGo" data-val="' + lnames.get(nm.toLowerCase()) + '">' + nm + '</button>'))).join('') : html);
     const ulink = (i) => `<button class="ulink" data-act="dbGo" data-val="${esc(i)}">${esc(nameOf(i))}</button>`;
-    let h = `<div class="card"><div class="row sp"><h2 style="margin:0">${wt(d.name)}</h2><button class="btn small ghost" data-act="dbBack">${(dbs.hist || []).length ? '← Retour' : '← Liste'}</button></div><div class="muted">${esc(Wahap.factionName(d.fac))} · ${esc(d.role)}</div>${ptsList(d).length ? `<div style="margin-top:6px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>` : ''}`;
+    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="dbBack">${(dbs.hist || []).length ? '← Retour' : '← Liste'}</button><div class="card"><h2 style="margin:0">${wt(d.name)}</h2><div class="muted">${esc(Wahap.factionName(d.fac))} · ${esc(d.role)}</div>${ptsList(d).length ? `<div style="margin-top:6px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>` : ''}`;
     const dbimg = unitImg(d.id, d.name);
-    h += unitHead(dbimg, dsStats(d, !!dbimg) + `<div class="chips" style="margin-top:8px">${(d.kw || []).concat(d.fkw || []).map((k) => `<button class="chip" data-act="dbKw" data-val="${esc(Wahap.kwT(k))}" title="${L('Voir les unités avec ce mot-clé', 'List units with this keyword')}">${esc(Wahap.kwT(k))}</button>`).join('')}</div><div class="muted">${L('Touche un mot-clé pour lister les unités qui l\'ont.', 'Tap a keyword to list the units that have it.')}</div>`);
-    h += `<div class="row" style="margin-top:10px">${S.enemy ? '' : '<button class="btn small" data-act="dbTarget">🎯 ' + L('Utiliser comme cible', 'Use as target') + '</button>'}${army() && !S.inGame ? '<button class="btn small ghost" data-act="dbAdd">➕ ' + L('Ajouter à mon armée', 'Add to my army') + '</button>' : ''}</div></div>`;
+    h += unitHead(dbimg, dsStats(d, !!dbimg) + `<div class="chips" style="margin-top:8px">${(d.kw || []).concat(d.fkw || []).map((k) => `<button class="chip" data-act="dbKw" data-val="${esc(Wahap.kwT(k))}" title="${L('Voir les unités avec ce mot-clé', 'List units with this keyword')}">${esc(Wahap.kwT(k))}</button>`).join('')}</div>`);
+    h += '</div>';
     h += dsWeapons(d);
     if (d.loadout || (d.wo || []).length) h += `<div class="card">${d.loadout ? `<h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div>` : ''}${(d.wo || []).length ? `<h3>${L('Options d\'armement', 'Wargear options')}</h3><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>` : ''}</div>`;
     if ((d.abilities || []).length) h += `<div class="card"><h2>${L('Aptitudes', 'Abilities')}</h2>${d.abilities.map((a) => `<details class="note"><summary><b>${wt(a.name) || esc(a.type)}</b>${a.param ? ' ' + esc(a.param) : ''} <span class="muted">${esc(abType(a.type))}</span></summary><div>${linkUnits(wt(a.text))}</div></details>`).join('')}</div>`;
@@ -3127,9 +3131,9 @@
     bDel(k) { B.units = B.units.filter((x) => x.k !== k); B.units.forEach((x) => { if (x.to === k) x.to = ''; }); bsave(); },
     bReset() { if (confirm('Vider la liste en cours ?')) { B.units = []; B.dets = []; B.open = null; bsave(); } },
     imgZoom(v, el) {
-      const full = el && (el.dataset.big || el.dataset.full); if (!full) return;
-      const o = document.createElement('div'); o.className = 'zoomov'; o.innerHTML = `<img src="${full}" alt="" referrerpolicy="no-referrer"><span class="zoomx">✕</span>`;
-      const im = o.querySelector('img'); im.onerror = () => { if (im.src !== el.dataset.full) im.src = el.dataset.full; else im.onerror = null; };
+      const list = String((el && el.dataset.big) || '').split('|').filter(Boolean); if (!list.length) return;
+      const o = document.createElement('div'); o.className = 'zoomov'; o.innerHTML = '<img alt="" referrerpolicy="no-referrer"><span class="zoomx">✕</span>';
+      const im = o.querySelector('img'); im.onerror = () => { const n = list.shift(); if (n) im.src = n; else im.onerror = null; }; im.src = list.shift();
       const close = () => { o.remove(); document.removeEventListener('keydown', esc2); };
       const esc2 = (e) => { if (e.key === 'Escape') close(); };
       o.addEventListener('click', close); document.addEventListener('keydown', esc2); document.body.appendChild(o);
