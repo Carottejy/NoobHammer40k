@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.51';
+var APP_VERSION = '1.69.52';
 var APP_RELEASES = [
+  { v:'1.69.52', date:'2026-11-30', notes:['Règles : les chapitres ne sont construits qu\'à l\'ouverture (affichage de l\'onglet ~20× plus léger)'] },
   { v:'1.69.51', date:'2026-11-30', notes:['Interne : contexte de l\'onglet Calculs encapsulé (CalcCtx) à la place des échanges d\'état dispersés'] },
   { v:'1.69.50', date:'2026-11-30', notes:['Interne : tableau d\'armes et fenêtres (image, règle, détail de calcul) mutualisés ; la touche Échap ferme aussi la fenêtre de règle'] },
   { v:'1.69.49', date:'2026-11-30', notes:['Interne : fiche d\'unité du Codex et du Creator générée par un seul composant (rendu identique)'] },

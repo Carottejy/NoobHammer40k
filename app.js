@@ -2284,15 +2284,17 @@
     });
     close(); return h;
   }
+  const rchBody = (c) => c.s.map((x) => `<div class="rsec" id="r${esc(x.n.replace(/\./g, '_'))}"><h3><span class="rn">${esc(x.n)}</span> ${esc(x.t)}</h3>${rBody(x.p, [])}</div>`).join('');
   function rulesResults() {
     const R = rulesSrc();
     const terms = rnorm(RS.q).split(/\s+/).filter((w) => w.length > 1 || /^\d$/.test(w));
     if (!terms.length) {
       let h = '', g = '';
-      R.forEach((c) => {
+      R.forEach((c, ci) => {
         if (c.g !== g) { g = c.g; h += `<div class="rgrp">${esc(g)}</div>`; }
         const id = 'c' + c.n; const op = RS.open[id];
-        h += `<details class="rch" data-rid="${id}" ${op ? 'open' : ''}><summary><span class="rn">${esc(c.n)}</span> ${esc(c.t)}</summary>${c.s.map((x) => `<div class="rsec" id="r${esc(x.n.replace(/\./g, '_'))}"><h3><span class="rn">${esc(x.n)}</span> ${esc(x.t)}</h3>${rBody(x.p, [])}</div>`).join('')}</details>`;
+        /* rendu allégé : le contenu d'un chapitre n'est construit que s'il est ouvert (sinon à l'ouverture, voir rchBody) */
+        h += `<details class="rch" data-rid="${id}" data-ci="${ci}" ${op ? 'open' : ''}><summary><span class="rn">${esc(c.n)}</span> ${esc(c.t)}</summary>${op ? rchBody(c) : ''}</details>`;
       });
       return h || '<p class="muted">Aucune règle chargée.</p>';
     }
@@ -3595,7 +3597,11 @@
     if (S.tab !== 'calc' || /^calc/.test(el.dataset.act)) fn(el.dataset.val, el); else CalcCtx.run(() => fn(el.dataset.val, el)); render();
   });
   document.addEventListener('input', (e) => { if (e.target.id === 'fbMsg') { FB.msg = e.target.value; return; } if (e.target.id === 'fbContact') { FB.contact = e.target.value; return; } if (e.target.id === 'rq') { RS.q = e.target.value; const r = document.getElementById('rres'); if (r) r.innerHTML = rulesResults(); } if (e.target.id === 'dbq') { dbs.q = e.target.value; const r = document.getElementById('dbres'); if (r) r.innerHTML = dbResults(); } if (e.target.id === 'asq') { AS.q = e.target.value; const f = AS.fac ? Wahap.cached(AS.fac) : null; const r = document.getElementById('askw'); if (r && f) r.innerHTML = asKwChips(f); } if (e.target.id === 'bq') { B.q = e.target.value; const r = document.getElementById('bres'); const f = bfac(); if (r && f) r.innerHTML = bResults(f); } });
-  document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.rid) RS.open[d.dataset.rid] = d.open; }, true);
+  document.addEventListener('toggle', (e) => {
+    const d = e.target; if (!d || !d.dataset || !d.dataset.rid) return;
+    RS.open[d.dataset.rid] = d.open;
+    if (d.open && d.dataset.ci != null && !d.querySelector('.rsec')) { const c = rulesSrc()[+d.dataset.ci]; if (c) { d.insertAdjacentHTML('beforeend', rchBody(c)); try { linkRules(d); } catch (err) { /* facultatif */ } } }
+  }, true);
   document.addEventListener('change', (e) => { if (e.target.id === 'fbContact') FB.contact = e.target.value; if (e.target.id === 'fbMsg') FB.msg = e.target.value; });
   document.addEventListener('toggle', (e) => { const t = e.target; if (t && t.dataset && t.dataset.tu) { CALC.tgtOpen = CALC.tgtOpen || {}; CALC.tgtOpen[t.dataset.tu] = t.open; } }, true);
   document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.calctq) { CALC.tgtQ = t.value; const sel = t.parentNode.querySelector('select[data-calctu]'); if (sel) sel.innerHTML = calcTuOptions(); } });
