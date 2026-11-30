@@ -173,8 +173,14 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 8px; }
 .uhd{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
 .uhd .umain{flex:1;min-width:0}
 .uhd .umain>div:first-child{margin-top:0!important}
-.uimg{flex:0 0 120px;width:120px;max-height:210px;object-fit:contain;border-radius:8px;background:#0e0e0e;border:1px solid #2a2a2a}
-.stb.c3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.stb.c3 .stc{min-width:0}
-@media (min-width:600px){.uimg{flex-basis:170px;width:170px;max-height:260px}}
+.uimg{cursor:zoom-in;flex:0 0 96px;width:96px;max-height:200px;object-fit:contain;border-radius:8px;background:#0e0e0e;border:1px solid #2a2a2a}
+.stb.c3{display:flex;flex-wrap:nowrap;gap:3px}
+.stb.c3 .stc{min-width:0;flex:1}
+.stb.c3 .stc span{font-size:.6rem;letter-spacing:0}
+.stb.c3 .stc b{font-size:1rem;padding:5px 0}
+@media (min-width:600px){.uimg{flex-basis:150px;width:150px;max-height:240px}.stb.c3 .stc b{font-size:1.15rem}}
 @media (max-width:340px){.uhd{flex-direction:column}.uimg{align-self:center}}
+
+.zoomov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.zoomov img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px}
+.zoomx{position:absolute;top:12px;right:16px;color:#fff;font-size:1.6rem}

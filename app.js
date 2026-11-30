@@ -1005,7 +1005,7 @@
     const p = wid && window.UNIT_IMG && window.UNIT_IMG[wid]; if (!p) return '';
     const base = window.UNIT_IMG_BASE || ''; const file = p.slice(p.lastIndexOf('/') + 1);
     const th = base + 'thumb/' + p + '/360px-' + file, full = base + p;
-    return `<img class="uimg" src="${th}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-full="${full}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.display='none'}">`;
+    return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${th}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-full="${full}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.display='none'}">`;
   };
   const unitHead = (img, main) => (img ? `<div class="uhd">${img}<div class="umain">${main}</div></div>` : main);
   const statBoxes = (p, fnp, compact) => {
@@ -3126,6 +3126,14 @@
     bDup(k) { const e = B.units.find((x) => x.k === k); if (!e) return; const c = JSON.parse(JSON.stringify(e)); c.k = uid(); c.enh = ''; c.to = ''; B.units.splice(B.units.indexOf(e) + 1, 0, c); bsave(); },
     bDel(k) { B.units = B.units.filter((x) => x.k !== k); B.units.forEach((x) => { if (x.to === k) x.to = ''; }); bsave(); },
     bReset() { if (confirm('Vider la liste en cours ?')) { B.units = []; B.dets = []; B.open = null; bsave(); } },
+    imgZoom(v, el) {
+      const full = el && el.dataset.full; if (!full) return;
+      const o = document.createElement('div'); o.className = 'zoomov'; o.innerHTML = `<img src="${full}" alt="" referrerpolicy="no-referrer"><span class="zoomx">✕</span>`;
+      const im = o.querySelector('img'); im.onerror = () => { if (im.src !== el.src) im.src = el.src; };
+      const close = () => { o.remove(); document.removeEventListener('keydown', esc2); };
+      const esc2 = (e) => { if (e.key === 'Escape') close(); };
+      o.addEventListener('click', close); document.addEventListener('keydown', esc2); document.body.appendChild(o);
+    },
     bCreate() { const a = bBuildArmy(); Object.assign(B, bdef()); B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: `Armée « ${a.name} » enregistrée : ${a.units.length} unité(s), ${a.total.points} pts.`, showImport: false, openArmy: a.id }); bsave(); },
     gameClose() {
       if (S.inGame) {

@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.26';
+var APP_VERSION = '1.69.27';
 var APP_RELEASES = [
+  { v: '1.69.27', date: '2026-11-30', notes: ['Fiches d\'unité : caractéristiques toujours sur une seule ligne (6×1) à côté de l\'image ; un clic sur l\'image l\'affiche en grand (clic ou Échap pour fermer).'] },
   { v: '1.69.26', date: '2026-11-30', notes: ['Fiches d\'unité : image de la figurine (Lexicanum) à gauche des caractéristiques et des mots-clés, caractéristiques en grille 3×2 quand une image est affichée. 863 unités sur 1152 ont une image.'] },
   { v: '1.69.25', date: '2026-11-30', notes: ['Noms vérifiés sur les Faction Packs Adeptus Mechanicus, Adepta Sororitas et Agents Impériaux (3 corrections).'] },
   { v: '1.69.24', date: '2026-11-30', notes: ['Terminologie vérifiée sur le livre de règles et les Faction Packs officiels français : Ébranlement (au lieu de Choc de Bataille), Terrain (au lieu de Décor), Occultant, Plein, Tir au jugé, Jets de risque, Placement, mouvement d\'arrivée / d\'insertion, Destruction néfaste, Combat en premier, Écran de fumée, Stationnaire, Aérodyne, unité attachée. Corrections d\'une cinquantaine de noms de stratagèmes, améliorations, détachements et unités d\'après les packs.'] },
