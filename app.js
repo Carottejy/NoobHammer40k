@@ -2810,12 +2810,17 @@
   function calcOne(w, melee, n, t, raw, ctx0) {
     const ctx = Object.assign({}, ctx0, { ab: Engine.parseAbilities(w.abilities), wname: w.name, wS: +w.S || 0, tT: +t.T || 0 });
     const actX = (t.defRaw && t.defRaw.length ? raw.concat(t.defRaw) : raw).map((x) => ({ x, ev: Effects.evalItem(x.it, x.def ? Object.assign({}, ctx, { asTarget: true }) : ctx) })).filter((y) => y.ev.applicable && (y.x.ideal || y.ev.manual.length === 0));
-    const act = actX.map((y) => y.x.it);
+    /* réductions de dégâts « allouées à cette figurine » (meneur attaché…) : ne concernent que le groupe porteur, pas toute l'unité */
+    const onM = (y) => y.x.def && y.x.it.onModel && t.groups && t.groups.length > 1;
+    const grpRed = {};
+    actX.filter(onM).forEach((y) => { const fr = (y.x.o && y.x.o.from) || ''; let gi = fr ? t.groups.findIndex((g) => g.name === fr) : 0; if (gi < 0) gi = t.groups.findIndex((g) => g.leader); grpRed[gi] = (grpRed[gi] || 0) + (+y.x.it.mods.dmgRed || 0); });
+    const t2 = Object.keys(grpRed).length ? Object.assign({}, t, { groups: t.groups.map((g, i) => (grpRed[i] ? Object.assign({}, g, { dmgRed: grpRed[i] }) : g)) }) : t;
+    const act = actX.filter((y) => !onM(y)).map((y) => y.x.it);
     const fxl = actX.map((y) => ({ kind: (y.x.o && y.x.o.kind) || (y.x.def ? 'enemy' : 'unit'), name: (y.x.o && y.x.o.name) || '', sub: y.x.o && y.x.o.sub, mods: y.x.it.mods || {}, assumed: y.x.ideal && y.ev.manual.length > 0 }));
     const fxm = Effects.aggregate(act);
     const mods = Object.assign({}, defaults().play.mods, { hit: fxm.hit || 0, wound: fxm.wound || 0, strength: fxm.strength || 0, extraA: fxm.extraA || 0, apImp: fxm.apImp || 0, dmg: fxm.dmg || 0, dmgRed: fxm.dmgRed || 0, rrHit: fxm.rrHit || 'none', rrWound: fxm.rrWound || 'none', lethal: !!fxm.lethal, dev: !!fxm.dev, sust: fxm.sust || 0, anti: null, antis: fxm.antis, setA: fxm.setA, addAbil: fxm.addAbil, removeAbil: fxm.removeAbil, addAbilTok: fxm.addAbilTok, noCover: !!fxm.noCover, forceCover: !!fxm.forceCover, rrDmg: !!fxm.rrDmg });
     const sit = melee ? { charged: true } : Object.assign({}, defaults().play.sit, { moved: 'stationary', halfRange: CALC.half !== false });
-    return Object.assign(Engine.compute({ mode: melee ? 'melee' : 'ranged', weapon: w, nModels: n, situation: sit, target: t, mods, battleShocked: false }).expected, { fx: fxl });
+    return Object.assign(Engine.compute({ mode: melee ? 'melee' : 'ranged', weapon: w, nModels: n, situation: sit, target: t2, mods, battleShocked: false }).expected, { fx: fxl });
   }
   /* dégâts attendus de l'unité entière avec la MEILLEURE configuration d'armement :
      les options (règles `wr` des fiches) remplacent les armes de base, elles ne s'y ajoutent pas */
@@ -2956,7 +2961,7 @@
   }
   function calcTgtRows() {
     const tu0 = CALC.tgtUnits.find((x) => x.id === CALC.tgtUnit); if (!tu0 || !CALC.atkUnits.length) return null;
-    const tu = calcTgtSized(tu0); const tee = calcTgtEff(tu0); const t = targetFrom(tee); t.defRaw = []; (tee.abilities || []).forEach((ab) => { if (!isStructural(ab.name)) ptx(ab.text || '').forEach((it) => { if (it.side === 'def') t.defRaw.push({ it, ideal: false, def: true, o: { kind: 'enemy', name: ab.name, sub: tee.name } }); }); }); const melee = CALC.mode === 'fight'; t.inCover = !melee && CALC.cover; t.stealth = false;
+    const tu = calcTgtSized(tu0); const tee = calcTgtEff(tu0); const t = targetFrom(tee); t.defRaw = []; (tee.abilities || []).forEach((ab) => { if (!isStructural(ab.name)) ptx(ab.text || '').forEach((it) => { if (it.side === 'def') t.defRaw.push({ it, ideal: false, def: true, o: { kind: 'enemy', name: ab.name, sub: ab.from || tee.name, from: ab.from || '' } }); }); }); const melee = CALC.mode === 'fight'; t.inCover = !melee && CALC.cover; t.stealth = false;
     const sig = [CALC.tgtUnit, CALC.tgtN, CALC.atkFac, CALC.mode, CALC.cover, CALC.atkSize, CALC.atkCh, CALC.half, CALC.tgtLeader, CALC.tgtSupport, CALC.obj].join('|'); const opt = CALC.opt && CALC.opt.sig === sig ? CALC.opt : null;
     const rows = CALC.atkUnits.filter((u) => !CALC.atkCh || !u.chap || u.chap === CALC.atkCh).map((u) => {
       const ctx0 = calcCtx(u, melee, t, null); const { raw } = calcBaseRaw(u); const r = calcUnitTotal(u, melee, t, raw, ctx0); if (!r) return null;

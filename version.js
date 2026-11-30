@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.62';
+var APP_VERSION = '1.69.63';
 var APP_RELEASES = [
+  { v:'1.69.63', date:'2026-11-30', notes:['« Refuser de Céder » (Capitaine en Armure Gravis) : le -1 aux dégâts n\'est plus appliqué à tes propres attaques ; c\'est une réduction des dégâts subis par cette figurine, prise en compte quand elle est dans l\'unité ciblée'] },
   { v:'1.69.62', date:'2026-11-30', notes:['Tous les calculs (manuel, bataille, cible) : détail en 4 parties — Touches / Blessures / Sauvegardes / Dégâts — avec le jet, chaque bonus ou malus et son origine (stratagème, règle d\'armée ou de détachement, doctrine, aptitude, règle de la cible, réglage manuel)'] },
   { v:'1.69.61', date:'2026-11-30', notes:['Calcul bataille : le détail explique désormais pourquoi les dégâts par blessure diffèrent du profil (ex. 2 − 1 réduction de dégâts adverse)'] },
   { v:'1.69.60', date:'2026-11-30', notes:['Calcul cible : « figurines tuées sur N » compte aussi le meneur/appui attaché (ex. 6 + Lucius = 7)'] },

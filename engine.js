@@ -287,8 +287,8 @@ const Engine = (() => {
       const info = t.groups.map((g, gi) => {
         const sv0 = parseSkill(g.sv) || (+g.sv || 7); const inv0 = +g.inv || 0; const mS = sv0 + ap; const uInv = inv0 > 0 && inv0 < mS; const fS = uInv ? inv0 : mS; const ps = pSave(fS);
         const f = +g.fnp || 0, pf = f ? (7 - f) / 6 : 0; const Wg = +g.W || 1, mg = Math.max(1, +g.models || 1);
-        const dN = Math.min(dAvg, Wg); const rate = (a * (1 - ps) * dN + (1 - a) * dN) * (1 - pf);
-        return { g, gi, uInv, fS, ps, f, pf, Wg, mg, rate, left: Math.max(0, mg * Wg - (pre[gi] || 0)), x: 0, pre: pre[gi] || 0 };
+        const gdA = (+g.dmgRed || 0) ? Math.max(1, dAvg - (+g.dmgRed || 0)) : dAvg; const dN = Math.min(gdA, Wg); const rate = (a * (1 - ps) * dN + (1 - a) * dN) * (1 - pf);
+        return { g, gi, gdA, uInv, fS, ps, f, pf, Wg, mg, rate, left: Math.max(0, mg * Wg - (pre[gi] || 0)), x: 0, pre: pre[gi] || 0 };
       });
       /* Précision : les blessures issues de touches critiques peuvent être allouées au personnage attaché (meneur) */
       let precW = 0; const ld = info.filter((r) => r.g.leader)[0];
@@ -300,8 +300,8 @@ const Engine = (() => {
         const need = r.rate > 0 ? r.left / r.rate : Infinity; const x = Math.min(rem, need); rem -= x; r.x += x; r.left -= x * r.rate;
       });
       info.forEach((r) => {
-        const xn = r.x * a, xm = r.x * (1 - a); const un1 = xn * (1 - r.ps); const dn = Math.min(dAvg, r.Wg); const rawD = (un1 + xm) * dn; const pv = rawD * (1 - r.pf);
-        grp.push({ g: r.g, mg: r.mg, Wg: r.Wg, x: r.x, xn, xm, ps: r.ps, fS: r.fS, uInv: r.uInv, f: r.f, pf: r.pf, un1, raw: rawD, pv, kill: pv / r.Wg, full: r.left <= 1e-9, prec: r.prec || 0, pre: r.pre });
+        const xn = r.x * a, xm = r.x * (1 - a); const un1 = xn * (1 - r.ps); const dn = Math.min(r.gdA, r.Wg); const rawD = (un1 + xm) * dn; const pv = rawD * (1 - r.pf);
+        grp.push({ gdA: r.gdA, g: r.g, mg: r.mg, Wg: r.Wg, x: r.x, xn, xm, ps: r.ps, fS: r.fS, uInv: r.uInv, f: r.f, pf: r.pf, un1, raw: rawD, pv, kill: pv / r.Wg, full: r.left <= 1e-9, prec: r.prec || 0, pre: r.pre });
         un += un1 + xm; pvs += pv; ks += pv / r.Wg;
       });
       grp.left = rem; unsaved = un - critWounds; dmgTotal = pvs; killsTot = ks; woundsDealt = un * 1;
@@ -344,7 +344,8 @@ const Engine = (() => {
         P('save', `Sauvegarde ${r.fS > 6 ? 'impossible' : r.fS + '+'}${r.uInv ? ' (invulnérable)' : ''}`, '−' + f1(r.xn * r.ps) + ' sauvegardées');
         P('save', 'Non sauvegardées' + (dev ? ' + mortelles' : ''), f1(r.un1 + r.xm), { t: 'head' });
         P('dmg', r.g.name, '', { t: 'head' });
-        P('dmg', 'Dégâts par blessure (plafonné aux PV)', f1(Math.min(dAvg, r.Wg)));
+        P('dmg', 'Dégâts par blessure (plafonné aux PV)', f1(Math.min(r.gdA, r.Wg)));
+        if (r.gdA !== dAvg) P('dmg', `… ${f1(dAvg)} − ${f1(dAvg - r.gdA)} (réduction des dégâts subis par cette figurine)`, '', { t: 'note' });
         P('dmg', 'Dégâts avant Insensible à la douleur', f1(r.raw));
         if (r.f) P('dmg', `Insensible à la douleur ${r.f}+ (ignore ${Math.round(r.pf * 100)} %)`, '−' + f1(r.raw * r.pf));
         P('dmg', 'PV perdus / figurines tuées', `${f1(r.pv)} / ${f1(r.kill)}` + (r.full ? ' (groupe détruit)' : ''), { t: 'head' });

@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.63 — 2026-11-30
+- « Refuser de Céder » : le -1 aux dégâts n'est plus appliqué à nos propres attaques ; réduction des dégâts subis par la figurine, appliquée à son groupe quand elle est dans l'unité ciblée
+
 ## 1.69.62 — 2026-11-30
 - Tous les calculs (manuel, bataille, cible) : détail en 4 parties (touches, blessures, sauvegardes, dégâts) avec le jet, chaque bonus/malus et son origine
 

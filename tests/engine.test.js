@@ -31,3 +31,16 @@ test('Kw : condition de mots-clés sur une unité', () => {
 test('Importer : lecture d\'une liste texte minimale', () => {
   const r = Importer.parseList('Ma liste (Space Marines) [500 pts]\n\nINFANTERIE\n- Escouade Intercessors (80 pts)\n'); assert.ok(r && Array.isArray(r.units));
 });
+
+test('Effects : « Refuser de Céder » (-1 D aux attaques allouées à cette figurine) est un effet défensif, pas un malus à nos dégâts', () => {
+  const it = Effects.parseText('Les attaques allouées à cette figurine ont -1 D.');
+  assert.equal(it.length, 1); assert.equal(it[0].side, 'def'); assert.equal(it[0].mods.dmgRed, 1); assert.equal(it[0].mods.dmg, undefined); assert.equal(it[0].onModel, true);
+  assert.equal(Effects.evalItem(it[0], { mode: 'ranged', ab: {} }).applicable, false);
+});
+test('Moteur : réduction de dégâts propre à un groupe de la cible (meneur attaché)', () => {
+  const w = { name: 'x', A: '1', skill: '2+', S: '9', AP: '0', D: '3', abilities: '' };
+  const t = { T: 4, W: 3, models: 2, sv: '6+', groups: [{ name: 'Esc', models: 1, W: 3, sv: '6+' }, { name: 'Chef', models: 1, W: 6, sv: '6+', leader: true, dmgRed: 1 }] };
+  const a = Engine.compute({ mode: 'ranged', weapon: w, nModels: 6, situation: {}, target: t, mods: {} }).expected;
+  const b = Engine.compute({ mode: 'ranged', weapon: w, nModels: 6, situation: {}, target: Object.assign({}, t, { groups: t.groups.map((g) => Object.assign({}, g, { dmgRed: 0 })) }), mods: {} }).expected;
+  assert.ok(a.damage < b.damage);
+});

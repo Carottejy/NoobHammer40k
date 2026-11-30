@@ -286,7 +286,7 @@ const Effects = (() => {
     const chosenEnemy = /choisissez (?:une |1 )?unite\b|cette unite ennemie|chaque unite ennemie|tant qu'une unite est (?:neutralisee|etourdie|assommee|poursuivie|marquee|haie|reperee|affligee)/.test(tAll);
     const segScope = scopeOf(tAll, opts.scope);
     const selfConds = opts.condText ? condsFromText(norm(opts.condText), null) : [];
-    const DEF_BASE = "cibl\\w*\\s+(?:une |un |la )?(?:figurine\\s+(?:\\w+\\s+)?de\\s+)?(?:votre|WHO) unite|allouees? a (?:votre|WHO) unite|figurines? ennemies? effectue|(?:attaques?|armes?|figurines?)[^.:;]{0,50}(?:de|par les figurines de) (?:cette|l') ?unite (?:ennemie|attaquante)|ennemie effectue|tant qu'une unite[^.]*?figurines? de cette unite effectue une attaque(?! contre)";
+    const DEF_BASE = "cibl\\w*\\s+(?:une |un |la )?(?:figurine\\s+(?:\\w+\\s+)?de\\s+)?(?:votre|WHO) unite|allouees? a (?:votre|WHO) unite|allouees? a (?:cette|la) figurine|figurines? ennemies? effectue|(?:attaques?|armes?|figurines?)[^.:;]{0,50}(?:de|par les figurines de) (?:cette|l') ?unite (?:ennemie|attaquante)|ennemie effectue|tant qu'une unite[^.]*?figurines? de cette unite effectue une attaque(?! contre)";
     const DEF = new RegExp(DEF_BASE.replace(/WHO/g, chosenEnemy ? 'votre' : '(?:votre|cette)') + (chosenEnemy ? '|figurines? (?:de cette unite|de celle-ci) effectue une attaque(?! contre)|attaques? (?:\\w+ )?de cette unite ont' : '|cibl\\w*\\s+cette unite'));
     const groups = new Map();
     let carry = { scope: null, req: null, names: null };
@@ -317,7 +317,13 @@ const Effects = (() => {
           found.push({ idx: m.index, mods, conds: cc, side: DEF.test(before) || mods.forceCover ? 'def' : 'att' });
         }
       });
-      statGrants(tcs).forEach((g) => { if (g.idx >= offs) found.push({ idx: g.idx, replFlag: g.repl, mods: g.mods, conds: [], side: DEF.test(tcs.slice(0, g.idx)) ? 'def' : 'att' }); });
+      statGrants(tcs).forEach((g) => {
+        if (g.idx < offs) return;
+        const side = DEF.test(tcs.slice(0, g.idx)) ? 'def' : 'att'; let mods = g.mods, onModel = false;
+        /* « -1 D » côté défense = réduction des dégâts subis (et non malus aux dégâts de l'attaquant) ; « allouées à cette figurine » : ne concerne que cette figurine */
+        if (side === 'def' && mods.dmg < 0) { mods = Object.assign({}, mods, { dmgRed: -mods.dmg }); delete mods.dmg; onModel = /allouees? a cette figurine/.test(tcs.slice(Math.max(0, g.idx - 80), g.idx)); }
+        found.push({ idx: g.idx, replFlag: g.repl, mods, conds: [], side, onModel });
+      });
       /* capacités d'arme accordées : « ont [TORRENT] », « ont la capacité [JUMELÉ] »… (hors celles déjà lues ci-dessus) */
       if (typeof Engine !== 'undefined' && !/choisi\w* l'une des|l'une des capacites/.test(tcs)) {
         const HANDLED = /^(touches? (fatales?|letales?)|coups? fatals?|blessures? devastatrices?|touches? soutenues?|anti[- ]|assaut|ignore le couvert|aptitude assaut)/;
@@ -342,8 +348,8 @@ const Effects = (() => {
       });
       found.forEach((f) => {
         const cs = [...selfConds, ...conds, ...f.conds];
-        const key = [f.side, scope, req.join(), names.join(), ex.w.keys.join(), ex.w.names.join(), JSON.stringify(cs.map((x) => [x.t, x.kw || '', (x.kws || []).join(), x.label || '', x.key || '', x.op || '', (x.names || []).join(), x.d || '']).sort()), JSON.stringify(f.repl || null)].join('|');
-        const g = groups.get(key) || { scope, weaponReq: req, weaponNames: names, weaponExcl: ex.w, side: f.side, conds: cs, mods: {}, alt: !!opts.alt, repl: f.repl && Object.keys(f.repl).length ? f.repl : null };
+        const key = [f.side, scope, req.join(), names.join(), ex.w.keys.join(), ex.w.names.join(), JSON.stringify(cs.map((x) => [x.t, x.kw || '', (x.kws || []).join(), x.label || '', x.key || '', x.op || '', (x.names || []).join(), x.d || '']).sort()), JSON.stringify(f.repl || null), f.onModel ? 'M' : ''].join('|');
+        const g = groups.get(key) || { scope, weaponReq: req, weaponNames: names, weaponExcl: ex.w, side: f.side, conds: cs, mods: {}, alt: !!opts.alt, onModel: !!f.onModel, repl: f.repl && Object.keys(f.repl).length ? f.repl : null };
         mergeInto(g.mods, f.mods); groups.set(key, g);
       });
     });
@@ -485,7 +491,7 @@ const Effects = (() => {
     if (m.strength) o.push(sg(m.strength) + ' Force'); if (m.setA) o.push('Attaques = ' + m.setA); if (m.extraA) o.push(sg(m.extraA) + ' attaque(s)/fig.');
     if (m.apImp) o.push('PA ' + sg(m.apImp)); if (m.dmg) o.push(sg(m.dmg) + ' dégâts');
     if (m.rrHit) o.push(m.rrHit === 'ones' ? 'relance touches (1)' : 'relance touches'); if (m.rrWound) o.push(m.rrWound === 'ones' ? 'relance blessures (1)' : 'relance blessures');
-    if (m.rrDmg) o.push('relance dégâts'); if (m.lethal) o.push('Touches fatales'); if (m.dev) o.push('Blessures dévastatrices');
+    if (m.dmgRed) o.push('−' + m.dmgRed + ' aux dégâts subis'); if (m.rrDmg) o.push('relance dégâts'); if (m.lethal) o.push('Touches fatales'); if (m.dev) o.push('Blessures dévastatrices');
     if (m.sust) o.push('Touches soutenues ' + m.sust);
     (m.antis || (m.anti ? [m.anti] : [])).forEach((a) => { const neg = /^non-/.test(a.kw); o.push('Anti-' + (neg ? 'non-' : '') + kwFr(String(a.kw).replace(/^non-/, '')).toLowerCase() + ' ' + a.x + '+'); });
     if (m.noCover) o.push('cible sans couvert'); if (m.forceCover) o.push('cible à couvert');
