@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.40';
+var APP_VERSION = '1.69.41';
 var APP_RELEASES = [
+  { v:'1.69.41', date:'2026-11-30', notes:['PC : liste d\'armée ouverte, fiche d\'unité à droite sans bouton retour'] },
   { v:'1.69.40', date:'2026-11-30', notes:['PC : fiche d\'unité sans limite de hauteur, tous les encarts empilés (plus de colonne « Meneurs » à droite)'] },
   { v:'1.69.39', date:'2026-11-30', notes:['PC : bouton « Liste » retiré de la fiche d\'unité du Codex (la liste reste visible à gauche)'] },
   { v:'1.69.38', date:'2026-11-30', notes:['Calculs › Cible : fermer la fenêtre détachement / stratagème ne replie plus l\'unité ouverte'] },

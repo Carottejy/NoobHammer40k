@@ -1107,12 +1107,12 @@
   };
   const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
-  function unitPage(a, u, act, extra) {
+  function unitPage(a, u, act, extra, noBack) {
     act = act || 'unitOpen';
     const ws = u.weapons || [], ab = (u.abilities || []).filter((x) => x && x.name);
     const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
     const hasStat = profs.some((p) => p.T || p.sv || p.W);
-    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="${act}" data-val="">← ${esc(a.name)}</button>`;
+    let h = noBack ? '' : `<button class="btn small ghost" style="margin:0 0 8px" data-act="${act}" data-val="">← ${esc(a.name)}</button>`;
     h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}${camBtn(unitImg(u.wahapId, u.name))}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
     if (u.enhancement) h += `<div style="margin-top:4px"><span class="tag">✦ ${esc(u.enhancement)}</span></div>`;
     const img = unitImg(u.wahapId, u.name);
@@ -1168,7 +1168,7 @@
     const ib = (act, val, ic, title, cls) => `<button class="btn small ${cls || 'ghost'}" data-act="${act}" data-val="${val}" title="${title}" aria-label="${title}" style="min-height:30px;padding:4px 8px">${ic}</button>`;
     const open0 = S.ui.openArmy; const oa = open0 && lib.find((x) => x.id === open0);
     let sheet = '';
-    if (oa && S.ui.openUnit) { const ou = oa.units.find((x) => x.id === S.ui.openUnit); if (ou) { if (!isPC()) return unitPage(oa, ou); sheet = unitPage(oa, ou); } else S.ui.openUnit = ''; }
+    if (oa && S.ui.openUnit) { const ou = oa.units.find((x) => x.id === S.ui.openUnit); if (ou) { if (!isPC()) return unitPage(oa, ou); sheet = unitPage(oa, ou, 'unitOpen', '', true); } else S.ui.openUnit = ''; }
     let h = oa ? '' : `<h1>Mes Listes</h1><div class="card"><h2>Nouvelle liste</h2><div class="row"><button class="btn grow" style="white-space:nowrap;padding:11px 6px" data-act="armyNew">🛠️ Creator</button><button class="btn grow" style="white-space:nowrap;padding:11px 6px" data-act="tab" data-val="assist">🧭 Assistant</button><button style="white-space:nowrap;padding:11px 6px" class="btn grow ${S.ui.showImport ? 'ghost' : ''}" data-act="impToggle">📥 Importer</button></div></div>`;
     const okRe = /^Armée «|^\d+ unité|^\d+ détachement|^\+ \d+ unité/; const mlines = String(S.ui.importMsg || '').split('\n').filter(Boolean);
     if (oa) { /* vue dédiée à la liste */ }
