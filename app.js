@@ -219,8 +219,10 @@
   }
   const gLiveOp = (w) => w === 'op' && !!(S.enemy && S.enemy.live);
   const gSum = (a) => a.reduce((x, y) => x + y, 0);
-  const gTot = (w) => { const g = S.gm; return gSum(g.vp[w].p) + gSum(g.vp[w].s) + (g.end.p[w] || 0) + (g.end.br[w] ? 10 : 0); };
-  const gScore20 = (w) => { const d = gTot(w) - gTot(gother(w)); return Math.max(0, Math.min(20, 10 + Math.trunc(d / 5))); };
+  const gmTot = (g, w) => gSum(g.vp[w].p) + gSum(g.vp[w].s) + ((g.end && g.end.p[w]) || 0) + (g.end && g.end.br[w] ? 10 : 0);
+  const gTot = (w) => gmTot(S.gm, w);
+  const score20 = (d) => Math.max(0, Math.min(20, 10 + Math.trunc(d / 5)));
+  const gScore20 = (w) => score20(gTot(w) - gTot(gother(w)));
   const smById = (id) => BD.SM.find((c) => c.id === id) || { id, n: id, t: '' };
   const gStep = (path, act, who, d, label) => `<button class="chip" data-act="${act}" data-who="${who}" data-val="${d}">${label || (d < 0 ? '−' : '+') + Math.abs(d)}</button>`;
 
@@ -980,9 +982,9 @@
     S.libId = lib.id; dropGameArmies();
     const c = makeGameArmy(lib, gid); S.armies.push(c); S.armyId = c.id; S.play.unitId = null; S.play.nModelsUnit = null; S.play.weaponIdx = 0;
   }
-  function ensureGame(name) {
+  function ensureGame(name, named) {
     if (S.inGame) return;
-    if (!S.gameId) { flushGameSave(); freshGame(); const g = { id: uid(), name, at: Date.now() }; S.gameId = g.id; S.gameName = name; attachGameArmy(g.id); g.state = snapshot(); const l = readGames(); l.unshift(g); writeGames(l); }
+    if (!S.gameId) { flushGameSave(); freshGame(); const g = { id: uid(), name, at: Date.now(), created: Date.now(), named: !!named }; S.gameId = g.id; S.gameName = name; attachGameArmy(g.id); g.state = snapshot(); const l = readGames(); l.unshift(g); writeGames(l); }
     S.park = null; S.inGame = true; S.tab = 'game';
   }
   const defaultGameName = () => { const d = new Date(); return `${(army() || {}).name || 'Partie'}${S.enemy ? ' vs ' + S.enemy.name : ''} — ${d.getDate()}/${d.getMonth() + 1}`; };
@@ -991,13 +993,23 @@
     document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 800);
   }
   const fmtDate = (t) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  /* titre (joueurs, sinon listes), date et score d'une bataille sauvegardée */
+  function gameInfo(g) {
+    const st = g.state || {}, gmx = st.gm;
+    const mine = (st.armies || []).find((x) => x.id === st.armyId), en = st.enemy;
+    const me = (st.playerName || '').trim(), op = (en && en.live && en.nick) || '';
+    const title = g.named ? g.name : (me && op ? me + ' vs ' + op : (mine ? mine.name : 'Ma liste') + ' vs ' + (en ? en.name : 'Adversaire'));
+    let score = '';
+    if (gmx && gmx.vp) { try { const a = gmTot(gmx, 'me'), b = gmTot(gmx, 'op'); score = a || b ? score20(a - b) + ' – ' + score20(b - a) + ' /20' : ''; } catch (e) { /* ignoré */ } }
+    return { title, score, date: new Date(g.created || g.at).toLocaleDateString('fr-FR'), lists: (mine ? mine.name : '—') + (en ? ' vs ' + en.name : '') };
+  }
+  const gamesSorted = () => readGames().slice().sort((x, y) => (y.created || y.at) - (x.created || x.at));
   function gamesCard() {
-    const l = readGames();
+    const l = gamesSorted();
     return `<div class="card"><h2>Mes batailles</h2>
       ${S.ui.gameMsg ? `<div class="note">${esc(S.ui.gameMsg)}</div>` : ''}
-      ${l.map((g) => `<div class="unit-item col"><div><b>${esc(g.name)}</b>${g.id === S.gameId ? ' <span class="tag">en cours</span>' : ''}<div class="muted">${fmtDate(g.at)} · Round ${g.state.round} · ${g.state.cp} PC · liste : ${esc(((g.state.armies || []).find((x) => x.id === g.state.armyId) || {}).name || '—')}${g.state.enemy ? ' vs ' + esc(g.state.enemy.name) : ''}</div></div>
-        <div class="row"><button class="btn small" data-act="gameLoad" data-val="${g.id}">Ouvrir</button><button class="btn small ghost" data-act="gameExport" data-val="${g.id}">Exporter</button><button class="btn small ghost" data-act="gameRename" data-val="${g.id}">Renommer</button><button class="btn small danger" data-act="gameDel" data-val="${g.id}">Suppr.</button></div></div>`).join('') || '<p class="muted" style="margin-top:8px">Aucune partie sauvegardée. Crée ta première partie ci-dessus.</p>'}
-      <hr><div class="row"><label class="btn small ghost" style="margin:0;display:inline-block;cursor:pointer;color:var(--text)">Importer un fichier de partie<input type="file" id="gameFile" accept=".json,application/json" hidden></label></div></div>`;
+      ${l.map((g) => { const i = gameInfo(g); return `<div class="unit-item col"><div><b>${esc(i.title)}</b>${g.id === S.gameId ? ' <span class="tag">en cours</span>' : ''}<div class="muted">${i.date}${i.score ? ' · score ' + i.score : ' · pas de score'}</div><div class="muted">${esc(i.lists)}</div></div>
+        <div class="row"><button class="btn small" data-act="gameLoad" data-val="${g.id}">Ouvrir</button><button class="btn small ghost" data-act="gameExport" data-val="${g.id}">Exporter</button><button class="btn small ghost" data-act="gameRename" data-val="${g.id}">Renommer</button><button class="btn small danger" data-act="gameDel" data-val="${g.id}">Suppr.</button></div></div>`; }).join('') || '<p class="muted" style="margin-top:8px">Aucune bataille. Crée ta première bataille ci-dessus.</p>'}</div>`;
   }
 
   /* ----- Armée ----- */
@@ -2990,8 +3002,9 @@
     if (CALC.open) {
       if (CALC.src === 'game') {
         h += '<div style="height:6px"></div>';
-        const games = readGames(); const items = (R.inGame && R.armyId ? [['cur', '⚔️ Bataille en cours' + (R.gameName ? ' — ' + R.gameName : '')]] : []).concat(games.map((g) => [g.id, g.name || 'Bataille']));
+        const games = gamesSorted(); const items = (R.inGame && R.armyId ? [['cur', '⚔️ Bataille en cours' + (R.gameName ? ' — ' + R.gameName : '')]] : []).concat(games.filter((g) => !(R.inGame && g.id === R.gameId)).map((g) => { const i = gameInfo(g); return [g.id, i.title + ' · ' + i.date]; }));
         h += items.length ? `<label>Bataille</label>${chipsOf(items, CALC.gameSel, 'calcGame')}` : '<p class="muted">Aucune bataille enregistrée. Utilise « Manuel » ou crée une bataille.</p>';
+        if (items.length) h += '<p class="muted" style="margin:0">Par défaut : la dernière bataille. Touche une autre bataille pour la choisir.</p>';
       } else {
         const items = abc(libs, (x) => x.name).map((x) => [x.id, x.name]);
         h += items.length ? `<label>Ma liste</label>${chipsOf(items, CALC.myLib, 'calcMy')}` : '<p class="muted">Aucune liste : crée ou importe-en une dans l\'onglet « Listes ».</p>';
@@ -3047,9 +3060,11 @@
     return { h, can };
   }
   function viewHub() {
-    let h = `<h1>Batailles</h1>` + (S.bw && !S.bw.open ? '<div class="row" style="margin-bottom:8px"><button class="btn ghost grow" data-act="bwResume">▶ Reprendre la bataille en préparation</button><button class="btn danger" data-act="bwDrop" title="Abandonner la préparation">🗑</button></div>' : '') + '<button class="btn" style="width:100%;margin-bottom:12px" data-act="bwNew">⚔️ Nouvelle bataille</button>';
+    let h = `<h1>Batailles</h1>` + (S.bw && !S.bw.open ? '<div class="row" style="margin-bottom:8px"><button class="btn ghost grow" data-act="bwResume">▶ Reprendre la bataille en préparation</button><button class="btn danger" data-act="bwDrop" title="Abandonner la préparation">🗑</button></div>' : '');
+    h += '<div class="hubbtns"><button class="btn" data-act="bwNew" data-val="local">🏠 Créer une partie locale</button><button class="btn" data-act="bwNew" data-val="online">🌐 Créer une partie en ligne</button><button class="btn ghost" data-act="hubJoin">🔑 Rejoindre une partie en ligne</button></div>';
     h += frInvitesHtml() ? `<div class="card"><h2>Invitations</h2>${frInvitesHtml()}</div>` : '';
-    h += onlineCard() + gamesCard();
+    if (S.ui.joinOpen || net.status !== 'off') h += onlineCard();
+    h += gamesCard();
     return h;
   }
   function viewGame() {
@@ -3071,6 +3086,11 @@
     tab(v) {
       if (v === 'calc' && S.tab !== 'calc' && S.tab !== 'game' && CALC.auto) { Object.assign(CALC, { src: 'manual', myLib: '', opLib: '', gameSel: '', enemy: null, armyId: null, open: true, msg: '', auto: false }); calcFresh(); }
       if (v === 'calc' && S.tab === 'game' && S.inGame && S.armyId && (CALC.gameSel !== 'cur' || !CALC.armyId || (S.enemy && (!CALC.enemy || CALC.enemy.name !== S.enemy.name)))) { CALC.src = 'game'; actions.calcGame('cur'); CALC.auto = true; }
+      if (v === 'calc' && !CALC.dflt && !CALC.armyId && !CALC.myLib) {
+        CALC.dflt = true; const last = gamesSorted()[0];
+        if (S.inGame && S.armyId) { CALC.src = 'game'; actions.calcGame('cur'); CALC.auto = true; }
+        else if (last) { CALC.src = 'game'; actions.calcGame(last.id); }
+      }
       if (v === 'build' && S.tab !== 'build') { B.cm = ''; S.editUnit = null; bsave(); } S.tab = v; },
     set(v, el) { const val = v === 'true' ? true : v === 'false' ? false : isNaN(v) || v === '' ? v : +v; setPath(el.dataset.path, val); },
     setUi(v, el) { S.ui[el.dataset.path] = v; },
@@ -3185,7 +3205,8 @@
       CALC.open = !CALC.enemy;
     },
     mxPick(v) { const [i, j] = v.split('-').map(Number); S.ui = Object.assign({}, S.ui, { mx: [i, j] }); },
-    bwNew() { if (!S.inGame && S.enemy) { S.enemy = null; S.play.targetUnitId = null; S.ui.enemyMsg = ''; } S.ui = Object.assign({}, S.ui, { ng: { open: true }, ngName: '' }); S.bw = { open: true, step: 0, fdMe: '', fdOpp: '', twist: '', mirror: '', dep: '', lay: '', role: '', sec: { me: { m: 'tac', f: [] }, op: { m: 'tac', f: [] } } }; window.scrollTo(0, 0); },
+    hubJoin() { S.ui = Object.assign({}, S.ui, { joinOpen: !S.ui.joinOpen }); },
+    bwNew(v) { if (!S.inGame && S.enemy) { S.enemy = null; S.play.targetUnitId = null; S.ui.enemyMsg = ''; } S.ui = Object.assign({}, S.ui, { ng: { open: true }, ngName: '' }); S.bw = { open: true, step: 0, fdMe: '', fdOpp: '', twist: '', mirror: '', dep: '', lay: '', role: '', sec: { me: { m: 'tac', f: [] }, op: { m: 'tac', f: [] } } }; window.scrollTo(0, 0); if (v === 'local' || v === 'online') actions.ngMode(v); },
     bwDrop() { if (confirm('Abandonner la bataille en préparation ?')) S.bw = null; },
     bwResume() { if (S.bw) S.bw.open = true; },
     bwClose() { if (S.bw) { S.bw.open = false; S.bw.zoom = false; } },
@@ -3207,7 +3228,7 @@
       if (ng.mode === 'online') {
         if (S.enemy && !S.enemy.live && !confirm('Créer une partie en ligne ? Ton armée adverse locale sera remplacée par celle de ton adversaire.')) return;
         if (!S.net.nick || !S.net.nick.trim()) S.net.nick = (frOn() && syCfg().s.pseudo) || 'Joueur';
-        const code = newCode(); ensureGame(typed || ('Partie en ligne ' + code)); netStart('h', code);
+        const code = newCode(); ensureGame(typed || ('Partie en ligne ' + code), !!typed); netStart('h', code);
         S.ui = { gameMsg: '✓ Partie en ligne créée (code ' + code + ').' };
         if ((ng.online || 'code') === 'friend' && ng.friend) {
           const f = FR.friends.find((x) => x.uid === ng.friend);
@@ -3218,7 +3239,7 @@
         return;
       }
       const name = typed || defaultGameName();
-      flushGameSave(); freshGame(); const g = { id: uid(), name, at: Date.now() }; S.park = null; attachGameArmy(g.id);
+      flushGameSave(); freshGame(); const g = { id: uid(), name, at: Date.now(), created: Date.now(), named: !!typed }; S.park = null; attachGameArmy(g.id);
       S.gameId = g.id; S.gameName = name; S.inGame = true; S.tab = 'game'; S.ui = { gameMsg: `✓ Partie « ${name} » créée.` };
       g.state = snapshot(); const l = readGames(); l.unshift(g); writeGames(l);
     },
@@ -3320,7 +3341,7 @@
       if (!army() || S.armyId && orphan.includes(S.armyId)) restoreLib();
       S.ui.gameMsg = 'Partie supprimée.';
     },
-    gameRename(id) { const l = readGames(); const g = l.find((x) => x.id === id); if (!g) return; const n = prompt('Nouveau nom :', g.name); if (!n) return; g.name = n; if (writeGames(l) && S.gameId === id) S.gameName = n; },
+    gameRename(id) { const l = readGames(); const g = l.find((x) => x.id === id); if (!g) return; const n = prompt('Nouveau nom :', gameInfo(g).title); if (!n) return; g.name = n; g.named = true; if (writeGames(l) && S.gameId === id) S.gameName = n; },
     gameExport(id) {
       const g = readGames().find((x) => x.id === id); if (!g) return;
       download('noobammer-partie-' + g.name.replace(/[^\w\-]+/g, '_').slice(0, 40) + '.json', JSON.stringify({ noobammerGame: 1, name: g.name, at: g.at, state: g.state }));
@@ -3619,18 +3640,6 @@
     if ((el.id === 'pdfNew' || el.id === 'pdfEnrich') && el.files && el.files[0]) { const f = el.files[0]; el.value = ''; importPdfFile(f, el.id === 'pdfNew' ? 'new' : 'enrich'); return; }
     if (el.id === 'pdfCalcEnemy' && el.files && el.files[0]) { const f = el.files[0]; el.value = ''; calcImportPdf(f); return; }
     if (el.id === 'pdfEnemy' && el.files && el.files[0]) { const f = el.files[0]; el.value = ''; importEnemyPdf(f); return; }
-    if (el.id === 'gameFile' && el.files && el.files[0]) {
-      const fr = new FileReader();
-      fr.onload = () => {
-        try {
-          const d = JSON.parse(String(fr.result)); const st = d.state || d; if (!st || !Array.isArray(st.armies)) throw new Error('format');
-          const l = readGames(); const g = { id: uid(), name: d.name || 'Partie importée', at: Date.now(), state: st }; l.unshift(g);
-          if (writeGames(l)) S.ui.gameMsg = `✓ Partie « ${g.name} » importée. Appuie sur « Charger » pour la reprendre.`;
-        } catch (x) { S.ui.gameMsg = 'Fichier de partie invalide.'; }
-        render();
-      };
-      fr.readAsText(el.files[0]); return;
-    }
     if (el.dataset.attach) {
       if (liveEnemy(el.dataset.who)) return;
       const ar = el.dataset.who === 'enemy' ? S.enemy : army(); const l = ar && ar.units.find((x) => x.id === el.dataset.attach);

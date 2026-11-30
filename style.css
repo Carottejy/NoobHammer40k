@@ -240,3 +240,8 @@ details.wres>summary{cursor:pointer}
   .army-actions>.row{justify-self:start!important}
 }
 @media (min-width:1000px){.c3 .detlist{max-height:300px;overflow:auto}}
+
+/* Hub des batailles : trois actions */
+.hubbtns { display: grid; gap: 8px; margin-bottom: 12px; }
+.hubbtns .btn { width: 100%; }
+@media (min-width: 1000px) { .hubbtns { grid-template-columns: repeat(3, 1fr); } }
