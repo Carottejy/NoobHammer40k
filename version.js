@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.59';
+var APP_VERSION = '1.69.60';
 var APP_RELEASES = [
+  { v:'1.69.60', date:'2026-11-30', notes:['Calcul cible : « figurines tuées sur N » compte aussi le meneur/appui attaché (ex. 6 + Lucius = 7)'] },
   { v:'1.69.59', date:'2026-11-30', notes:['Calculs manuels : titres « Ma liste » et « Liste adverse » au même format que « Cible »'] },
   { v:'1.69.58', date:'2026-11-30', notes:['Synchronisation : une bataille ou une liste supprimée ne revient plus (empreintes indépendantes de l\'ordre des clés du serveur)'] },
   { v:'1.69.57', date:'2026-11-30', notes:['Votann : titre du détachement « Arsenal de Feu de l\'Âtre » corrigé et texte du stratagème « Munitions à retardement » rétabli ; Tyranides : stratagème « Adaptations hypersensorielles » corrigé'] },

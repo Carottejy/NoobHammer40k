@@ -2933,7 +2933,7 @@
       const ctx0 = calcCtx(u, melee, t, null); const { raw } = calcBaseRaw(u); const r = calcUnitTotal(u, melee, t, raw, ctx0); if (!r) return null;
       const o = opt && opt.map[u.id]; return { u, r, o, score: o ? o.best.res.score : r.score };
     }).filter(Boolean).sort((x, y) => y.score - x.score);
-    return { t, tu, rows, melee, opt, sig, tm: Math.max(1, parseInt(tu.models, 10) || 1) };
+    return { t, tu, rows, melee, opt, sig, tm: Math.max(1, t.groups && t.groups.length > 1 ? t.groups.reduce((n, g) => n + (+g.models || 0), 0) : parseInt(tu.models, 10) || 1) };
   }
   const calcTuOptions = () => {
     const q = Wahap.norm(CALC.tgtQ || '');
