@@ -206,3 +206,21 @@ details.wres>summary{cursor:pointer}
   #app>.card:has(>input:only-child){column-span:all}
 }
 @media (min-width:1500px){#app,#tabs{max-width:1480px}#app{column-count:3}}
+
+/* PC : liste à gauche, fiche à droite ; listes d'armées de même hauteur ; actions centrées */
+@media (min-width:1000px){
+  .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+  .splitL,.splitR{min-width:0;column-count:1}
+  .splitR{position:sticky;top:62px;max-height:calc(100vh - 74px);overflow:auto}
+  .armygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  .armygrid>.army-card{margin:0!important;height:100%}
+  .army-actions{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
+  .army-actions>.row{justify-self:center}
+  .army-actions>.btn{justify-self:start}
+}
+@media (min-width:1500px){.armygrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1000px){
+  .army-card>.row.sp{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+  .army-card>.row.sp>span:last-child{justify-self:end}
+  .army-card>.row.sp>span.row{justify-self:center}
+}

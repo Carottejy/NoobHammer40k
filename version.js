@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.33';
+var APP_VERSION = '1.69.34';
 var APP_RELEASES = [
+  { v:'1.69.34', date:'2026-11-30', notes:['PC : la fiche d\'unité s\'affiche à droite de la liste (Codex, Mes listes, Creator) au lieu d\'ouvrir une nouvelle page','PC : cartes de listes de même hauteur, boutons d\'action centrés'] },
   { v:'1.69.33', date:'2026-11-30', notes:['Calculs › Cible : choix de l\'effectif de la cible (ex. 3 ou 6), champ de filtre pour trouver l\'unité','Optimisation : liens 📖 pour lire le détachement, le stratagème, l\'amélioration et la doctrine retenus','Textes inutiles retirés autour du bouton d\'optimisation'] },
   { v:'1.69.32', date:'2026-11-30', notes:['Mobile : plus d\'images (appli plus fluide), bouton 📷 à côté du nom de l\'unité pour l\'afficher en grand','PC : pages en 2 colonnes (3 sur très grand écran) pour mieux exploiter la largeur'] },
   { v:'1.69.31', date:'2026-11-30', notes:['Calculs (Bataille / Manuel) : plusieurs profils d\'armes avec quantités (ex. 4 fusils à fusion + 2 multi-fuseurs), reprises des options d\'équipement de la liste','Tableau d\'armes identique à la fiche d\'unité, avec quantité par arme ; champ « figurines » et texte sous « Quelle cible ? » retirés','Calcul = somme des armes choisies, avec règles d\'armée, de détachement et d\'unité'] },

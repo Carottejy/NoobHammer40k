@@ -1158,12 +1158,17 @@
     if (TT.msg) return '<div class="note" style="margin-top:8px">' + esc(TT.msg) + '<br><span class="muted">Placez ce fichier dans Documents\\My Games\\Tabletop Simulator\\Saves\\Saved Objects</span>' + (TT.warns.length ? '<details style="margin-top:6px"><summary class="muted">' + TT.warns.length + ' remarque(s) sur la répartition</summary><ul style="margin:6px 0 0 18px;padding:0">' + TT.warns.map((w) => '<li>' + esc(w) + '</li>').join('') + '</ul></details>' : '') + '</div>';
     return '';
   }
+  /* PC : la fiche s'affiche à droite de la liste au lieu de remplacer la page */
+  const isPC = () => !!(window.matchMedia && window.matchMedia('(min-width:1000px)').matches);
+  const splitWrap = (left, right) => `<div class="split"><div class="splitL">${left}</div><div class="splitR">${right}</div></div>`;
+  try { const mq = window.matchMedia('(min-width:1000px)'); const rr = () => { if (typeof render === 'function' && ['army', 'db', 'build'].includes(S.tab)) render(); }; (mq.addEventListener ? mq.addEventListener('change', rr) : mq.addListener(rr)); } catch (x) {}
   function viewArmy() {
     const a = army();
     const lib = libArmies();
     const ib = (act, val, ic, title, cls) => `<button class="btn small ${cls || 'ghost'}" data-act="${act}" data-val="${val}" title="${title}" aria-label="${title}" style="min-height:30px;padding:4px 8px">${ic}</button>`;
     const open0 = S.ui.openArmy; const oa = open0 && lib.find((x) => x.id === open0);
-    if (oa && S.ui.openUnit) { const ou = oa.units.find((x) => x.id === S.ui.openUnit); if (ou) return unitPage(oa, ou); S.ui.openUnit = ''; }
+    let sheet = '';
+    if (oa && S.ui.openUnit) { const ou = oa.units.find((x) => x.id === S.ui.openUnit); if (ou) { if (!isPC()) return unitPage(oa, ou); sheet = unitPage(oa, ou); } else S.ui.openUnit = ''; }
     let h = oa ? '' : `<h1>Mes Listes</h1><div class="card"><h2>Nouvelle liste</h2><div class="row"><button class="btn grow" style="white-space:nowrap;padding:11px 6px" data-act="armyNew">🛠️ Creator</button><button class="btn grow" style="white-space:nowrap;padding:11px 6px" data-act="tab" data-val="assist">🧭 Assistant</button><button style="white-space:nowrap;padding:11px 6px" class="btn grow ${S.ui.showImport ? 'ghost' : ''}" data-act="impToggle">📥 Importer</button></div></div>`;
     const okRe = /^Armée «|^\d+ unité|^\d+ détachement|^\+ \d+ unité/; const mlines = String(S.ui.importMsg || '').split('\n').filter(Boolean);
     if (oa) { /* vue dédiée à la liste */ }
@@ -1172,16 +1177,15 @@
     if (!lib.length) return h + '<div class="card"><p class="muted">Aucune liste pour l\'instant : crée-la avec le Creator ou l\'Assistant, ou importe-la (PDF, texte ALN, BBCode, JSON).</p></div>';
     if (oa) {
       const x = oa;
-      h += '<div class="row sp" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '📄', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
-      h += ttsNote(x) + armyDetail(x);
-      return h;
+      h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '📄', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
+      return sheet ? h + splitWrap(ttsNote(x) + armyDetail(x), sheet) : h + ttsNote(x) + armyDetail(x);
     }
-    h += lib.map((x) => {
+    h += '<div class="armygrid">' + lib.map((x) => {
       const pts = x.total && x.total.points != null ? x.total.points : x.units.reduce((t, u) => t + (+u.pts || 0), 0);
       let c = `<div class="card army-card" style="margin-bottom:8px"><div class="row sp" data-act="armyOpen" data-val="${x.id}" style="cursor:pointer;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.faction || '')}${x.chapter ? ' · ' + esc(x.chapter) : ''} · ${pts} pts · ${x.units.length} unité(s)</div></div><span class="row" style="flex-wrap:nowrap;gap:6px">${ib('armyEdit', x.id, '✏️', 'Modifier')}${ib('armyPdf', x.id, '📄', 'Exporter en PDF')}<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>${ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger')}<span class="muted" style="font-size:1.1rem">▸</span></span></div>`;
       c += ttsNote(x);
       return c + '</div>';
-    }).join('');
+    }).join('') + '</div>';
     return h;
   }
 
@@ -1485,7 +1489,8 @@
       if (!dbs.loading) { dbs.loading = true; Wahap.ready().then(() => { dbs.loading = false; render(); }).catch((e) => { dbs.loading = false; dbs.err = e.message; render(); }); }
       return h + '<div class="card"><p class="muted">Chargement de la base…</p></div>';
     }
-    if (dbs.unit && dbs.mode !== 'det') return dbUnitView(dbs.unit);
+    let sheet = '';
+    if (dbs.unit && dbs.mode !== 'det') { if (!isPC()) return dbUnitView(dbs.unit); sheet = dbUnitView(dbs.unit); }
     const facOpts = abc(ix.factions, (f) => f.name).map((f) => `<option value="${f.id}" ${f.id === (dbs.mode === 'det' ? dbs.detFac : dbs.fac) ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
     h += `<div class="card"><p class="muted">Données Wahapedia (11e édition) : ${ix.units.length} fiches. Les textes encore non traduits sont repérés <span class="tag">EN</span>.</p>
       <div class="chips"><button class="chip ${dbs.mode === 'units' ? 'on' : ''}" data-act="dbMode" data-val="units">Unités</button><button class="chip ${dbs.mode === 'det' ? 'on' : ''}" data-act="dbMode" data-val="det">Détachements</button></div>
@@ -1494,8 +1499,9 @@
       ${dbs.mode === 'units' ? '<label style="margin-top:8px">Recherche (nom ou mot-clé)</label><input type="search" id="dbq" placeholder="Nom ou mot-clé (français ou anglais)…" value="' + esc(dbs.q) + '" autocomplete="off">' + dbKwSel() : ''}</div>`;
     if (dbs.msg) h += `<div class="note">${esc(dbs.msg)}</div>`;
     if (dbs.mode === 'det') return h + dbDetView();
-    if (dbs.unit) return h + dbUnitView(dbs.unit);
-    return h + `<div class="card" id="dbres">${dbResults()}</div>`;
+    if (dbs.unit && !sheet) return h + dbUnitView(dbs.unit);
+    h += `<div class="card" id="dbres">${dbResults()}</div>`;
+    return sheet ? splitWrap(h, sheet) : h;
   }
   function dbKwSel() {
     const f = dbs.fac && Wahap.cached(dbs.fac); if (!f) return '';
@@ -1721,7 +1727,18 @@
     return h;
   }
   function viewBuild() {
-    if (DSO) { const f0 = bfac(); const d0 = f0 && f0.units.find((x) => x.id === DSO.id); if (d0) return dsPage(f0, d0); DSO = null; }
+    if (DSO) {
+      const f0 = bfac(); const d0 = f0 && f0.units.find((x) => x.id === DSO.id);
+      if (d0) {
+        const sh = dsPage(f0, d0); if (!isPC()) return sh;
+        const sv = DSO; DSO = null; let l = ''; try { l = viewBuild0(); } finally { DSO = sv; }
+        return splitWrap(l, sh);
+      }
+      DSO = null;
+    }
+    return viewBuild0();
+  }
+  function viewBuild0() {
     const head = creatorTabs();
     if (B.cm === 'edit') {
       const a = army();
@@ -3399,10 +3416,10 @@
         document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
       } catch (e) { alert('Export PDF impossible : ' + e.message); }
     },
-    bDsOpen(id) { DSO = { id, y: window.scrollY }; setTimeout(() => window.scrollTo(0, 0), 0); },
-    bDsClose() { const y = DSO ? DSO.y : 0; DSO = null; setTimeout(() => window.scrollTo(0, y), 0); },
+    bDsOpen(id) { DSO = { id, y: window.scrollY }; if (!isPC()) setTimeout(() => window.scrollTo(0, 0), 0); },
+    bDsClose() { const y = DSO ? DSO.y : 0; DSO = null; if (!isPC()) setTimeout(() => window.scrollTo(0, y), 0); },
     enemyUnitOpen(id) { S.ui = Object.assign({}, S.ui, { enemyUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
-    unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
+    unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); if (!isPC()) setTimeout(() => window.scrollTo(0, 0), 0); },
     armyOpen(id) { const opening = S.ui.openArmy !== id; S.ui = Object.assign({}, S.ui, { openArmy: opening ? id : '', openUnit: '' }); const x = S.armies.find((y) => y.id === id); if (opening && x && !x.gameOf) { S.armyId = id; S.libId = id; } },
     armyEdit(id) { S.armyId = id; S.libId = id; S.editUnit = null; S.ui = Object.assign({}, S.ui, { importMsg: '' }); const a = S.armies.find((x) => x.id === id); if (a && a.build) actions.bReopen(); else { B.cm = 'edit'; bsave(); } S.tab = 'build'; },
     armyDel(id) { const x = S.armies.find((y) => y.id === id); if (!x || !confirm('Supprimer l\'armée « ' + x.name + ' » ?')) return; SY.allowEmpty = Date.now(); S.customStrats = S.customStrats.filter((c) => c.armyId !== id); delete S.armyRules[id]; S.armies = S.armies.filter((y) => y.id !== id); if (B.editId === id) B.editId = ''; if (S.ui.openArmy === id) S.ui = Object.assign({}, S.ui, { openArmy: '' }); if (S.armyId === id) S.armyId = libArmies()[0] ? libArmies()[0].id : null; },
