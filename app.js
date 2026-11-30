@@ -36,7 +36,8 @@
     return d;
   }
   let S = load();
-  S.tab = 'home'; /* l'appli démarre toujours sur l'accueil */
+  S.tab = 'home'; /* nouvelle ouverture : accueil ; un simple rafraîchissement garde l'affichage (sessionStorage) */
+  try { const t0 = sessionStorage.getItem('noobammer.tab'); if (t0) { S.tab = t0; window.__restoreY = +sessionStorage.getItem('noobammer.y') || 0; } } catch (e) { /* ignoré */ }
   try { Wahap.setLang(S.lang); } catch (e) { /* ignoré */ }
   function load() {
     try { const st = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || 'null')); st.armies.forEach((x) => { if (x && typeof x.name === 'string') x.name = x.name.replace(/ \(autre appareil\)$/, ''); }); return st; } catch (e) { return defaults(); /* état corrompu */ }
@@ -173,7 +174,8 @@
     $tabs.innerHTML = tabs.map(([id, ic, lb]) => `<button class="${tabOn(id) ? 'on' : ''}" data-act="tab" data-val="${id}"><span>${ic}</span>${lb}</button>`).join('');
     if (S.tab === 'calc') { calcInForce(); try { $app.innerHTML = viewCalc(); } finally { calcOutForce(); } } else $app.innerHTML = { home: viewHome, game: viewGame, army: viewArmy, enemy: viewEnemy, strats: viewStrats, build: viewBuild, assist: viewAssist, db: viewDb, rules: viewRules, matrix: viewMatrix, info: viewInfo }[S.tab]();
     try { linkRules($app); } catch (e) { /* raccourcis facultatifs */ }
-    window.scrollTo(0, S.tab === (render.last || S.tab) ? window.scrollY : 0); render.last = S.tab;
+    if (window.__restoreY != null) { const y = window.__restoreY; window.__restoreY = null; render.last = S.tab; setTimeout(() => window.scrollTo(0, y), 0); } else { window.scrollTo(0, S.tab === (render.last || S.tab) ? window.scrollY : 0); render.last = S.tab; }
+    try { sessionStorage.setItem('noobammer.tab', S.tab); } catch (e) { /* ignoré */ }
     save();
     if (calcWas && S.tab === 'calc') calcInForce();
   }
@@ -2359,8 +2361,7 @@
         <label style="margin-top:8px">Mot de passe</label><input type="password" id="sy-pw" autocomplete="${SY.mode === 'signup' ? 'new-password' : 'current-password'}" placeholder="6 caractères minimum">
         <button class="btn" style="margin-top:10px" data-act="${SY.mode === 'signup' ? 'syncUp' : 'syncIn'}" ${SY.busy ? 'disabled' : ''}>${SY.mode === 'signup' ? 'Créer mon compte' : 'Me connecter'}</button>`;
     } else {
-      h += `<p style="margin-top:0">✅ Connecté : <b>${esc(c.s.pseudo || c.s.email)}</b> <span class="muted">${esc(c.s.email)}</span></p><p class="muted">${c.last ? 'Dernière synchro : ' + esc(new Date(c.last).toLocaleString('fr-FR')) + '. ' : ''}Synchronisation automatique à l'ouverture, au retour sur l'appli et peu après chaque modification.</p>
-        <div class="row"><button class="btn grow" data-act="syncNow" ${SY.busy ? 'disabled' : ''}>🔄 Synchroniser maintenant</button><button class="btn ghost" data-act="syncOff">Se déconnecter</button></div>`;
+      return '<div class="row" style="margin:0 0 10px"><button class="btn ghost grow" data-act="syncOff">Se déconnecter</button></div>' + (SY.err ? `<div class="warn">${esc(SY.err)}</div>` : '');
     }
     if (SY.msg) h += `<div class="note" style="margin-top:8px">${esc(SY.msg)}</div>`;
     if (SY.err) h += `<div class="warn" style="margin-top:8px">${esc(SY.err)}</div>`;
@@ -2454,9 +2455,7 @@
   /* ----- Accueil, hub des parties, écran de partie ----- */
   function viewHome() {
     const a = army(); const l = readGames();
-    let h = `<h1 style="text-align:center;margin:4px 0 2px">NoobHammer40k</h1><p class="muted" style="text-align:center;margin:0 0 10px">Ton aide-mémoire de table : dés à jeter, bonus, stratagèmes et cibles.</p><div class="hero" style="margin-top:0"><img src="icons/accueil.jpg" alt="NoobHammer40k : une carotte en armure de Space Marine" width="640" height="640" style="max-width:100%;height:auto;border-radius:12px"></div><div style="height:12px"></div>`;
-    h += `<div class="card">`;
-    h += `<div class="row"><button class="btn grow" data-act="tab" data-val="game">⚔️ Batailles${l.length ? ' (' + l.length + ')' : ''}</button><button class="btn ghost grow" data-act="tab" data-val="army">📋 Mes Listes</button></div></div>`;
+    let h = `<h1 style="text-align:center;margin:4px 0 2px">NoobHammer40k</h1><p class="muted" style="text-align:center;margin:0 0 10px">Version ${typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''}</p><div class="hero" style="margin-top:0"><img src="icons/accueil.jpg" alt="NoobHammer40k : une carotte en armure de Space Marine" width="640" height="640" style="max-width:100%;height:auto;border-radius:12px"></div><div style="height:12px"></div>`;
     h += `<div class="card"><label>Nom de joueur</label><input type="text" data-bind="playerName" value="${esc(S.playerName || '')}" placeholder="${esc(defPlayerName())}"><div class="muted">Affiché dans les batailles. Par défaut : la partie de ton e-mail avant le @ (une fois connecté).</div></div>`;
     h += frInvitesCardHome() + friendsCard() + syncCard();
     return h;
@@ -3502,3 +3501,5 @@
   setTimeout(() => frLoad(true), 1500);
   setInterval(() => { if (document.visibilityState === 'visible') frLoad(true); }, 20000);
 })();
+
+;(function () { let t; window.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { try { sessionStorage.setItem('noobammer.y', String(window.scrollY)); } catch (e) { /* ignoré */ } }, 150); }, { passive: true }); })();
