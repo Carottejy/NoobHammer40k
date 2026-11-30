@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.65 — 2026-11-30
+- Bataille : début de tour épuré ; marquage : « Réaliser » à côté de « Défausser », PV primaires/secondaires plus visibles
+
 ## 1.69.64 — 2026-11-30
 - Armée adverse en bataille : clic sur une unité = fiche ; effectif initial seul ; boutons cible / PV / +− / Rétablir / Retirer / Remplacer supprimés
 

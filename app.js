@@ -298,11 +298,9 @@
   }
   function gStart(g, N) {
     const w = gwho(); let h = `<div class="card"><h2>Début du tour — ${esc(N[w])}</h2>`;
-    h += `<div class="note">+1 PC ajouté à chaque joueur pour ce tour.</div>`;
     if (gSecMode(w) === 'fix') {
-      h += `<p class="muted">Secondaires fixes : elles restent actives toute la bataille.</p>` + g.hand[w].map((id) => secCardLine(id)).join('');
+      h += g.hand[w].map((id) => secCardLine(id)).join('');
     } else {
-      h += `<p class="muted">Piochez 2 cartes secondaires. Les cartes non réalisées des tours précédents restent actives.</p>`;
       if (g.hand[w].length) h += g.hand[w].map((id) => `<div class="row sp">${secCardLine(id, g.newIds.includes(id) ? ' <span class="tag">nouvelle</span>' : '')}<span>${g.newIds.includes(id) ? `<button class="chip xs" data-act="gmUndraw" data-val="${id}">✕</button>` : `<button class="chip xs" ${g.rd[w] || gCp(w) < 1 || gLiveOp(w) ? 'disabled' : ''} data-act="gmRedraw" data-val="${id}" title="1 PC, une fois par bataille">♻ 1 PC</button>`}</span></div>`).join('');
       else h += '<p class="muted">Aucune carte active.</p>';
       const left = g.allow - g.newIds.length;
@@ -312,29 +310,27 @@
         for (let i = 0; i < left; i++) h += `<select data-gmdraw="1" style="margin-bottom:6px"><option value="">— Carte tirée n° ${g.newIds.length + i + 1} —</option>${pool.map((c) => `<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>`;
         h += `<button class="btn small ghost" data-act="gmRand" ${pool.length ? '' : 'disabled'}>🎲 Tirage aléatoire${left > 1 ? ' (' + left + ' cartes)' : ''}</button><div class="muted">${pool.length} carte(s) restante(s) dans la pioche (les cartes déjà tirées ou défaussées n'y sont plus).</div>`;
       } else h += '<p class="muted">Pioche terminée.</p>';
-      h += `<p class="muted" style="margin-top:6px">♻ Une fois par bataille, en fin de phase de Commandement : 1 PC pour défausser une carte active et en piocher une nouvelle.</p>`;
     }
     const pl = gPriLines(g, w, 'cmd', 'pl', true);
-    if (pl && pl.indexOf('Aucun') !== 0) h += `<h3>Points de victoire — fin de la phase de Commandement</h3><p class="muted">Missions primaires de ${esc(N[w])} : à compter maintenant.</p>${pl}`;
+    if (pl && pl.indexOf('Aucun') !== 0) h += `<h3>Points de victoire — fin de la phase de Commandement</h3>${pl}`;
     return h + `<button class="btn" style="margin-top:10px" data-act="gmStep" data-val="play">Jouer le tour ▶</button></div>`;
   }
   function gScoreWho(g, w, N, isAct) {
     let h = `<div class="card"><h2>Marquage — ${esc(N[w])}${isAct ? ' (joueur actif)' : ''}</h2>`;
     const r = S.round - 1;
-    h += `<div class="muted">Primaire : ${g.vp[w].p[r]}/15 ce round · ${gSum(g.vp[w].p)}/45</div>${pmLines(w)}`;
+    h += `<div class="vpbox"><div><span>Primaire</span><b>${g.vp[w].p[r]}<small>/15</small></b><em>ce round · total ${gSum(g.vp[w].p)}/45</em></div><div><span>Secondaires</span><b>${g.vp[w].s[r]}<small>/15</small></b><em>ce round · total ${gSum(g.vp[w].s)}/45</em></div></div>${pmLines(w)}`;
     const pl = gPriLines(g, w, 'all', 'pl', isAct);
     if (pl !== null) h += pl;
     else h += `<div class="counter" style="margin:6px 0"><span class="muted">PV primaires</span>${gStep('', 'gmPri', w, -1)}<b>${g.draft.p[w]}</b>${gStep('', 'gmPri', w, 1)}${gStep('', 'gmPri', w, 5)}</div>`;
-    h += `<div class="muted" style="margin-top:8px">Secondaires : ${g.vp[w].s[r]}/15 ce round · ${gSum(g.vp[w].s)}/45</div>`;
     const vis = g.hand[w].filter((id) => g.draft.c[w][id] != null || (isAct ? secWhen(smById(id)).own : secWhen(smById(id)).opp));
     if (!g.hand[w].length) h += '<p class="muted">Aucune carte secondaire active.</p>';
     else if (!vis.length) h += '<p class="muted">Aucune carte secondaire réalisable pendant ce tour.</p>';
     if (vis.length < g.hand[w].length && vis.length) h += `<p class="muted" style="font-size:.85rem">${g.hand[w].length - vis.length} carte(s) active(s) non réalisable(s) pendant ce tour (masquée(s)).</p>`;
     vis.forEach((id) => {
       const c = smById(id); const v = g.draft.c[w][id]; const ok = v != null;
-      h += `<div class="note"><div class="row sp"><b>${esc(c.n)}</b>${chip(ok ? '✓ Réalisée' : 'Réalisée ?', ok, `data-act="gmAch" data-who="${w}" data-val="${id}"`)}</div><div class="muted">${esc(c.t)}</div>`;
+      h += `<div class="note"><div class="row sp"><b>${esc(c.n)}</b>${ok ? chip('✓ Réalisée', true, `data-act="gmAch" data-who="${w}" data-val="${id}"`) : ''}</div><div class="muted">${esc(c.t)}</div>`;
       if (ok) h += `<div class="counter" style="margin-top:6px"><span class="muted">PV</span>${gStep('', 'gmCv', w, -1).replace('data-who', 'data-id="' + id + '" data-who')}<b>${v}</b>${gStep('', 'gmCv', w, 1).replace('data-who', 'data-id="' + id + '" data-who')}${gStep('', 'gmCv', w, 5).replace('data-who', 'data-id="' + id + '" data-who')}</div>`;
-      else if (isAct && gSecMode(w) === 'tac' && !gLiveOp(w)) h += `<button class="btn small ghost" style="margin-top:6px" data-act="gmDiscard" data-val="${id}">Défausser (+1 PC)</button>`;
+      else h += `<div class="row" style="margin-top:6px;gap:8px"><button class="btn small" data-act="gmAch" data-who="${w}" data-val="${id}">Réaliser</button>${isAct && gSecMode(w) === 'tac' && !gLiveOp(w) ? `<button class="btn small ghost" data-act="gmDiscard" data-val="${id}">Défausser (+1 PC)</button>` : ''}</div>`;
       h += '</div>';
     });
     return h + '</div>';

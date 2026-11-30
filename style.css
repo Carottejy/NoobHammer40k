@@ -251,3 +251,10 @@ details.wres>summary{cursor:pointer}
 .bdt tr.bdh2 td { font-weight:800 } .bdt tr.bdn td { color:var(--muted,#9aa); font-size:.82rem; text-align:left; font-weight:400; white-space:normal; padding-left:2px }
 .bdt tr.pos td:last-child { color:#7ecb7e } .bdt tr.neg td:last-child { color:#e07a7a }
 .bdo { margin-top:6px; font-size:.84rem } .bdo ul { margin:4px 0 0 16px; padding:0 } .bdo li { margin:2px 0 }
+
+/* Marquage : PV primaires / secondaires bien visibles */
+.vpbox { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 }
+.vpbox > div { background:rgba(212,168,67,.12); border:1px solid rgba(212,168,67,.45); border-radius:12px; padding:8px 10px; text-align:center }
+.vpbox span { display:block; font-weight:700; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--accent,#d4a843) }
+.vpbox b { display:block; font-size:2rem; line-height:1.15 } .vpbox b small { font-size:.9rem; font-weight:600; opacity:.7 }
+.vpbox em { display:block; font-style:normal; font-size:.78rem; color:var(--muted,#aaa) }
