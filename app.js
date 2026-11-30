@@ -3061,7 +3061,7 @@
   }
   function viewHub() {
     let h = `<h1>Batailles</h1>` + (S.bw && !S.bw.open ? '<div class="row" style="margin-bottom:8px"><button class="btn ghost grow" data-act="bwResume">▶ Reprendre la bataille en préparation</button><button class="btn danger" data-act="bwDrop" title="Abandonner la préparation">🗑</button></div>' : '');
-    h += '<div class="hubbtns"><button class="btn" data-act="bwNew" data-val="local">🏠 Créer une partie locale</button><button class="btn" data-act="bwNew" data-val="online">🌐 Créer une partie en ligne</button><button class="btn ghost" data-act="hubJoin">🔑 Rejoindre une partie en ligne</button></div>';
+    h += '<div class="hubbtns"><button class="btn" data-act="bwNew" data-val="local">🏠 Créer une partie locale</button><button class="btn" data-act="bwNew" data-val="online">🌐 Créer une partie en ligne</button><button class="btn" data-act="hubJoin">🔑 Rejoindre une partie en ligne</button></div>';
     h += frInvitesHtml() ? `<div class="card"><h2>Invitations</h2>${frInvitesHtml()}</div>` : '';
     if (S.ui.joinOpen || net.status !== 'off') h += onlineCard();
     h += gamesCard();
