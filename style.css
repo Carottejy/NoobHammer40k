@@ -191,3 +191,18 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 8px; }
 .wtb tr.wq td.wn{padding-bottom:8px}
 details.wres{margin-top:8px;border-top:1px solid #333;padding-top:6px}
 details.wres>summary{cursor:pointer}
+
+/* image d'unité : bouton 📷 sur mobile, image sur PC */
+.camb{display:none;background:none;border:1px solid #444;border-radius:8px;padding:1px 7px;font-size:.9rem;cursor:pointer;vertical-align:middle;margin-left:6px}
+@media (max-width:799px){.uhd .uimg{display:none}.camb{display:inline-block}}
+/* PC : exploiter la largeur (colonnes) */
+@media (min-width:900px){
+  #app,#tabs{max-width:1240px}
+  #app{column-count:2;column-gap:16px}
+  #app>*{break-inside:avoid}
+  #app>:not(.card){column-span:all}
+  .uimg{flex-basis:170px;width:170px;max-height:260px}
+  #app>.card>input:only-child{width:100%}
+  #app>.card:has(>input:only-child){column-span:all}
+}
+@media (min-width:1500px){#app,#tabs{max-width:1480px}#app{column-count:3}}

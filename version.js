@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.31';
+var APP_VERSION = '1.69.32';
 var APP_RELEASES = [
+  { v:'1.69.32', date:'2026-11-30', notes:['Mobile : plus d\'images (appli plus fluide), bouton 📷 à côté du nom de l\'unité pour l\'afficher en grand','PC : pages en 2 colonnes (3 sur très grand écran) pour mieux exploiter la largeur'] },
   { v:'1.69.31', date:'2026-11-30', notes:['Calculs (Bataille / Manuel) : plusieurs profils d\'armes avec quantités (ex. 4 fusils à fusion + 2 multi-fuseurs), reprises des options d\'équipement de la liste','Tableau d\'armes identique à la fiche d\'unité, avec quantité par arme ; champ « figurines » et texte sous « Quelle cible ? » retirés','Calcul = somme des armes choisies, avec règles d\'armée, de détachement et d\'unité'] },
   { v: '1.69.30', date: '2026-11-30', notes: ['Images : chargement via un proxy d\'images (plus léger, contourne le blocage sur PC) avec repli sur Lexicanum. Codex : la fiche s\'ouvre en pleine page avec bouton retour (sans les champs de recherche), sans boutons « Utiliser comme cible » / « Ajouter à mon armée » ni texte d\'aide sur les mots-clés.'] },
   { v: '1.69.29', date: '2026-11-30', notes: ['Codex : la fiche d\'unité affiche aussi l\'image et les caractéristiques en une ligne (comme les listes, le Creator et l\'armée adverse).'] },

@@ -1097,6 +1097,7 @@
     const chain = (list) => list.map(encodeURI).join('|');
     return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${wsrv(200, 70)}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-n="${esc(chain([px(200), full]))}" data-big="${esc([wsrv(900, 80), px(800), full].join('|'))}" onerror="var a=(this.dataset.n||'').split('|');var n=a.shift();if(n){this.dataset.n=a.join('|');this.src=n}else{this.style.display='none'}">`;
   };
+  const camBtn = (img) => { const m = img && img.match(/data-big="([^"]*)"/); return m ? ` <button class="camb" data-act="imgZoom" data-big="${m[1]}" title="Voir l'image">📷</button>` : ''; };
   const unitHead = (img, main) => (img ? `<div class="uhd">${img}<div class="umain">${main}</div></div>` : main);
   const statBoxes = (p, fnp, compact) => {
     const q = (v) => (v !== '' && v != null && /^\d+$/.test(String(v)) ? v + '"' : v);
@@ -1112,7 +1113,7 @@
     const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
     const hasStat = profs.some((p) => p.T || p.sv || p.W);
     let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="${act}" data-val="">← ${esc(a.name)}</button>`;
-    h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
+    h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}${camBtn(unitImg(u.wahapId, u.name))}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
     if (u.enhancement) h += `<div style="margin-top:4px"><span class="tag">✦ ${esc(u.enhancement)}</span></div>`;
     const img = unitImg(u.wahapId, u.name);
     let main = '';
@@ -1528,7 +1529,7 @@
     const lre = lnames.size ? new RegExp('(^|[^A-Za-zÀ-ÿ0-9])(' + [...lnames.keys()].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-zÀ-ÿ0-9])', 'gi') : null;
     const linkUnits = (html) => (lre ? String(html).split(/(<[^>]*>)/).map((p, k) => (k % 2 ? p : p.replace(lre, (m0, pre, nm) => pre + '<button class="ulink" data-act="dbGo" data-val="' + lnames.get(nm.toLowerCase()) + '">' + nm + '</button>'))).join('') : html);
     const ulink = (i) => `<button class="ulink" data-act="dbGo" data-val="${esc(i)}">${esc(nameOf(i))}</button>`;
-    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="dbBack">${(dbs.hist || []).length ? '← Retour' : '← Liste'}</button><div class="card"><h2 style="margin:0">${wt(d.name)}</h2><div class="muted">${esc(Wahap.factionName(d.fac))} · ${esc(d.role)}</div>${ptsList(d).length ? `<div style="margin-top:6px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>` : ''}`;
+    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="dbBack">${(dbs.hist || []).length ? '← Retour' : '← Liste'}</button><div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(unitImg(d.id, d.name))}</h2><div class="muted">${esc(Wahap.factionName(d.fac))} · ${esc(d.role)}</div>${ptsList(d).length ? `<div style="margin-top:6px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>` : ''}`;
     const dbimg = unitImg(d.id, d.name);
     h += unitHead(dbimg, dsStats(d, !!dbimg) + `<div class="chips" style="margin-top:8px">${(d.kw || []).concat(d.fkw || []).map((k) => `<button class="chip" data-act="dbKw" data-val="${esc(Wahap.kwT(k))}" title="${L('Voir les unités avec ce mot-clé', 'List units with this keyword')}">${esc(Wahap.kwT(k))}</button>`).join('')}</div>`);
     h += '</div>';
@@ -1796,7 +1797,7 @@
     const d = dsp(d0);
     const nm = (id) => { const x = f.units.find((u) => u.id === id); return x ? esc(T0(dsp(x).name)) : ''; };
     let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="bDsClose">← ${L('Retour', 'Back')}</button>`;
-    h += `<div class="card"><h2 style="margin:0">${wt(d.name)}</h2>`;
+    h += `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(unitImg(d.id, d.name))}</h2>`;
     if (ptsList(d).length) h += `<div style="margin-top:4px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>`;
     const dimg = unitImg(d.id, d.name);
     let dmain = dsStats(d, !!dimg);
