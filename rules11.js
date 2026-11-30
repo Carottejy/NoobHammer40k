@@ -123,8 +123,8 @@ RULES11.push(
   { n: '05.01', t: '1. Jet de touche', p: [
     '- Un D6 par dé d\'attaque. Un 1 non modifié rate. Un 6 non modifié est une touche critique.',
     '- Tout autre résultat qui égale ou dépasse la CT/CC de l\'attaquant touche ; sinon c\'est raté.',
-    '- Une touche critique reste une touche et peut déclencher [TOUCHES LÉTALES], etc.',
-    '- Tir instinctif (Tir d\'Alerte, etc.) : sauf indication contraire, les attaques ne touchent que sur 6 ; une règle qui donne des critiques sur 4+ ne s\'applique pas.' ] },
+    '- Une touche critique reste une touche et peut déclencher [TOUCHES FATALES], etc.',
+    '- Tir instinctif (État d\'Alerte, etc.) : sauf indication contraire, les attaques ne touchent que sur 6 ; une règle qui donne des critiques sur 4+ ne s\'applique pas.' ] },
   { n: '05.02', t: '2. Jet de blessure', p: [
     '- Un D6 par touche. Un 1 non modifié rate. Un 6 non modifié est une blessure critique.',
     '- Compare la Force (F) de l\'attaque à l\'Endurance (E) de la cible :',
@@ -148,7 +148,7 @@ RULES11.push(
     '- 2. Vérifier la sauvegarde : l\'attaque échoue (aucun dégât) si le groupe a une SvI et que le dé non modifié l\'égale ou la dépasse, OU si, après application de la PA (ex. PA -1 transforme un 3 en 2), le résultat égale ou dépasse la Sv. Sinon des dégâts sont infligés.',
     '- 3. Résoudre les dégâts : la figurine perd autant de PV que le D de l\'attaque ; à 0 ou moins, elle est détruite.',
     '- Le premier groupe de l\'ordre est le groupe courant ; quand toutes ses figurines sont détruites, le suivant le devient.',
-    '- Une attaque qui atteint « résoudre les dégâts » compte comme ayant fait subir des dégâts, même si la figurine ignore ensuite les blessures (Ignore la Douleur se lance à cette étape).',
+    '- Une attaque qui atteint « résoudre les dégâts » compte comme ayant fait subir des dégâts, même si la figurine ignore ensuite les blessures (Insensible à la Douleur se lance à cette étape).',
     '- Mort au combat (Fight On Death) : les figurines en attente restent sur le champ de bataille pour toutes les règles (mesure, visibilité, aptitudes, stratagèmes, engagement) jusqu\'à ce que leur unité ait attaqué ou que la phase se termine.' ] }
 ] },
 { n: '06', g: 'Règles de base', t: 'Autres notions', s: [
@@ -162,10 +162,10 @@ RULES11.push(
     '- Chaque blessure mortelle est appliquée à tour de rôle jusqu\'à ce que toutes soient infligées ou que l\'unité soit détruite. Pour chacune, son propriétaire choisit une figurine avec la première option applicable : 1) une figurine non-PERSONNAGE blessée ; 2) sinon une non-PERSONNAGE ; 3) sinon un PERSONNAGE blessé ; 4) sinon un PERSONNAGE.',
     '- La figurine perd 1 PV et est détruite à 0.',
     '- Si une attaque inflige des dégâts normaux et des blessures mortelles, résoudre d\'abord les dégâts normaux, puis les blessures mortelles.' ] },
-  { n: '06.03', t: 'Jets de danger (Dangereux)', p: [
+  { n: '06.03', t: 'Jets de danger (À risque)', p: [
     '- Lance un D6 : sur 1-2 le jet échoue et l\'unité subit 1 blessure mortelle. Si toutes les figurines de l\'unité sont MONSTRE ou VÉHICULE : 3 blessures mortelles à la place.',
     '- Si plusieurs jets de danger sont nécessaires pour une unité, on les fait tous d\'un coup.',
-    '! Les blessures mortelles d\'un jet [DANGEREUX] raté sont réparties dans l\'unité (06.02), pas seulement parmi les porteurs de l\'arme. Une unité fait un seul jet de danger quel que soit son nombre de figurines. « Test de Dangereux » = « jet de danger ».' ] }
+    '! Les blessures mortelles d\'un jet [À RISQUE] raté sont réparties dans l\'unité (06.02), pas seulement parmi les porteurs de l\'arme. Une unité fait un seul jet de danger quel que soit son nombre de figurines. « Test de À risque » = « jet de danger ».' ] }
 ] }
 );
 RULES11.push(
@@ -250,7 +250,7 @@ RULES11.push(
     '- Pendant : les armes [TIR INDIRECT] peuvent cibler des unités non visibles. Chaque attaque : la cible bénéficie du couvert (13.08) ; pas de relance des touches ; un jet de touche non modifié de 1-5 rate (1-3 si l\'unité est restée immobile ce tour et que la cible est visible d\'au moins une unité amie).',
     '- Après : pas d\'action jusqu\'à la fin de la phase. Les autres armes de l\'unité peuvent toujours viser des cibles visibles.' ] },
   { n: '15.09', t: 'Tir instinctif (Snap Shooting)', p: [
-    '- Éligible : selon la règle qui l\'autorise (ex. stratagème Tir d\'Alerte).',
+    '- Éligible : selon la règle qui l\'autorise (ex. stratagème État d\'Alerte).',
     '- Pendant : une seule unité ennemie visible à 24" ou moins (si c\'est une cible valide) ; chaque attaque ne touche que sur un 6 non modifié (quelle que soit la CT ou les modificateurs), et ce ne sont pas des touches critiques ; pas de relance des touches.',
     '- Après : pas d\'action jusqu\'à la fin de la phase.' ] }
 ] },
@@ -265,7 +265,7 @@ RULES11.push(
     '- Distance maximale : le jet de charge. Éligible : l\'unité a déclaré une charge cette phase.',
     '- Avant : choisis une ou plusieurs unités ennemies à 12" ou moins de ton unité et dans la distance maximale ; ce sont les cibles de charge jusqu\'à la fin du mouvement.',
     '- Pendant : chaque figurine doit finir plus près d\'une ou plusieurs cibles de charge ; chaque figurine qui peut finir à 1" ou moins d\'une cible de charge doit le faire ; chaque figurine qui peut finir engagée avec une cible de charge doit le faire.',
-    '- Après : l\'unité doit être engagée avec toutes les cibles de charge et avec aucune unité ennemie qui n\'en est pas une. Jusqu\'à la fin du tour, chaque figurine de l\'unité a Combat en Premier (24.13).',
+    '- Après : l\'unité doit être engagée avec toutes les cibles de charge et avec aucune unité ennemie qui n\'en est pas une. Jusqu\'à la fin du tour, chaque figurine de l\'unité a Frappe en Premier (24.13).',
     '! Exemple avec un jet de 7" : une unité à 7" ou moins peut être choisie comme cible, mais la charge échoue si un décor empêche de finir engagé. Une unité à plus de 7" ne peut pas être choisie, même si le chargeur pourrait finir à 2" d\'elle.' ] }
 ] },
 { n: '12', g: 'Le round de bataille', t: 'Phase de Combat', s: [
@@ -284,14 +284,14 @@ RULES11.push(
   { n: '12.04', t: 'Étape de combat', p: [
     '- Une unité est éligible pour combattre si elle n\'a pas encore été choisie ce tour ET qu\'elle est engagée (ou l\'était au début de l\'étape) OU a fait une charge ce tour.',
     '- Répéter jusqu\'à ce que toutes les unités éligibles aient combattu :',
-    '- 1. Combats en Combat en Premier : en commençant par le joueur actif, les joueurs choisissent à tour de rôle une unité amie Combat en Premier éligible. Si aucun ne peut, on passe aux combats restants (le joueur actif choisit en premier). Si le joueur actif n\'en a pas mais l\'adversaire oui, c\'est l\'adversaire qui choisit.',
+    '- 1. Combats en Frappe en Premier : en commençant par le joueur actif, les joueurs choisissent à tour de rôle une unité amie Frappe en Premier éligible. Si aucun ne peut, on passe aux combats restants (le joueur actif choisit en premier). Si le joueur actif n\'en a pas mais l\'adversaire oui, c\'est l\'adversaire qui choisit.',
     '- 2. Combats restants : en commençant par le joueur qui arrive à cette étape, les joueurs choisissent à tour de rôle une unité amie éligible. S\'il n\'y en a plus, l\'étape se termine ; si un seul joueur en a, l\'autre ne choisit pas.',
-    '- Après un combat des combats restants, si une unité Combat en Premier est devenue éligible, on retourne à l\'étape Combat en Premier.',
+    '- Après un combat des combats restants, si une unité Frappe en Premier est devenue éligible, on retourne à l\'étape Frappe en Premier.',
     '! Changer la distance d\'une mise au contact ou consolidation ne change pas la distance aux cibles. Les règles qui permettent de se mettre au contact ou de consolider « plus loin » s\'utilisent dans l\'étape correspondante. Si une règle fixe la distance à 6", cela change aussi la distance maximale.' ] },
   { n: '12.05', t: 'Quand une unité est choisie pour combattre', p: [
     '- Choisis un type de combat que l\'unité peut faire :',
     '- Combat normal : éligible si l\'unité est engagée ; elle combat selon « Effectuer des attaques » (04).',
-    '- Attaque de débordement (12.06, Overrun) : éligible si l\'unité est non engagée, ou l\'était au début de l\'étape mais est devenue engagée pendant la phase. Elle fait une mise au contact supplémentaire, puis combat. Ses figurines peuvent être déplacées de sorte que des unités ennemies jusque-là non engagées deviennent engagées ; elles deviennent éligibles pour combattre cette phase (et peuvent combattre ensuite si elles ont Combat en Premier).' ] },
+    '- Attaque de débordement (12.06, Overrun) : éligible si l\'unité est non engagée, ou l\'était au début de l\'étape mais est devenue engagée pendant la phase. Elle fait une mise au contact supplémentaire, puis combat. Ses figurines peuvent être déplacées de sorte que des unités ennemies jusque-là non engagées deviennent engagées ; elles deviennent éligibles pour combattre cette phase (et peuvent combattre ensuite si elles ont Frappe en Premier).' ] },
   { n: '12.08', t: 'Mouvement de consolidation', p: [
     '- Étape 4 : les deux joueurs font des consolidations avec les unités éligibles de leur choix ; le joueur actif d\'abord. Une seule par unité.',
     '- Distance maximale : 3". Éligible : phase de Combat et l\'unité était éligible pour combattre cette phase.',
@@ -366,7 +366,7 @@ RULES11.push(
   { n: '15.03', t: 'Défi Épique — 1 PC', p: [
     '- QUAND : phase de Combat, juste après qu\'une unité PERSONNAGE amie est choisie pour combattre. CIBLE : cette unité.',
     '- EFFET : choisis une figurine PERSONNAGE de l\'unité ; jusqu\'à la fin de la phase, ses armes de mêlée ont [PRÉCISION].' ] },
-  { n: '15.04', t: 'Bravoure Insensée — 1 PC', p: [
+  { n: '15.04', t: 'Courage Insensé — 1 PC', p: [
     '- QUAND : étape de Choc de Bataille de ta phase de Commandement, juste avant un jet de Choc de Bataille pour une unité amie.',
     '- EFFET : ce jet réussit automatiquement. RESTRICTION : une seule fois par bataille.' ] },
   { n: '15.05', t: 'Explosifs — 1 PC', p: [
@@ -375,13 +375,13 @@ RULES11.push(
   { n: '15.06', t: 'Impact Écrasant — 1 PC', p: [
     '- QUAND : ta phase de Charge, juste après qu\'une unité MONSTRE/VÉHICULE amie termine un mouvement de charge. CIBLE : cette unité.',
     '- EFFET : choisis une unité ennemie engagée avec la tienne, et une figurine de ton unité engagée avec elle. Lance autant de D6 que son Endurance : chaque 1 inflige 1 blessure mortelle à ton unité ; chaque 5+ en inflige 1 à l\'unité ennemie (6 maximum par unité).' ] },
-  { n: '15.07', t: 'Insertion Rapide — 1 PC', p: [
+  { n: '15.07', t: 'Arrivée Précipitée — 1 PC', p: [
     '- QUAND : fin de la phase de Mouvement adverse. CIBLE : une unité amie en réserves stratégiques (hors AÉRONEF).',
     '- EFFET : elle fait un mouvement d\'Insertion (20.04). RESTRICTION : impossible au premier round.' ] },
-  { n: '15.08', t: 'Tir d\'Alerte — 1 PC', p: [
+  { n: '15.08', t: 'État d\'Alerte — 1 PC', p: [
     '- QUAND : fin de la phase de Mouvement adverse. CIBLE : une unité amie non engagée (hors TITANESQUE).',
     '- EFFET : elle tire en tir instinctif (15.09) : une seule unité ennemie visible à 24", touche seulement sur 6 non modifié, pas de relance.' ] },
-  { n: '15.10', t: 'Écran de Fumée — 1 PC', p: [
+  { n: '15.10', t: 'Fumigènes — 1 PC', p: [
     '- QUAND : début de la phase de Tir adverse. CIBLE : une unité amie FUMIGÈNES.',
     '- EFFET : jusqu\'à la fin de la phase, une cible bénéficie du couvert (13.08) contre les attaques si c\'est l\'unité FUMIGÈNES, ou si elle n\'est pas entièrement visible de l\'attaquant à cause de figurines FUMIGÈNES.' ] },
   { n: '15.11', t: 'Intervention Héroïque — 1 PC', p: [
@@ -391,7 +391,7 @@ RULES11.push(
     '- Dans la mêlée (+1 PC) : si le jet de charge (modifié) dépasse 6, il devient 6 ; tu peux choisir toute unité ennemie à 6" ou moins et dans la distance maximale.' ] },
   { n: '15.12', t: 'Contre-offensive — 2 PC', p: [
     '- QUAND : étape de combat de la phase de Combat adverse, juste après qu\'une unité ennemie a résolu ses attaques. CIBLE : une unité amie éligible pour combattre.',
-    '- EFFET : jusqu\'à la fin de la phase, elle a Combat en Premier et doit être la prochaine unité que tu choisis pour combattre (12.04).' ] }
+    '- EFFET : jusqu\'à la fin de la phase, elle a Frappe en Premier et doit être la prochaine unité que tu choisis pour combattre (12.04).' ] }
 ] },
 { n: '16', g: 'Champ de bataille et tactique', t: 'Actions', s: [
   { n: '16.01', t: 'Effectuer une action', p: [
@@ -518,13 +518,13 @@ RULES11.push(
     '- [COMBAT RAPPROCHÉ] : l\'unité peut tirer en tir en combat rapproché (10.06). Au tir normal, chaque figurine non MONSTRE/VÉHICULE choisit soit ses armes [COMBAT RAPPROCHÉ], soit ses autres armes à distance.',
     '- [PISTOLET] : identique à [COMBAT RAPPROCHÉ].',
     '- [BLESSURES DÉVASTATRICES] : une blessure critique met fin à la séquence de cette attaque et inflige des blessures mortelles égales aux Dégâts de l\'arme, après les dégâts normaux. Chaque blessure critique ne peut détruire qu\'une figurine ; les blessures mortelles en excès sont perdues.',
-    '- [DANGEREUX] : après que l\'unité a tiré ou combattu, fais un jet de danger (06.03) pour chaque arme [DANGEREUX] choisie.',
+    '- [À RISQUE] : après que l\'unité a tiré ou combattu, fais un jet de danger (06.03) pour chaque arme [À RISQUE] choisie.',
     '- [LOURD] : +1 à la touche si l\'unité est non engagée, n\'a pas été posée ce tour et qu\'aucune figurine n\'a bougé de plus de 3" ce tour.',
     '- [IGNORE LE COUVERT] : la cible ne bénéficie pas du couvert contre cette attaque.' ] },
   { n: '24.02', t: 'Aptitudes d\'arme (2/2)', p: [
     '- [TIR INDIRECT] : l\'unité peut tirer en tir indirect (10.07).',
     '- [LANCE] : +1 à la blessure si l\'unité de la figurine a fait un mouvement de charge ce tour.',
-    '- [TOUCHES LÉTALES] : sur une touche critique, tu peux blesser automatiquement au lieu de lancer pour blesser.',
+    '- [TOUCHES FATALES] : sur une touche critique, tu peux blesser automatiquement au lieu de lancer pour blesser.',
     '- [MELTA X] : si la cible est à demi-portée, ajoute X aux Dégâts de l\'arme jusqu\'à la résolution de ces attaques.',
     '- [UN SEUL TIR] : utilisable une seule fois par bataille. Les armes à un seul tir déjà utilisées d\'une figurine qui revient restent inutilisables.',
     '- [PRÉCISION] : si la cible contient un PERSONNAGE visible, le joueur actif peut faire de son groupe d\'attribution le groupe courant, jusqu\'à sa destruction ou la fin de la résolution des attaques.',
@@ -534,20 +534,20 @@ RULES11.push(
     '- [TORRENT] : les attaques de cette arme touchent automatiquement.',
     '- [JUMELÉ] : tu peux relancer le jet de blessure.' ] },
   { n: '24.03', t: 'Aptitudes d\'unité (1/2)', p: [
-    '- Fin Mortelle X (24.08) : quand une figurine avec cette aptitude est détruite, une fois que les unités embarquées ont fait leur débarquement d\'urgence, lance un D6 ; sur 6, chaque unité à 6" ou moins subit un nombre de blessures mortelles égal à X (si X est aléatoire, on lance séparément pour chaque unité).',
+    '- Destruction Fatale X (24.08) : quand une figurine avec cette aptitude est détruite, une fois que les unités embarquées ont fait leur débarquement d\'urgence, lance un D6 ; sur 6, chaque unité à 6" ou moins subit un nombre de blessures mortelles égal à X (si X est aléatoire, on lance séparément pour chaque unité).',
     '- Frappe en Profondeur (24.09) : à chaque Insertion, si toutes les figurines de l\'unité l\'ont, elle peut être posée n\'importe où sur le champ de bataille à plus de 8" horizontalement de toutes les unités ennemies, même dans la zone de déploiement adverse.',
-    '- Ignore la Douleur X+ (24.12) : chaque fois qu\'une figurine avec cette aptitude perdrait un PV, lance un D6 ; sur X+, ce PV n\'est pas perdu.',
-    '- Combat en Premier (24.13) : tant que toutes les figurines de l\'unité l\'ont, c\'est une unité Combat en Premier (étape Combats en Combat en Premier, 12.04).',
-    '- Plateforme de Tir X (24.14) : dans ta phase de Tir, chaque fois que ce TRANSPORT est choisi pour tirer, si des unités sont embarquées : choisis jusqu\'à X figurines embarquées (dont l\'unité n\'a pas déjà été choisie pour tirer), puis une arme à distance de chacune (hors [UN SEUL TIR]) ; jusqu\'à la fin de ses attaques, le TRANSPORT a ces armes en plus des siennes ; jusqu\'à la fin du tour, les unités embarquées ne peuvent pas tirer.',
+    '- Insensible à la Douleur X+ (24.12) : chaque fois qu\'une figurine avec cette aptitude perdrait un PV, lance un D6 ; sur X+, ce PV n\'est pas perdu.',
+    '- Frappe en Premier (24.13) : tant que toutes les figurines de l\'unité l\'ont, c\'est une unité Frappe en Premier (étape Combats en Frappe en Premier, 12.04).',
+    '- Pont de Tir X (24.14) : dans ta phase de Tir, chaque fois que ce TRANSPORT est choisi pour tirer, si des unités sont embarquées : choisis jusqu\'à X figurines embarquées (dont l\'unité n\'a pas déjà été choisie pour tirer), puis une arme à distance de chacune (hors [UN SEUL TIR]) ; jusqu\'à la fin de ses attaques, le TRANSPORT a ces armes en plus des siennes ; jusqu\'à la fin du tour, les unités embarquées ne peuvent pas tirer.',
     '- Vol Stationnaire (24.17) : quand l\'unité prend son envol (21.03), ne retire pas 2" à la distance maximale.',
     '- Infiltrateurs (24.20) : au déploiement, si toutes les figurines l\'ont, l\'unité peut être posée n\'importe où à plus de 8" horizontalement de la zone de déploiement adverse et de toutes les unités ennemies.' ] },
   { n: '24.04', t: 'Aptitudes d\'unité (2/2)', p: [
     '- Meneur (24.22) / Soutien (24.34) : avant la bataille, à l\'étape « Muster Armies », pour chaque unité meneur et soutien, choisis une unité de protection amie qu\'elle peut mener ; elles forment une unité rattachée (19). Sauf indication contraire, une unité de protection a au plus un meneur et un soutien.',
     '- Agent Solitaire (24.24) : sauf si l\'unité fait partie d\'une unité rattachée, elle n\'est visible des figurines ennemies qu\'à 12" ou moins (ou X" pour « Agent Solitaire X" »), et ne peut être ciblée par des armes [TIR INDIRECT] que si la figurine attaquante est dans cette portée.',
-    '- Éclaireurs X" (24.31) : à l\'étape « Résoudre les aptitudes d\'avant-bataille », si toutes les figurines l\'ont, l\'unité peut soit être posée en réserves stratégiques n\'importe où entièrement dans ta zone de déploiement, soit (si elle est entièrement dans ta zone de déploiement) faire un mouvement d\'Éclaireurs de X" au plus (à plus de 8" horizontalement des ennemis). Un TRANSPORT DÉDIÉ dont toutes les figurines embarquées ont Éclaireurs peut aussi faire ce mouvement.',
-    '- Furtivité (24.33) : si toutes les figurines de l\'unité l\'ont, chaque attaque à distance qui la cible lui donne le bénéfice du couvert (13.08).',
+    '- Éclaireurs X" (24.31) : à l\'étape « Résoudre les aptitudes d\'avant-bataille », si toutes les figurines l\'ont, l\'unité peut soit être posée en réserves stratégiques n\'importe où entièrement dans ta zone de déploiement, soit (si elle est entièrement dans ta zone de déploiement) faire un mouvement d\'Éclaireurs de X" au plus (à plus de 8" horizontalement des ennemis). Un TRANSPORT ASSIGNÉ dont toutes les figurines embarquées ont Éclaireurs peut aussi faire ce mouvement.',
+    '- Discrétion (24.33) : si toutes les figurines de l\'unité l\'ont, chaque attaque à distance qui la cible lui donne le bénéfice du couvert (13.08).',
     '- Super-lourd Marcheur (24.35) : à chaque mouvement normal, Avance ou Retraite : ses figurines peuvent traverser les figurines (MONSTRE/VÉHICULE comprises, TITANESQUE exclues) et traverser horizontalement les sections de décor de 4" ou moins ; avant de bouger, tu peux donner le mot-clé MOBILE à toutes ses figurines jusqu\'à la fin du mouvement ; si tu le fais, lance un D6 à la fin du mouvement : sur 1, l\'unité est en Choc de Bataille.',
     '- Endommagé X (24.39) : tant que les PV restants d\'une figurine sont égaux ou inférieurs à X, elle est endommagée : ses attaques subissent -1 à la touche.',
-    '- Attaques Supplémentaires : en mêlée, ces figurines attaquent avec toutes leurs armes Attaques Supplémentaires plus une autre arme de mêlée.' ] }
+    '- Attaques Bonus : en mêlée, ces figurines attaquent avec toutes leurs armes Attaques Bonus plus une autre arme de mêlée.' ] }
 ] }
 );

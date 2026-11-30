@@ -10,7 +10,7 @@ test('structure racine et armée', () => {
   assert.equal(R.data.format, 'noobhammer-tts'); assert.equal(R.data.version, 1); assert.equal(R.data.edition, '11e');
   assert.deepEqual(Object.keys(R.data.army), ['name', 'faction', 'subfaction', 'detachment', 'points', 'pointsLimit']);
   assert.equal(R.data.army.pointsLimit, 2000); assert.equal(R.data.army.points, R.data.units.reduce((s, u) => s + u.points, 0));
-  assert.equal(R.data.army.detachment, "Force d'Intervention Gladius");
+  assert.equal(R.data.army.detachment, "Force opérationnelle Gladius");
 });
 test('JSON minifié, sans retour à la ligne structurel ni null', () => {
   assert.ok(!/\n/.test(R.json.replace(/\\n/g, ''))); assert.equal(JSON.parse(R.json).units.length, R.data.units.length); assert.ok(!/null/.test(R.json));

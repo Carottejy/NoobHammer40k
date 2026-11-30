@@ -105,7 +105,7 @@
     const kw = TARGET_KEYWORDS.map(([k]) => k).filter((k) => Engine.hasKw(kws, k)).concat(kws.map(normT));
     let fnp = parseInt(b.fnp, 10) || 0;
     (ee.abilities || []).forEach((x) => { const m = normT(x.name).match(/insensible a la douleur\s*(\d)/); if (m && (!fnp || +m[1] < fnp)) fnp = +m[1]; });
-    const stealth = (ee.abilities || []).some((x) => /^furtivite/.test(normT(x.name)));
+    const stealth = (ee.abilities || []).some((x) => /^(?:furtivite|discretion)/.test(normT(x.name)));
     const t = { T: parseInt(b.T, 10) || 0, sv: b.sv || '', inv: parseInt(b.inv, 10) || 0, fnp, stealth, W: single ? curHp(b) : (parseInt(b.W, 10) || 1), models: Math.max(1, ee.nowModels), kw: [...new Set(kw)] };
     if (ee.leaders.length) {
       /* aptitudes des meneurs/appuis accordant une protection à toute l'unité */
@@ -1092,7 +1092,7 @@
       <textarea id="u_weapons" placeholder="Fusil bolter | 24 | 2 | 3+ | 4 | -1 | 1 | Assault, Heavy&#10;Épée énergétique | Mêlée | 4 | 3+ | 5 | -2 | 1 | ">${esc(weaponsToText(u.weapons))}</textarea>
       <p class="muted">Format : nom | portée (ou « Mêlée ») | A | CT/CC | F | PA | D | capacités. Capacités reconnues (FR ou EN) : Tir rapide X, Touches soutenues X, Coups fatals, Blessures dévastatrices, Anti-… X+, Fusion X, Jumelé, Torrent, Explosion, Lourde, Assaut, Pistolet, Lance, Ignore le couvert, Tir indirect, Précision, Dangereux…</p>
       <label>Règles de l'unité (une par ligne)</label>
-      <textarea id="u_abilities" placeholder="Furtivité | def | Bénéficie du couvert hors terrain&#10;Bouclier | def | Invulnérable 4+">${esc(abilitiesToText(u.abilities))}</textarea>
+      <textarea id="u_abilities" placeholder="Discrétion | def | Bénéficie du couvert hors terrain&#10;Bouclier | def | Invulnérable 4+">${esc(abilitiesToText(u.abilities))}</textarea>
       <p class="muted">Format : nom | phases | texte. Phases : cmd, mvt, tir, charge, combat, def (quand elle est attaquée), all.</p>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="saveUnit">Enregistrer</button><button class="btn ghost" data-act="cancelUnit">Annuler</button><button class="btn ghost" data-act="dupUnit">Dupliquer</button><button class="btn danger" data-act="delUnit">Supprimer</button></div></div>`;
   }
@@ -1836,7 +1836,7 @@
     const out = [];
     f.units.forEach((d) => {
       if (!d.pc || !chOkUnit(d, o.ch, o.fac)) return;
-      const r = Wahap.norm(d.role); if (/fortification|transport dedie/.test(r)) return;
+      const r = Wahap.norm(d.role); if (/fortification|transport (?:dedie|assigne)/.test(r)) return;
       const air = /aeronef/.test(r); if (air && o.air !== 'oui') return;
       const epic = /heros epique/.test(r); if (epic && o.epic === 'non') return;
       if (!aSizes(d, 1).length) return;
@@ -2049,7 +2049,7 @@
       at: `Cible prioritaire : véhicules et monstres ennemis. ${rw[0] ? 'Arme clé : ' + wdesc(rw[0]) + '.' : ''} Tire dès le tour 1 depuis un couvert et reste hors de portée de charge.`,
       ai: `Nettoie les unités d'infanterie nombreuses et les unités qui tiennent un objectif. ${rw[0] ? 'Arme clé : ' + wdesc(rw[0]) + '.' : ''} Avance avec le milieu de table pour couvrir les objectifs.`,
       tir: `Appuie le reste de l'armée en tirant sur la menace la plus proche. ${rw[0] ? 'Arme clé : ' + wdesc(rw[0]) + '.' : ''} Reste à couvert (le couvert coûte −1 à la touche à l'adversaire).`,
-      cac: `Avance à couvert, puis charge au tour 2 (une unité qui a Avancé ne peut pas charger) : après une charge elle a Combat en Premier. ${mw[0] ? 'Arme clé : ' + wdesc(mw[0]) + '.' : ''} Vise des unités déjà affaiblies par ton tir.`,
+      cac: `Avance à couvert, puis charge au tour 2 (une unité qui a Avancé ne peut pas charger) : après une charge elle a Frappe en Premier. ${mw[0] ? 'Arme clé : ' + wdesc(mw[0]) + '.' : ''} Vise des unités déjà affaiblies par ton tir.`,
       tank: `Avance en tête pour absorber les tirs adverses et protéger les unités derrière elle ; sa résistance (${aNum(m.W)} PV, E${aNum(m.T)}, sauvegarde ${m.Sv || '?'}) lui permet de tenir un objectif central.`,
       poly: `Unité de remplissage : adapte-la à la situation (tir ou mêlée selon la cible) et garde-la près d'un objectif.`,
       lead: host ? `Rejoint ${host.c.d.name ? T0(host.c.d.name) : 'son escouade'} pour la faire profiter de ses aptitudes${(d.abilities || []).length ? ' (' + (d.abilities || []).filter((a) => a.type !== 'Core' && a.type !== 'Faction').slice(0, 2).map((a) => T0(a.name)).join(', ') + ')' : ''}. Reste dans l'unité : seul, il serait une cible facile.` : `Sans escouade à rejoindre dans cette liste : garde-le derrière tes lignes et utilise ses aptitudes (${(d.abilities || []).slice(0, 2).map((a) => T0(a.name)).join(', ') || 'voir la fiche'}) en soutien.`
@@ -2204,7 +2204,7 @@
   function viewRules() {
     const R = rulesSrc();
     if (S.lang === 'en') return `${hd('Rules')}${rulesSeg()}<div class="card"><input type="search" id="rq" placeholder="Search a rule: cover, charge, Hazardous, coherency…" value="${esc(RS.q)}" autocomplete="off"></div><div id="rres">${rulesResults()}</div>`;
-    return `${hd('Règles')}${rulesSeg()}<div class="card"><input type="search" id="rq" placeholder="Chercher une règle : couvert, charge, Dangereux, cohésion…" value="${esc(RS.q)}" autocomplete="off"></div><div id="rres">${rulesResults()}</div>`;
+    return `${hd('Règles')}${rulesSeg()}<div class="card"><input type="search" id="rq" placeholder="Chercher une règle : couvert, charge, À risque, cohésion…" value="${esc(RS.q)}" autocomplete="off"></div><div id="rres">${rulesResults()}</div>`;
   }
 
   /* ----- Export Tabletop Simulator (tts-export.js) ----- */
@@ -2599,7 +2599,7 @@
     CALC.armyId = c.id; const keep = CALC.enemy; calcFresh(); CALC.enemy = keep; CALC.open = !CALC.enemy;
   }
   function calcSetEnemy(e) { if (e) { const c = cdeep(e); delete c.live; c.id = uid(); CALC.enemy = c; } else CALC.enemy = null; if (!CALC.play) calcFresh(); CALC.play.targetUnitId = null; }
-  const CALC_DEF = { AC: 'Garde Custodian', AE: 'Gardiens Défenseurs', AM: 'Troupes de Choc Cadiennes', AS: 'Escouade de Soeurs de Bataille', AdM: 'Rangers Skitarii', AoI: 'Breachers de la Marine Impériale', CD: 'Sanguinaires', CSM: 'Légionnaires', DG: 'Plague Marines', DRU: 'Guerriers Kabalites', EC: 'Infracteurs', GC: 'Hybrides Neophytes', GK: 'Escouade d\'Assaut', LoV: 'Guerriers Âtrekogs', NEC: 'Guerriers Nécrons', ORK: 'Boyz', QT: 'Bande de Cultistes', SM: 'Escouade Intercessor', TAU: 'Équipe D\'attaque', TS: 'Marines Rubricae', TYR: 'Termagants', WE: 'Berzerks de Khorne' };
+  const CALC_DEF = { AC: 'Garde Custodian', AE: 'Gardiens Défenseurs', AM: 'Troupes de Choc Cadiennes', AS: 'Escouade de Soeurs de Bataille', AdM: 'Rangers Skitarii', AoI: 'Breachers de la Marine Impériale', CD: 'Sanguinaires', CSM: 'Légionnaires', DG: 'Plague Marines', DRU: 'Guerriers Kabalites', EC: 'Infracteurs', GC: 'Hybrides Neophytes', GK: 'Escouade d\'Assaut', LoV: 'Guerriers Âtrekogs', NEC: 'Guerriers Nécrons', ORK: 'Boyz', QT: 'Bande de Cultistes', SM: 'Escouade d\'Intercessors', TAU: 'Équipe D\'attaque', TS: 'Marines Rubricae', TYR: 'Termagants', WE: 'Berzerks de Khorne' };
   const calcPpm = (x) => { const t = x.pc && x.pc.t && x.pc.t[0] && x.pc.t[0][1] && x.pc.t[0][1][0]; return t ? t[1] / t[0] : 999; };
   function calcBasicDs(f, v) {
     const own = f.units.filter((x) => x.fac === v); const cheap = (a) => a.slice().sort((x, y) => calcPpm(x) - calcPpm(y))[0];
@@ -3337,16 +3337,16 @@
 
   /* ----- Raccourcis vers les règles : termes cliquables dans les textes (aptitudes, stratagèmes, missions…) ----- */
   const RL_TERMS = [
-    ['touches soutenues', '24.02'], ['touche soutenue', '24.02'], ['coups fatals', '24.02'], ['coup fatal', '24.02'], ['touches létales', '24.02'], ['touche létale', '24.02'],
+    ['touches soutenues', '24.02'], ['touche soutenue', '24.02'], ['coups fatals', '24.02'], ['coup fatal', '24.02'], ['touches létales', '24.02'], ['touches fatales', '24.02'], ['touche fatale', '24.02'], ['touche létale', '24.02'],
     ['blessures dévastatrices', '24.01'], ['blessure dévastatrice', '24.01'], ['précision', '24.02'], ['fusion', '24.02'], ['melta', '24.02'], ['torrent', '24.02'], ['jumelée', '24.02'], ['jumelé', '24.02'],
-    ['tir rapide', '24.02'], ['un seul tir', '24.02'], ['ignore le couvert', '24.01'], ['dangereux', '24.01'], ['explosion', '24.01'], ['tir indirect', '10.07'],
-    ['ignore la douleur', '24.03'], ['frappe en profondeur', '24.03'], ['infiltrateurs', '24.03'], ['combat en premier', '24.03'], ['fin mortelle', '24.03'], ['vol stationnaire', '24.03'], ['plateforme de tir', '24.03'],
-    ['éclaireurs', '24.04'], ['furtivité', '24.04'], ['agent solitaire', '24.04'], ['attaques supplémentaires', '24.04'],
+    ['tir rapide', '24.02'], ['un seul tir', '24.02'], ['ignore le couvert', '24.01'], ['dangereux', '24.01'], ['à risque', '24.01'], ['explosion', '24.01'], ['tir indirect', '10.07'],
+    ['ignore la douleur', '24.03'], ['insensible à la douleur', '24.03'], ['frappe en profondeur', '24.03'], ['infiltrateurs', '24.03'], ['combat en premier', '24.03'], ['frappe en premier', '24.03'], ['fin mortelle', '24.03'], ['destruction fatale', '24.03'], ['vol stationnaire', '24.03'], ['plateforme de tir', '24.03'], ['pont de tir', '24.03'],
+    ['éclaireurs', '24.04'], ['furtivité', '24.04'], ['discrétion', '24.04'], ['agent solitaire', '24.04'], ['attaques supplémentaires', '24.04'], ['attaques bonus', '24.04'],
     ['bénéfice du couvert', '13.08'], ['le couvert', '13.08'], ['blessures mortelles', '06.02'], ['blessure mortelle', '06.02'], ['jet de danger', '06.03'], ['jets de danger', '06.03'],
     ['cohésion', '03.03'], ['jet de commandement', '01.06'], ['jet de choc de bataille', '01.07'], ['réserves stratégiques', '20.01'], ['mouvement d\'insertion', '20.04'], ['insertion', '20.04'],
     ['débarquement d\'urgence', '18.05'], ['mouvement de charge', '11.04'], ['mouvement de consolidation', '12.08'], ['mouvement d\'élan', '21.02'], ['retraite', '09.07'], ['tir d\'assaut', '10.05'],
     ['tir en combat rapproché', '10.06'], ['niveau de contrôle', '14.02'], ['objectif sécurisé', '14.03'], ['objectifs sécurisés', '14.03'], ['tir plongeant', '22.05'], ['unité rattachée', '19.01'], ['unités rattachées', '19.01'],
-    ['tir d\'alerte', '15.08'], ['écran de fumée', '15.10'], ['relance de commandement', '15.02'], ['défi épique', '15.03'], ['bravoure insensée', '15.04'], ['impact écrasant', '15.06'], ['insertion rapide', '15.07'],
+    ['état d\'alerte', '15.08'], ['fumigènes', '15.10'], ['relance de commandement', '15.02'], ['défi épique', '15.03'], ['courage insensé', '15.04'], ['impact écrasant', '15.06'], ['arrivée précipitée', '15.07'],
     ['intervention héroïque', '15.11'], ['contre-offensive', '15.12'], ['obscurcissant', '13.10'], ['aptitudes d\'aura', '22.01']
   ];
   const rlNorm = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’]/g, "'");

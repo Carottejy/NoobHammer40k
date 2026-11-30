@@ -153,7 +153,7 @@ const Engine = (() => {
       if (!melee && s.elevated) hitMods.push({ label: 'Tir plongeant (≥ 3″ plus haut)', v: +1 });
       const cover = !melee && (t.inCover || t.stealth || m.forceCover);
       if (cover) {
-        if (ab.ignoresCover || m.noCover) addNote('Ignore le couvert : le malus −1 CT du couvert (et de Furtivité) ne s\'applique pas.');
+        if (ab.ignoresCover || m.noCover) addNote('Ignore le couvert : le malus −1 CT du couvert (et de Discrétion) ne s\'applique pas.');
         else hitMods.push({ label: t.inCover ? 'Cible à couvert' : t.stealth ? 'Cible Furtive (= couvert)' : 'Couvert accordé à la cible (règle)', v: -1 });
       }
       if (ab.indirectFire && !melee) hitMods.push({ label: 'Tir indirect', v: -1 });
@@ -271,9 +271,9 @@ const Engine = (() => {
     const W = +t.W || 0;
     const effD = W ? Math.min(dAvg, W) : dAvg;
     const dmgSteps = [`Dégâts par blessure non sauvegardée : ${dText}`];
-    if (fnp) dmgSteps.push(`Ignorer la douleur ${fnp}+ : l'adversaire jette 1 dé par PV perdu (réussite = PV ignoré).`);
+    if (fnp) dmgSteps.push(`Insensible à la douleur ${fnp}+ : l'adversaire jette 1 dé par PV perdu (réussite = PV ignoré).`);
     if (dev) dmgSteps.push('Les blessures mortelles ne débordent pas sur les autres figurines au-delà du modèle ciblé (règle de base) — vérifie le cas échéant.');
-    res.steps.push({ id: 'damage', title: 'Dégâts', main: dText, sub: fnp ? `Ignorer la douleur ${fnp}+` : '', mods: [], details: dmgSteps });
+    res.steps.push({ id: 'damage', title: 'Dégâts', main: dText, sub: fnp ? `Insensible à la douleur ${fnp}+` : '', mods: [], details: dmgSteps });
 
     /* — Espérance — */
     let woundsDealt = (unsaved + critWounds) * (1 - pFnp);
@@ -334,8 +334,8 @@ const Engine = (() => {
         bd.push([`Sauvegarde ${r.fS > 6 ? 'impossible' : r.fS + '+'}${r.uInv ? ' (invulnérable)' : ''}`, '−' + f1(r.xn * r.ps) + ' sauvegardées']);
         bd.push(['Non sauvegardées' + (dev ? ' + mortelles' : ''), f1(r.un1 + r.xm)]);
         bd.push(['Dégâts par blessure (plafonné aux PV)', f1(Math.min(dAvg, r.Wg))]);
-        bd.push(['Dégâts avant Ignorer la douleur', f1(r.raw)]);
-        if (r.f) bd.push([`Ignorer la douleur ${r.f}+ (ignore ${Math.round(r.pf * 100)} %)`, '−' + f1(r.raw * r.pf)]);
+        bd.push(['Dégâts avant Insensible à la douleur', f1(r.raw)]);
+        if (r.f) bd.push([`Insensible à la douleur ${r.f}+ (ignore ${Math.round(r.pf * 100)} %)`, '−' + f1(r.raw * r.pf)]);
         bd.push(['PV perdus / figurines tuées', `${f1(r.pv)} / ${f1(r.kill)}` + (r.full ? ' (groupe détruit)' : '')]);
       });
       if (grp.left > 0.005) bd.push(['Blessures en excès (toute la cible détruite)', f1(grp.left)]);
@@ -345,19 +345,19 @@ const Engine = (() => {
       bd.push(['Non sauvegardées', f1(unsaved)]);
       if (dev) bd.push(['Blessures mortelles + non sauvegardées', f1(unsaved + critWounds)]);
       bd.push(['Dégâts par blessure', f1(dAvg) + (W && dAvg > W ? ` (plafonné à ${W} sur les blessures normales)` : '')]);
-      bd.push(['Dégâts avant Ignorer la douleur', f1(rawDmg)]);
-      if (fnp) bd.push([`Ignorer la douleur ${fnp}+ (ignore ${Math.round(pFnp * 100)} %)`, '−' + f1(rawDmg * pFnp)]);
+      bd.push(['Dégâts avant Insensible à la douleur', f1(rawDmg)]);
+      if (fnp) bd.push([`Insensible à la douleur ${fnp}+ (ignore ${Math.round(pFnp * 100)} %)`, '−' + f1(rawDmg * pFnp)]);
       bd.push(['PV perdus (espérance)', f1(dmgTotal)]);
     }
     res.expected.detail = bd;
 
     /* — Notes de capacités — */
     if (ab.blast) addNote('Déflagration : le calcul automatique ajoute 1 attaque par tranche de 5 figurines ciblées (règle de la 10e). Vérifie la valeur exacte de la règle 11e.');
-    if (ab.hazardous) addNote('Dangereux : après avoir tiré/combattu, teste une arme Dangereux (1 sur D6 = blessures mortelles pour toi).');
+    if (ab.hazardous) addNote('À risque : après avoir tiré/combattu, teste une arme À risque (1 sur D6 = blessures mortelles pour toi).');
     if (ab.precision) addNote('Précision : les touches critiques peuvent être allouées à un Personnage attaché.');
     if (ab.pistol) addNote('Pistolet : peut tirer en étant engagé (sur une unité engagée) mais pas avec d\'autres armes non-Pistolet.');
     if (ab.assault) addNote('Assaut : peut tirer après avoir Avancé.');
-    if (ab.extraAttacks) addNote('Attaques supplémentaires : s\'ajoute à tes autres armes, ne les remplace pas.');
+    if (ab.extraAttacks) addNote('Attaques bonus : s\'ajoute à tes autres armes, ne les remplace pas.');
     if (ab.indirectFire) addNote('Tir indirect : peut viser une cible non visible ; cible cachée = touche sur 6 non modifié seulement.');
     if (ab.psychic) addNote('Psychique : respecte les règles de Psychique (ex. Périls) si tu les utilises.');
     ab.other.forEach((o) => addNote(`Autre capacité : « ${o} » — vérifie son texte sur la fiche.`));

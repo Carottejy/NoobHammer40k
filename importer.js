@@ -248,7 +248,7 @@ const Importer = (() => {
     blocks.forEach((b) => { const s = jacc(name, b.name); if (s > bs) { bs = s; best = b; } });
     return bs >= 0.5 ? best : null;
   }
-  const AUTO_PHASE = { furtivite: ['def'], infiltrateurs: ['move'], 'frappe en profondeur': ['move'], 'eclaireurs': ['move'], 'combat en premier': ['fight'], 'tir indirect': ['shoot'] };
+  const AUTO_PHASE = { furtivite: ['def'], discretion: ['def'], 'frappe en premier': ['fight'], infiltrateurs: ['move'], 'frappe en profondeur': ['move'], 'eclaireurs': ['move'], 'combat en premier': ['fight'], 'tir indirect': ['shoot'] };
   function toUnit(uid, listUnit, p) {
     const u = { id: uid(), name: listUnit.name, models: listUnit.models || p?.models || '', pts: listUnit.pts, section: listUnit.section || '', options: listUnit.options || [], enhancement: listUnit.enhancement || '', weapons: [], abilities: [] };
     if (p) applyProfile(u, p);

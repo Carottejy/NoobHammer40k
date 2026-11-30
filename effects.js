@@ -130,8 +130,8 @@ const Effects = (() => {
   const sustAvg = (x) => { const m = String(x).toLowerCase().match(/^(\d*)d(\d+)(?:\+(\d+))?$/); return m ? (m[1] ? +m[1] : 1) * (+m[2] + 1) / 2 + (m[3] ? +m[3] : 0) : (parseInt(x, 10) || 0); };
 
   /* ---------- Filtres d'armes ---------- */
-  const WKEY = { 'blessures devastatrices': 'devastatingWounds', 'touches letales': 'lethalHits', 'touches soutenues': 'sustainedHits', 'combat rapproche': 'pistol', 'tir indirect': 'indirectFire', 'un seul tir': 'oneShot', 'one shot': 'oneShot', 'tir rapide': 'rapidFire', torrent: 'torrent', fusion: 'melta', melta: 'melta', psychiques: 'psychic', psychique: 'psychic', pistolet: 'pistol', lourd: 'heavy', assaut: 'assault', blast: 'blast', explosion: 'blast', deflagration: 'blast', precision: 'precision', lance: 'lance', jumele: 'twinLinked', dangereux: 'hazardous' };
-  const WLAB = { devastatingWounds: 'Blessures dévastatrices', lethalHits: 'Touches létales', sustainedHits: 'Touches soutenues', pistol: 'Combat rapproché', indirectFire: 'Tir indirect', oneShot: 'Un seul tir', rapidFire: 'Tir rapide', torrent: 'Torrent', melta: 'Fusion', psychic: 'Psychique', heavy: 'Lourd', assault: 'Assaut', blast: 'Explosion', precision: 'Précision', lance: 'Lance', twinLinked: 'Jumelé', hazardous: 'Dangereux' };
+  const WKEY = { 'blessures devastatrices': 'devastatingWounds', 'touches letales': 'lethalHits', 'touches fatales': 'lethalHits', 'touches soutenues': 'sustainedHits', 'combat rapproche': 'pistol', 'tir indirect': 'indirectFire', 'un seul tir': 'oneShot', 'one shot': 'oneShot', 'tir rapide': 'rapidFire', torrent: 'torrent', fusion: 'melta', melta: 'melta', psychiques: 'psychic', psychique: 'psychic', pistolet: 'pistol', lourd: 'heavy', assaut: 'assault', blast: 'blast', explosion: 'blast', deflagration: 'blast', precision: 'precision', lance: 'lance', jumele: 'twinLinked', dangereux: 'hazardous' };
+  const WLAB = { devastatingWounds: 'Blessures dévastatrices', lethalHits: 'Touches fatales', sustainedHits: 'Touches soutenues', pistol: 'Combat rapproché', indirectFire: 'Tir indirect', oneShot: 'Un seul tir', rapidFire: 'Tir rapide', torrent: 'Torrent', melta: 'Fusion', psychic: 'Psychique', heavy: 'Lourd', assault: 'Assaut', blast: 'Explosion', precision: 'Précision', lance: 'Lance', twinLinked: 'Jumelé', hazardous: 'Dangereux' };
   const WKRE = Object.keys(WKEY).sort((a, b) => b.length - a.length).join('|');
   const keysIn = (s) => { const out = []; for (const m of String(s).matchAll(new RegExp('\\b(' + WKRE + ')(?![a-z\\-])', 'g'))) out.push(WKEY[m[1]]); return [...new Set(out)]; };
   function weaponReqOf(t) {
@@ -477,7 +477,7 @@ const Effects = (() => {
   /* ---------- Libellés ---------- */
   const sg = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
   const ABIL = { assault: 'Assaut', ignoresCover: 'Ignore le couvert', pistol: 'Combat rapproché', heavy: 'Lourd', blast: 'Explosion' };
-  const TOKFR = { 'combat rapproche': 'Combat rapproché', precision: 'Précision', jumele: 'Jumelé', pistolet: 'Pistolet', dangereux: 'Dangereux', lourd: 'Lourd', lance: 'Lance', psychique: 'Psychique', torrent: 'Torrent', assaut: 'Assaut', blast: 'Explosion', explosion: 'Explosion', deflagration: 'Explosion', cleave: 'Fente', fente: 'Fente', 'tir indirect': 'Tir indirect', 'tir rapide': 'Tir rapide', melta: 'Fusion', fusion: 'Fusion', 'un seul tir': 'Un seul tir' };
+  const TOKFR = { 'combat rapproche': 'Combat rapproché', precision: 'Précision', jumele: 'Jumelé', pistolet: 'Pistolet', dangereux: 'À risque', 'a risque': 'À risque', lourd: 'Lourd', lance: 'Lance', psychique: 'Psychique', torrent: 'Torrent', assaut: 'Assaut', blast: 'Explosion', explosion: 'Explosion', deflagration: 'Explosion', cleave: 'Fente', fente: 'Fente', 'tir indirect': 'Tir indirect', 'tir rapide': 'Tir rapide', melta: 'Fusion', fusion: 'Fusion', 'un seul tir': 'Un seul tir' };
   const prettyTok = (k) => { const s = String(k).trim(); const m = s.match(/^([a-z' \-]+?)(?:\s+(\d.*))?$/); const base = m ? m[1].trim() : s; return (TOKFR[base] || cap(base)) + (m && m[2] ? ' ' + m[2] : ''); };
   function summarize(m) {
     const o = [];
@@ -485,7 +485,7 @@ const Effects = (() => {
     if (m.strength) o.push(sg(m.strength) + ' Force'); if (m.setA) o.push('Attaques = ' + m.setA); if (m.extraA) o.push(sg(m.extraA) + ' attaque(s)/fig.');
     if (m.apImp) o.push('PA ' + sg(m.apImp)); if (m.dmg) o.push(sg(m.dmg) + ' dégâts');
     if (m.rrHit) o.push(m.rrHit === 'ones' ? 'relance touches (1)' : 'relance touches'); if (m.rrWound) o.push(m.rrWound === 'ones' ? 'relance blessures (1)' : 'relance blessures');
-    if (m.rrDmg) o.push('relance dégâts'); if (m.lethal) o.push('Touches létales'); if (m.dev) o.push('Blessures dévastatrices');
+    if (m.rrDmg) o.push('relance dégâts'); if (m.lethal) o.push('Touches fatales'); if (m.dev) o.push('Blessures dévastatrices');
     if (m.sust) o.push('Touches soutenues ' + m.sust);
     (m.antis || (m.anti ? [m.anti] : [])).forEach((a) => { const neg = /^non-/.test(a.kw); o.push('Anti-' + (neg ? 'non-' : '') + kwFr(String(a.kw).replace(/^non-/, '')).toLowerCase() + ' ' + a.x + '+'); });
     if (m.noCover) o.push('cible sans couvert'); if (m.forceCover) o.push('cible à couvert');
