@@ -706,14 +706,9 @@
   }
 
   function enemyRow(e, u) {
-    const ro = liveEnemy('enemy'); const mx = maxModels(u), c = curModels(u), W = parseInt(u.W, 10) || 0, dead = !alive(u);
-    const bt = (act, v) => ro ? '' : `<button class="chip xs" data-act="${act}" data-who="enemy" data-id="${u.id}" data-val="${v}">${v < 0 ? '−' : '+'}</button>`;
-    const cnt = (lab, cur, max, act) => `<span class="cc">${bt(act, -1)}<b>${lab}${cur}/${max}</b>${bt(act, 1)}</span>`;
-    const role = roleOf(u);
+    const mx = maxModels(u), dead = !alive(u);
     const st = [u.pts ? esc(u.pts) + 'pt' : '', u.T ? 'E' + esc(u.T) : '', u.sv ? esc(u.sv) : ''].filter(Boolean).join(' ');
-    let h = `<div class="unit-item col${dead ? ' dead' : ''}"><div class="erow"><span class="nm">${dead ? '☠ ' : ''}${u.warlord ? '👑 ' : ''}${esc(u.name)}</span><span class="st">${st}</span>${cnt('', c, mx, 'models')}${mx === 1 && W > 1 && c > 0 ? cnt('PV ', curHp(u), W, 'hp') : ''}</div>`;
-    h += `<button class="btn small ghost" style="margin-top:6px" data-act="enemyUnitOpen" data-val="${u.id}">📖 Voir la fiche</button></div>`;
-    return h;
+    return `<div class="unit-item col${dead ? ' dead' : ''}" data-act="enemyUnitOpen" data-val="${u.id}" style="cursor:pointer"><div class="erow"><span class="nm">${dead ? '☠ ' : ''}${u.warlord ? '👑 ' : ''}${esc(u.name)}</span><span class="st">${st}</span><span class="cc"><b>× ${mx}</b></span></div></div>`;
   }
 
   /* ----- Armée adverse ----- */
@@ -761,13 +756,13 @@
   }
   function viewEnemy() {
     const e = S.enemy;
-    if (e && S.ui.enemyUnit) { const eu = e.units.find((x) => x.id === S.ui.enemyUnit); if (eu) return unitPage(e, eu, 'enemyUnitOpen', `<button class="btn small" style="margin-top:10px" data-act="aim" data-val="${eu.id}" data-go="1">🎯 Choisir comme cible</button>`); S.ui.enemyUnit = ''; }
+    if (e && S.ui.enemyUnit) { const eu = e.units.find((x) => x.id === S.ui.enemyUnit); if (eu) return unitPage(e, eu, 'enemyUnitOpen'); S.ui.enemyUnit = ''; }
     let h = '<h1>Armée adverse</h1>';
     if (!e) return h + (S.net.code && net.status !== 'off' ? '<div class="note">En attente de la liste de l\'adversaire (partie en ligne)…</div>' : '') + enemyImportCard();
-    h += `<div class="card">${e.live ? `<div class="note">🟢 En direct${e.nick ? ' avec <b>' + esc(e.nick) + '</b>' : ''} · PC adverses : <b>${e.cp == null ? '?' : e.cp}</b>. Sa liste, ses effectifs et ses stratagèmes se mettent à jour tout seuls ; il gère ses propres pertes.</div>` : ''}${enemyUsedHtml()}<div class="row sp"><h2 style="margin:0">${esc(e.name)}</h2>${e.live ? '' : '<button class="btn small danger" data-act="removeEnemy">Retirer</button>'}</div>
+    h += `<div class="card">${e.live ? `<div class="note">🟢 En direct${e.nick ? ' avec <b>' + esc(e.nick) + '</b>' : ''} · PC adverses : <b>${e.cp == null ? '?' : e.cp}</b>. Sa liste, ses effectifs et ses stratagèmes se mettent à jour tout seuls ; il gère ses propres pertes.</div>` : ''}${enemyUsedHtml()}<h2 style="margin:0">${esc(e.name)}</h2>
       ${(e.detachments || []).map((d) => `<div class="note">${esc(d)}</div>`).join('')}${e.total ? `<p class="muted">Total : ${e.total.points} pts${e.total.models ? ' · ' + e.total.models + ' figurines' : ''}</p>` : ''}
-      ${e.live ? '' : `<details><summary>Remplacer par un autre import</summary>${enemyImportCard()}</details>`}${S.ui.enemyMsg ? `<div class="note" style="white-space:pre-wrap">${esc(S.ui.enemyMsg)}</div>` : ''}</div>`;
-    h += `<div class="card"><div class="row sp"><h2 style="margin:0">Unités (${e.units.length})</h2>${liveEnemy('enemy') ? '' : '<button class="btn small ghost" data-act="resetModels" data-who="enemy">↺ Rétablir effectifs</button>'}</div>`;
+      ${S.ui.enemyMsg ? `<div class="note" style="white-space:pre-wrap">${esc(S.ui.enemyMsg)}</div>` : ''}</div>`;
+    h += `<div class="card"><h2 style="margin:0 0 6px">Unités (${e.units.length})</h2>`;
     e.units.forEach((u) => {
       h += enemyRow(e, u);
     });

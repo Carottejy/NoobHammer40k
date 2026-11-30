@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.64 — 2026-11-30
+- Armée adverse en bataille : clic sur une unité = fiche ; effectif initial seul ; boutons cible / PV / +− / Rétablir / Retirer / Remplacer supprimés
+
 ## 1.69.63 — 2026-11-30
 - « Refuser de Céder » : le -1 aux dégâts n'est plus appliqué à nos propres attaques ; réduction des dégâts subis par la figurine, appliquée à son groupe quand elle est dans l'unité ciblée
 
