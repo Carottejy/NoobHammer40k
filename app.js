@@ -383,12 +383,19 @@
     const weapons = (u.weapons || []).map((w, i) => ({ w, i })).filter((x) => (x.w.type === 'melee') === melee);
     let h = `<div class="card"><h2>${melee ? 'Corps à corps' : 'Tir'}</h2>`;
     if (!weapons.length) return h + `<p class="muted">Aucune arme ${melee ? 'de mêlée' : 'de tir'} enregistrée pour cette unité.</p></div>`;
-    if (!weapons.find((x) => x.i === S.play.weaponIdx)) S.play.weaponIdx = weapons[0].i;
-    if (S.play.nModelsUnit !== u.id) { S.play.nModelsUnit = u.id; S.play.nModels = Math.max(1, curModels(u.base)); }
-    const w = u.weapons[S.play.weaponIdx];
-    h += `<label>Arme</label><select data-bind="play.weaponIdx" data-type="number">${abc(weapons, (x) => x.w.name).map((x) => `<option value="${x.i}" ${x.i === S.play.weaponIdx ? 'selected' : ''}>${esc(x.w.name)}${x.w.from ? ' — ' + esc(x.w.from) : ''}${x.w.abilities ? ' [' + esc(x.w.abilities) + ']' : ''}</option>`).join('')}</select>`;
-    h += `<div class="grid g2" style="margin-top:8px">${num('Figurines qui utilisent cette arme', 'play.nModels', 'min="1"')}<div><label>Profil</label><div class="muted">A${esc(w.A)} · ${esc(w.skill)} · F${esc(w.S)} · PA${esc(w.AP)} · D:${esc(w.D)}</div></div></div>`;
-    const rel = calc ? calcRelevant(u, w, melee) : null; const R = (k) => !calc || rel[k];
+    let w, sel = [];
+    if (calc) {
+      calcQty(u); sel = calcSel(u, melee); w = (sel[0] || weapons[0]).w;
+      h += weaponTable(u, weapons, melee);
+      if (!sel.length) h += '<p class="muted" style="margin:8px 0 0">Mets au moins une arme à 1 ou plus pour voir le calcul.</p>';
+    } else {
+      if (!weapons.find((x) => x.i === S.play.weaponIdx)) S.play.weaponIdx = weapons[0].i;
+      if (S.play.nModelsUnit !== u.id) { S.play.nModelsUnit = u.id; S.play.nModels = Math.max(1, curModels(u.base)); }
+      w = u.weapons[S.play.weaponIdx];
+      h += `<label>Arme</label><select data-bind="play.weaponIdx" data-type="number">${abc(weapons, (x) => x.w.name).map((x) => `<option value="${x.i}" ${x.i === S.play.weaponIdx ? 'selected' : ''}>${esc(x.w.name)}${x.w.from ? ' — ' + esc(x.w.from) : ''}${x.w.abilities ? ' [' + esc(x.w.abilities) + ']' : ''}</option>`).join('')}</select>`;
+      h += `<div class="grid g2" style="margin-top:8px">${num('Figurines qui utilisent cette arme', 'play.nModels', 'min="1"')}<div><label>Profil</label><div class="muted">A${esc(w.A)} · ${esc(w.skill)} · F${esc(w.S)} · PA${esc(w.AP)} · D:${esc(w.D)}</div></div></div>`;
+    }
+    const rel = calc ? calcRelevantMulti(u, sel.length ? sel : weapons.slice(0, 1), melee) : null; const R = (k) => !calc || rel[k];
     if (!calc || Object.keys(rel).some((k) => rel[k] && (melee ? k === 'charged' : k !== 'charged'))) h += `<h3>Situation</h3>`;
     if (!melee) {
       if (R('moved')) h += `<div class="chips">${[['stationary', 'Immobile'], ['le3', 'Bougé ≤ 3″'], ['normal', 'Bougé'], ['advanced', 'Avancé'], ['fellback', 'Retraite']].map(([v, l]) => radio(l, 'play.sit.moved', v)).join('')}</div>`;
@@ -412,7 +419,7 @@
     else h += `<div class="grid">${num('Endurance', 'play.target.T')}${txt('Sauvegarde (3+)', 'play.target.sv')}${num('Invulnérable (0 = aucune)', 'play.target.inv')}${num('Ignorer douleur (0 = aucun)', 'play.target.fnp')}${num('PV / figurine', 'play.target.W')}${num('Figurines', 'play.target.models')}</div>
       <div class="chips" style="margin-top:8px">${TARGET_KEYWORDS.map(([k, l]) => chip(l, S.play.target.kw.includes(k), `data-act="toggleKw" data-val="${k}"`)).join('')}</div>
       <div class="chips" style="margin-top:8px">${melee ? '' : tog('Cible à couvert', 'play.target.inCover') + tog('Cible Furtive', 'play.target.stealth')}<button class="chip" data-act="saveTarget">💾 Mémoriser cette cible</button></div>`;
-    h += fxPanel(u, w, melee, calc);
+    h += fxPanel(u, w, melee, calc, calc ? fxCollectMulti(u, sel.length ? sel : weapons.slice(0, 1), melee) : null);
     h += `<details style="margin-top:10px"><summary>Bonus manuels supplémentaires</summary>
       <div class="grid g2">${stepper('Modif. à la touche', 'play.mods.hit')}${stepper('Modif. à la blessure', 'play.mods.wound')}</div>
       <label style="margin-top:8px">Relance des touches</label><div class="chips">${[['none', 'Aucune'], ['ones', 'Les 1'], ['all', 'Tout']].map(([v, l]) => radio(l, 'play.mods.rrHit', v)).join('')}</div>
@@ -424,7 +431,7 @@
       const dp = CALC.opSrc === 'def' && CALC.src === 'manual' ? calcDefPicker() : '';
       if (dp && !(S.enemy && S.enemy.units.length)) return top + '</div>' + dp;
       const showT = !(S.enemy && S.enemy.units.length) || !!S.play.targetUnitId;
-      return top + '</div>' + dp + rankCard(u, w, melee) + (showT ? `<div class="card">${h}</div>` + resultCard(u, w, melee) : '<p class="muted" style="text-align:center">Touche une unité adverse ci-dessus pour voir les jets à faire.</p>');
+      return top + '</div>' + dp + (sel.length ? rankCard(u, w, melee) : '') + (showT && sel.length ? `<div class="card">${h}</div>` + resultCardMulti(u, melee) : showT ? `<div class="card">${h}</div>` : '<p class="muted" style="text-align:center">Touche une unité adverse ci-dessus pour voir les jets à faire.</p>');
     }
     h = top + h + '</div>';
     h += resultCard(u, w, melee);
@@ -459,10 +466,13 @@
   }
 
   function resultCard(u, w, melee) {
+    const c = calcAttack(u, w, melee, S.play.target, enemyEffNow(), S.play.nModels);
+    return `<div class="card"><h2>Ce que tu dois jeter — ${esc(w.name)}</h2>${resultBody(c)}</div>`;
+  }
+  function resultBody({ r, srcs, active }) {
     const p = S.play;
-    const { r, srcs, active } = calcAttack(u, w, melee, p.target, enemyEffNow(), p.nModels);
     const sgn = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
-    let h = `<div class="card"><h2>Ce que tu dois jeter — ${esc(w.name)}</h2>`;
+    let h = '';
     r.warnings.forEach((x) => { h += `<div class="warn">⚠️ ${esc(x)}</div>`; });
     r.steps.forEach((s, i) => {
       h += `<div class="step"><div class="t">${i + 1}. ${esc(s.title)}</div><div class="big">${esc(s.main)}</div>${s.sub ? `<div class="muted">${esc(s.sub)}</div>` : ''}`;
@@ -477,6 +487,83 @@
     srcs.filter((s) => s.group === 'strat' && s.used && !s.entries.some((e) => e.ev.applicable)).forEach((s) => lines.push(`<li><b>${esc(s.title)}</b> — effet à appliquer à la main : ${esc(s.strat.effect || '')}</li>`));
     if (lines.length) h += `<h3>Effets pris en compte</h3><ul class="fxlist">${lines.join('')}</ul>`;
     r.notes.forEach((x) => { h += `<div class="note">ℹ️ ${esc(x)}</div>`; });
+    return h;
+  }
+
+  /* ----- Calculs : plusieurs profils d'armes avec quantités ----- */
+  /* quantités par défaut : celles de la liste (équipement + options choisies) ; à défaut, lecture des options, sinon l'arme principale pour tout le monde */
+  function calcDefQty(u) {
+    const q = {}, ws = u.weapons || [];
+    const groups = [{ src: u.base || u, from: null }].concat((u.leaders || []).map((l) => ({ src: l, from: l.id })));
+    const isPist = (w) => /combat rapproch|pistol/i.test(w.abilities || '');
+    groups.forEach(({ src, from }) => {
+      const n = Math.max(1, curModels(src));
+      const idx = ws.map((w, i) => i).filter((i) => (from ? ws[i].fromId === from : !ws[i].fromId));
+      const fam = new Map();
+      idx.forEach((i) => { const k = wbn(ws[i].e || ws[i].name); if (!fam.has(k)) fam.set(k, { k, i, n: 0, mel: ws[i].type === 'melee', pist: isPist(ws[i]), name: wbn(ws[i].name) }); });
+      if (Array.isArray(src.wq) && src.wq.length) {
+        fam.forEach((f) => { const x = src.wq.find((y) => y.k === f.k); f.n = x ? Math.min(x.q, Math.max(n, x.q)) : 0; });
+      } else {
+        [false, true].forEach((mel) => { const f = [...fam.values()].filter((x) => x.mel === mel).sort((a, b) => (a.pist ? 1 : 0) - (b.pist ? 1 : 0))[0]; if (f) f.n = n; });
+        const same = (a, b) => a === b || a.startsWith(b) || b.startsWith(a) || a.replace(/(s|x)\b/g, '') === b.replace(/(s|x)\b/g, '');
+        const find = (nm) => { const t = wbn(nm); return [...fam.values()].find((f) => same(f.name, t)); };
+        (src.options || []).forEach((o) => {
+          const m = String(o).match(/^(?:(\d+)\s*[×x]\s*)?(.+?)(?:\s*\((?:remplace|replaces)\s+(.+?)\))?\s*(?:\(\+\d+\s*pts\))?$/i); if (!m) return;
+          const c = +m[1] || 1;
+          (m[3] ? m[3].split(/\s+\+\s+/) : []).forEach((r) => { const f = find(r.replace(/^\d+\s*[×x]\s*/, '')); if (f) f.n = Math.max(0, f.n - c); });
+          m[2].split(/\s+\+\s+/).forEach((a) => { const mm = a.match(/^(?:(\d+)\s*[×x]\s*)?(.+)$/); const f = find(mm[2]); if (f) f.n += c * (+mm[1] || 1); });
+        });
+      }
+      fam.forEach((f) => { q[f.i] = f.n; });
+    });
+    return q;
+  }
+  function calcQty(u) {
+    const P = S.play, ws = u.weapons || [];
+    const sig = [u.id, ws.length, curModels(u.base || u), (u.leaders || []).map((l) => l.id + ':' + curModels(l)).join(',')].join('|');
+    if (!P.wq || P.wq.sig !== sig) P.wq = { sig, q: calcDefQty(u) };
+    return P.wq.q;
+  }
+  const calcSel = (u, melee) => { const q = calcQty(u); return (u.weapons || []).map((w, i) => ({ w, i, q: +q[i] || 0 })).filter((x) => (x.w.type === 'melee') === melee && x.q > 0); };
+  function weaponTable(u, weapons, melee) {
+    const q = calcQty(u);
+    const ws = weapons.map((x) => ({ name: x.w.name + (x.w.from ? ' — ' + x.w.from : ''), range: String(x.w.range || '').replace(/"/g, ''), A: x.w.A, skill: x.w.skill, S: x.w.S, AP: x.w.AP, D: x.w.D, abilities: x.w.abilities, _i: x.i, _q: +q[x.i] || 0 }));
+    const qf = (w) => `<div class="counter wqc"><button class="chip" data-act="wq" data-val="${w._i}:-1">−</button><b>${w._q}</b><button class="chip" data-act="wq" data-val="${w._i}:1">+</button><span class="muted">dans l'unité</span></div>`;
+    return wTable(ws, melee, qf);
+  }
+  function calcRelevantMulti(u, sel, melee) {
+    const out = {};
+    sel.forEach((x) => { const r = calcRelevant(u, x.w, melee); Object.keys(r).forEach((k) => { out[k] = out[k] || r[k]; }); });
+    return out;
+  }
+  function fxCollectMulti(u, sel, melee) {
+    const merged = []; const cnt = (x) => x.entries.filter((e) => e.ev.applicable).length;
+    sel.forEach((x) => fxCollect(u, x.w, melee, S.play.target, enemyEffNow()).forEach((src) => {
+      const j = merged.findIndex((m) => m.key === src.key);
+      if (j < 0) merged.push(src); else if (cnt(src) > cnt(merged[j])) merged[j] = src;
+    }));
+    return merged;
+  }
+  /* dégâts attendus de toutes les armes choisies (quantité × profil) */
+  function calcMulti(u, melee, target, enemyEff) {
+    const parts = calcSel(u, melee).map((x) => Object.assign({ x }, calcAttack(u, x.w, melee, target, enemyEff, x.q)));
+    const tot = { hits: 0, wounds: 0, unsaved: 0, damage: 0, kills: null };
+    parts.forEach((c) => { const e = c.r.expected; tot.hits += e.hits; tot.wounds += e.wounds; tot.unsaved += e.unsaved; tot.damage += e.damage; if (e.kills != null) tot.kills = (tot.kills || 0) + e.kills; });
+    return { parts, tot, active: parts.flatMap((c) => c.active) };
+  }
+  function resultCardMulti(u, melee) {
+    const m = calcMulti(u, melee, S.play.target, enemyEffNow());
+    if (!m.parts.length) return '';
+    const t = m.tot;
+    let h = `<div class="card"><h2>Ce que tu dois jeter</h2>`;
+    if (m.parts.length > 1) {
+      h += `<h3>Total de l'unité</h3><div class="exp"><div><b>${t.hits.toFixed(1)}</b><span>touches</span></div><div><b>${t.wounds.toFixed(1)}</b><span>blessures</span></div><div><b>${t.unsaved.toFixed(1)}</b><span>non sauvées</span></div><div><b>${t.damage.toFixed(1)}</b><span>PV perdus</span></div></div>`;
+      if (t.kills != null) h += `<p class="muted">≈ ${t.kills.toFixed(1)} figurine(s) tuée(s) (${S.play.target.W} PV chacune). Estimation moyenne, sans débordement de dégâts.</p>`;
+    }
+    m.parts.forEach((c) => {
+      const e = c.r.expected;
+      h += `<details class="wres" ${m.parts.length === 1 ? 'open' : ''}><summary><b>${esc(c.x.w.name)}</b> × ${c.x.q}${m.parts.length > 1 ? ` <span class="muted">— ≈ ${e.damage.toFixed(1)} PV</span>` : ''}</summary>${resultBody(c)}</details>`;
+    });
     return h + '</div>';
   }
 
@@ -487,8 +574,8 @@
       const ee = eff(S.enemy, b); const t = targetFrom(ee);
       if (!t.T) return { b, ee, noProfile: true, score: -1 };
       t.inCover = !melee && S.play.target.inCover; t.stealth = !melee && S.play.target.stealth;
-      const c = calcAttack(u, w, melee, t, ee, S.play.nModels);
-      const dmg = c.r.expected.damage;
+      const c = S.tab === 'calc' ? calcMulti(u, melee, t, ee) : calcAttack(u, w, melee, t, ee, S.play.nModels);
+      const dmg = c.r ? c.r.expected.damage : c.tot.damage;
       const kills = Math.min(ee.nowModels, t.W ? dmg / t.W : 0);
       const frac = Math.min(1, kills / ee.allModels);
       const single = !ee.leaders.length && maxModels(b) === 1;
@@ -499,7 +586,7 @@
     if (!rows.length) return '';
     const pickedOnly = S.tab === 'calc' && S.play.targetUnitId && rows.some((x) => x.b.id === S.play.targetUnitId);
     if (pickedOnly) rows.splice(0, rows.length, ...rows.filter((x) => x.b.id === S.play.targetUnitId));
-    let h = `<div class="card"><h2>${pickedOnly ? 'Cible choisie' : 'Quelle cible ?'}</h2><p class="muted">Classement avec <b>${esc(w.name)}</b> × ${S.play.nModels} figurine(s), situation, bonus et stratagèmes ci-dessus. Trié par points adverses éliminés (estimation moyenne).</p>`;
+    let h = `<div class="card"><h2>${pickedOnly ? 'Cible choisie' : 'Quelle cible ?'}</h2>`;
     const cap = S.tab === 'calc' && !pickedOnly && rows.length > 20 && !CALC.rankAll ? 15 : rows.length;
     rows.slice(0, cap).forEach((x, i) => {
       if (x.noProfile) { h += `<div class="strat used"><b>${esc(x.b.name)}</b><div class="muted">Profil adverse incomplet (pas d'Endurance) : impossible de calculer.</div></div>`; return; }
@@ -579,8 +666,8 @@
     fxCollect(u, w, melee, S.play.target, enemyEffNow()).filter((x) => x.group !== 'strat').forEach((x) => x.entries.forEach((e) => (e.it.conds || []).forEach((c) => keys.add(c.t === 'sit' ? c.key : c.t))));
     return { moved: !!(ab.heavy || ab.assault || keys.has('moved_normal')), halfRange: !!(ab.rapidFire || ab.melta || keys.has('halfRange')), engaged: !!(ab.heavy || ab.pistol || keys.has('engaged')), elevated: keys.has('elevated'), setUp: !!(ab.heavy || keys.has('setUp')), snap: keys.has('snap'), hiddenTarget: !!(ab.indirectFire || keys.has('hiddenTarget')), charged: !!(ab.lance || keys.has('charged')) };
   }
-  function fxPanel(u, w, melee, calc) {
-    const srcs = fxCollect(u, w, melee, S.play.target, enemyEffNow());
+  function fxPanel(u, w, melee, calc, srcs0) {
+    const srcs = srcs0 || fxCollect(u, w, melee, S.play.target, enemyEffNow());
     if (!srcs.length) return '';
     let h = `<h3>Règles et stratagèmes pris en compte</h3>${calc ? '' : '<p class="muted">Coche ce qui s\'applique à cette attaque : l\'effet est ajouté au calcul ci-dessous. Les conditions sont vérifiées quand c\'est possible, sinon c\'est à toi de les confirmer.</p>'}`;
     FX_GROUPS.forEach(([g, label]) => {
@@ -1017,7 +1104,7 @@
     if (fnp) c.push(['FNP', fnp + '+']);
     return `<div class="stb${compact ? ' c3' : ''}">${c.filter((x) => x[1] !== '' && x[1] != null).map(([k, v]) => `<div class="stc"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.inv ? `<div class="muted" style="margin-top:2px">Invulnérable ${esc(p.inv)}++</div>` : ''}`;
   };
-  const wTable = (ws, melee) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
+  const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
   function unitPage(a, u, act, extra) {
     act = act || 'unitOpen';
@@ -1777,7 +1864,7 @@
     const f = bfac(); const ix = Wahap.index();
     const idmap = {}; const units = B.units.map((e) => {
       const d = bdef1(f, e.id); const d2 = Object.assign({}, d, { weapons: bFinal(d, e).weapons, abilities: (d.abilities || []).filter((a, j) => !(e.aoff || []).includes(j)) });
-      const u = Wahap.toApp(d2, uid); if (B.ch && B.ch !== 'codex' && !u.factionKw.includes(B.ch)) u.factionKw.push(B.ch); idmap[e.k] = u.id; if (e.nm) u.name = e.nm; if (B.warlord === e.k) u.warlord = true; u.pts = bCost(f, e); u.ptsNote = bWg(f, e) ? 'dont équipements ' + bWg(f, e) + ' pts' : ''; u.models = String(e.models || ''); u.options = bChosen(f, e); u.section = bgrp(d); u.role = d.support ? 'support' : (d.leads || []).length ? 'leader' : '';
+      const u = Wahap.toApp(d2, uid); if (B.ch && B.ch !== 'codex' && !u.factionKw.includes(B.ch)) u.factionKw.push(B.ch); idmap[e.k] = u.id; if (e.nm) u.name = e.nm; if (B.warlord === e.k) u.warlord = true; u.pts = bCost(f, e); u.ptsNote = bWg(f, e) ? 'dont équipements ' + bWg(f, e) + ' pts' : ''; u.models = String(e.models || ''); u.options = bChosen(f, e); try { u.wq = wrBaseQty(d, e).map((x) => ({ k: x.key, q: x.q })); } catch (x) { u.wq = null; } u.section = bgrp(d); u.role = d.support ? 'support' : (d.leads || []).length ? 'leader' : '';
       const en = bEnhs(f).find((x) => x.key === e.enh);
       if (en) { u.enhancement = en.name; u.options = [en.name]; u.abilities.push({ name: 'Amélioration — ' + en.name, text: T0(en.text), phases: AlnPdf.phasesFromText(T0(en.text), en.name), en: Wahap.isEn(en.text) }); }
       return u;
@@ -3044,6 +3131,7 @@
     calcRankAll() { CALC.rankAll = !CALC.rankAll; },
     calcSrc(v) { CALC.src = v; CALC.msg = ''; },
     calcToggle() { CALC.open = !CALC.open; },
+    wq(v) { const [i, d] = String(v).split(':'); const q = S.play.wq && S.play.wq.q; if (!q) return; q[i] = Math.max(0, Math.min(99, (+q[i] || 0) + (+d || 0))); },
     calcMode(v) { CALC.mode = v; if (CALC.play) CALC.play.weaponIdx = 0; },
     calcMy(v) { const src = S.armies.find((x) => x.id === v); if (!src) return; CALC.myLib = v; CALC.gameSel = ''; calcSetMine(src, S.armyRules[src.id], S.customStrats.filter((x) => x.armyId === src.id)); CALC.msg = ''; },
     calcOp(v) { const src = S.armies.find((x) => x.id === v); if (!src) return; CALC.opLib = v; CALC.defFac = ''; CALC.enemy = enemyFromArmy(src, S.armyRules[src.id], S.customStrats.filter((x) => x.armyId === src.id)); if (!CALC.play) calcFresh(); CALC.play.targetUnitId = null; CALC.open = !CALC.armyId; },

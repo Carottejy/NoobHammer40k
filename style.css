@@ -184,3 +184,10 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 8px; }
 .zoomov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 .zoomov img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px}
 .zoomx{position:absolute;top:12px;right:16px;color:#fff;font-size:1.6rem}
+.wqc{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:400}
+.wqc b{min-width:18px;text-align:center}
+.wqc .chip{padding:2px 12px}
+.wtb tr.wq:not(.on) td{opacity:.55}
+.wtb tr.wq td.wn{padding-bottom:8px}
+details.wres{margin-top:8px;border-top:1px solid #333;padding-top:6px}
+details.wres>summary{cursor:pointer}
