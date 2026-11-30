@@ -1000,11 +1000,19 @@
     return `<div class="unit-item col urow" data-act="${act || 'unitOpen'}" data-val="${u.id}" style="cursor:pointer"><div class="row sp" style="flex-wrap:nowrap"><span><b>${u.warlord ? '👑 ' : ''}${esc(u.name)}</b>${u.enhancement ? ' <span class="tag">✦ ' + esc(u.enhancement) + '</span>' : ''}</span><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''} ›</span></div></div>`;
   }
   /* cases de caractéristiques (M, E, Sv, PV, CD, CO) : une rangée par profil */
-  const statBoxes = (p, fnp) => {
+  /* image de l'unité (Lexicanum, lien direct) : miniature, repli sur l'original, masquée si introuvable */
+  const unitImg = (wid, name) => {
+    const p = wid && window.UNIT_IMG && window.UNIT_IMG[wid]; if (!p) return '';
+    const base = window.UNIT_IMG_BASE || ''; const file = p.slice(p.lastIndexOf('/') + 1);
+    const th = base + 'thumb/' + p + '/360px-' + file, full = base + p;
+    return `<img class="uimg" src="${th}" alt="${esc(name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-full="${full}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.display='none'}">`;
+  };
+  const unitHead = (img, main) => (img ? `<div class="uhd">${img}<div class="umain">${main}</div></div>` : main);
+  const statBoxes = (p, fnp, compact) => {
     const q = (v) => (v !== '' && v != null && /^\d+$/.test(String(v)) ? v + '"' : v);
     const c = [['M', q(p.M)], ['E', p.T], ['Sv', p.sv], ['PV', p.W], ['CD', p.Ld], ['CO', p.OC]];
     if (fnp) c.push(['FNP', fnp + '+']);
-    return `<div class="stb">${c.filter((x) => x[1] !== '' && x[1] != null).map(([k, v]) => `<div class="stc"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.inv ? `<div class="muted" style="margin-top:2px">Invulnérable ${esc(p.inv)}++</div>` : ''}`;
+    return `<div class="stb${compact ? ' c3' : ''}">${c.filter((x) => x[1] !== '' && x[1] != null).map(([k, v]) => `<div class="stc"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.inv ? `<div class="muted" style="margin-top:2px">Invulnérable ${esc(p.inv)}++</div>` : ''}`;
   };
   const wTable = (ws, melee) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
@@ -1016,8 +1024,11 @@
     let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="${act}" data-val="">← ${esc(a.name)}</button>`;
     h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
     if (u.enhancement) h += `<div style="margin-top:4px"><span class="tag">✦ ${esc(u.enhancement)}</span></div>`;
-    if (hasStat) h += profs.map((p) => `<div style="margin-top:10px">${profs.length > 1 && p.name ? `<div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>` : ''}${statBoxes(p, u.fnp)}</div>`).join('');
-    if ((u.keywords || []).length) h += `<div class="kws" style="margin-top:10px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
+    const img = unitImg(u.wahapId, u.name);
+    let main = '';
+    if (hasStat) main += profs.map((p, i) => `<div style="margin-top:${i || !img ? 10 : 0}px">${profs.length > 1 && p.name ? `<div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>` : ''}${statBoxes(p, u.fnp, !!img)}</div>`).join('');
+    if ((u.keywords || []).length) main += `<div class="kws" style="margin-top:10px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
+    h += unitHead(img, main);
     h += (extra || '') + '</div>';
     const rg = ws.filter((w) => w.range !== 'Mêlée' && w.type !== 'melee'), ml = ws.filter((w) => !rg.includes(w));
     if (ws.length) h += `<div class="card"><h2>Armes (${ws.length})</h2>${rg.length ? '<div style="font-weight:600;margin:4px 0">Tir</div>' + wTable(rg, false) : ''}${ml.length ? '<div style="font-weight:600;margin:8px 0 4px">Mêlée</div>' + wTable(ml, true) : ''}</div>`;
@@ -1679,7 +1690,7 @@
     const rd = nd - B.dets.length, ru = nu - B.units.length;
     B.msg = rd || ru ? `Chapitre « ${chLabel() || 'tous'} » : ${rd} détachement(s) et ${ru} unité(s) retiré(s) car non permis.` : '';
   }
-  const dsStats = (d) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '')}</div>`).join(''); };
+  const dsStats = (d, compact) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '', compact)}</div>`).join(''); };
   const dsWeapons = (d) => {
     const ws = (d.weapons || []).map((w) => ({ name: T0(w.name), range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || '', type: w.type }));
     const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'), ml = ws.filter((w) => !rg.includes(w));
@@ -1696,8 +1707,10 @@
     let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="bDsClose">← ${L('Retour', 'Back')}</button>`;
     h += `<div class="card"><h2 style="margin:0">${wt(d.name)}</h2>`;
     if (ptsList(d).length) h += `<div style="margin-top:4px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>`;
-    h += dsStats(d);
-    const kws = kwShow(d); if (kws.length) h += `<div class="kws" style="margin-top:10px">${kws.map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
+    const dimg = unitImg(d.id, d.name);
+    let dmain = dsStats(d, !!dimg);
+    const kws = kwShow(d); if (kws.length) dmain += `<div class="kws" style="margin-top:10px">${kws.map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
+    h += unitHead(dimg, dmain);
     h += '</div>';
     h += dsWeapons(d);
     if (d.loadout || (d.wo || []).length) h += `<div class="card">${d.loadout ? `<h2>${L('Équipement', 'Wargear')}</h2><div>${wt(d.loadout)}</div>` : ''}${(d.wo || []).length ? `<h3>${L('Options d\'armement', 'Wargear options')}</h3><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>` : ''}</div>`;
