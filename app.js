@@ -51,7 +51,7 @@
   const getPath = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), S);
   const stratKey = () => `${S.round}|${S.mine ? 1 : 0}|${S.phase}`;
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-  const normT = (s) => Engine.norm(String(s || '').replace(/[’]/g, "'"));
+  const normT = Txt.fold;
   const stripN = (n) => String(n || '').replace(/\s*#\d+$/, '');
 
   /* ---------- Effectifs, meneurs/appuis attachés ---------- */
@@ -493,30 +493,9 @@
   /* ----- Calculs : plusieurs profils d'armes avec quantités ----- */
   /* quantités par défaut : celles de la liste (équipement + options choisies) ; à défaut, lecture des options, sinon l'arme principale pour tout le monde */
   function calcDefQty(u) {
-    const q = {}, ws = u.weapons || [];
     const groups = [{ src: u.base || u, from: null }].concat((u.leaders || []).map((l) => ({ src: l, from: l.id })));
-    const isPist = (w) => /combat rapproch|pistol/i.test(w.abilities || '');
-    groups.forEach(({ src, from }) => {
-      const n = Math.max(1, curModels(src));
-      const idx = ws.map((w, i) => i).filter((i) => (from ? ws[i].fromId === from : !ws[i].fromId));
-      const fam = new Map();
-      idx.forEach((i) => { const k = wbn(ws[i].e || ws[i].name); if (!fam.has(k)) fam.set(k, { k, i, n: 0, mel: ws[i].type === 'melee', pist: isPist(ws[i]), name: wbn(ws[i].name) }); });
-      if (Array.isArray(src.wq) && src.wq.length) {
-        fam.forEach((f) => { const x = src.wq.find((y) => y.k === f.k); f.n = x ? Math.min(x.q, Math.max(n, x.q)) : 0; });
-      } else {
-        [false, true].forEach((mel) => { const f = [...fam.values()].filter((x) => x.mel === mel).sort((a, b) => (a.pist ? 1 : 0) - (b.pist ? 1 : 0))[0]; if (f) f.n = n; });
-        const same = (a, b) => a === b || a.startsWith(b) || b.startsWith(a) || a.replace(/(s|x)\b/g, '') === b.replace(/(s|x)\b/g, '');
-        const find = (nm) => { const t = wbn(nm); return [...fam.values()].find((f) => same(f.name, t)); };
-        (src.options || []).forEach((o) => {
-          const m = String(o).match(/^(?:(\d+)\s*[×x]\s*)?(.+?)(?:\s*\((?:remplace|replaces)\s+(.+?)\))?\s*(?:\(\+\d+\s*pts\))?$/i); if (!m) return;
-          const c = +m[1] || 1;
-          (m[3] ? m[3].split(/\s+\+\s+/) : []).forEach((r) => { const f = find(r.replace(/^\d+\s*[×x]\s*/, '')); if (f) f.n = Math.max(0, f.n - c); });
-          m[2].split(/\s+\+\s+/).forEach((a) => { const mm = a.match(/^(?:(\d+)\s*[×x]\s*)?(.+)$/); const f = find(mm[2]); if (f) f.n += c * (+mm[1] || 1); });
-        });
-      }
-      fam.forEach((f) => { q[f.i] = f.n; });
-    });
-    return q;
+    groups.forEach((g) => { g.n = Math.max(1, curModels(g.src)); });
+    return Loadout.defaultQty(u.weapons || [], groups);
   }
   function calcQty(u) {
     const P = S.play, ws = u.weapons || [];
@@ -1610,7 +1589,7 @@
     const hit = sz.find((x) => x[0] === n) || sz.find((x) => x[0] >= n) || sz[sz.length - 1]; return hit[1];
   }
   /* ----- Options d'armement structurées (règles `wr` des fiches) ----- */
-  const wbn = (x) => String(x || '').split(/\s+[–-]\s+/)[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’]/g, "'").replace(/\s+/g, ' ').trim();
+  const wbn = Txt.wbn;
   const wrRules = (d) => (d && d.wr) || [];
   const wrNum = (e) => Math.max(1, +e.models || 1);
   const wrCap = (r, n) => {
@@ -1652,26 +1631,7 @@
   };
   /* caractéristiques + surcoût d'un élément d'option d'armement */
   /* quantités des armes de base (d'après « Équipement » de la fiche), ajustées selon les options choisies */
-  const wrBaseQty = (d, e) => {
-    const n = wrNum(e), stem = (t) => wbn(t).split(/[\s'-]+/).filter(Boolean).map((x) => x.replace(/(s|x)$/, ''));
-    const sents = String(d.loadout || '').split(/\.\s*/).map((x) => x.trim()).filter(Boolean).map((x) => { const per = /^(chaque|each)/i.test(x); const list = (x.split(/:\s*/)[1] || '').split(/\s*;\s*/).filter(Boolean).map((it) => { const m = it.match(/^(\d+)\s+(.*)$/); return { q: m ? +m[1] : 1, st: stem(m ? m[2] : it) }; }); return { per, list }; });
-    const singles = sents.filter((x) => !x.per).length, hasPer = sents.some((x) => x.per);
-    const items = []; sents.forEach((x) => x.list.forEach((it) => items.push({ st: it.st, q: x.per ? it.q * Math.max(1, n - (singles && hasPer ? singles : 0)) : it.q })));
-    const sim = (a2, b2) => { const A = new Set(a2), B2 = new Set(b2); let c = 0; A.forEach((t) => { if (B2.has(t)) c++; }); return c / Math.max(1, Math.min(A.size, B2.size)); };
-    const out = new Map();
-    const key = (w) => wbn(w.e || w.name);
-    wrBase(d).forEach((w) => {
-      const k = key(w); if (out.has(k)) return;
-      const nm = T0(w.name).split(/\s+[–-]\s+/)[0];
-      let best = null, bs = 0; items.forEach((it) => { const v = sim(stem(w.name.split(/\s+[–-]\s+/)[0]), it.st); if (v > bs) { bs = v; best = it; } });
-      out.set(k, { key: k, name: nm, q: best && bs >= 0.6 ? best.q : (hasPer ? n : 1) });
-    });
-    const repl = {}, add = {};
-    wrRules(d).forEach((r, ri) => { if (r.k === 't') return; wrSel(e, ri).forEach((c, ai) => { c = +c || 0; if (c <= 0) return; if (r.k === 'r') (r.src || []).forEach((sv) => { repl[sv] = (repl[sv] || 0) + c; }); (r.alts[ai] || []).forEach((it) => { if (it.w) add[it.w] = (add[it.w] || 0) + (it.q || 1) * c; }); }); });
-    Object.keys(repl).forEach((k) => { if (out.has(k)) out.get(k).q = Math.max(0, out.get(k).q - repl[k]); });
-    Object.keys(add).forEach((k) => { if (out.has(k)) out.get(k).q += add[k]; else { const w = (d.weapons || []).find((x) => key(x) === k); if (w) out.set(k, { key: k, name: T0(w.name).split(/\s+[–-]\s+/)[0], q: add[k] }); } });
-    return [...out.values()].filter((x) => x.q > 0);
-  };
+  const wrBaseQty = (d, e) => Loadout.baseQty({ n: wrNum(e), loadout: d.loadout, base: wrBase(d), all: d.weapons || [], rules: wrRules(d), sel: (ri) => wrSel(e, ri), T: T0 });
   const wTables = (arr) => { const ws = arr.map((w) => ({ name: (w.q != null ? '' : '') + T0(w.name).split(/\s+[–-]\s+/)[0] + (w.q != null ? ' (' + w.q + ')' : '') + (/\s[–-]\s/.test(T0(w.name)) ? ' – ' + T0(w.name).split(/\s+[–-]\s+/).slice(1).join(' – ') : ''), range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || w.abilities || '', type: w.type })); const rg = ws.filter((w) => w.type !== 'melee' && w.range !== 'Mêlée'), ml = ws.filter((w) => !rg.includes(w)); return (rg.length ? wTable(rg, false) : '') + (ml.length ? wTable(ml, true) : ''); };
   const wBaseTable = (d, e) => { const q = wrBaseQty(d, e); const nk2 = (x) => wbn(String(x).split(/\s+[–-]\s+/)[0]); const ws = []; q.forEach((it) => { (d.weapons || []).filter((w) => nk2(w.e || w.name) === wbn(it.key || it.name) || nk2(w.name) === nk2(it.name)).forEach((w, i) => ws.push(Object.assign({}, w, { q: i === 0 ? it.q : null }))); }); return wTables(ws); };
   const wrItemInfo = (d, it) => {
@@ -1685,19 +1645,11 @@
   const bFinal = (d, e) => {
     wrFix(d, e);
     const n = wrNum(e), en = Wahap.lang === 'en';
+    const ch = Loadout.choices(wrRules(d), (ri) => wrSel(e, ri));
+    const lines = ch.picks.map(({ r, c, alt }) => (c > 1 ? c + ' × ' : '') + alt.map((it) => wrItemTxt(it, en)).join(' + ') + (r.k === 'r' && r.sf ? ' (' + L('remplace', 'replaces') + ' ' + (en ? r.se : r.sf).join(' + ') + ')' : ''));
     let ws = wrBase(d).filter((w) => !(e.woff || []).includes((d.weapons || []).indexOf(w)));
-    const repl = {}, add = new Set(), lines = [];
-    wrRules(d).forEach((r, ri) => {
-      if (r.k === 't') return;
-      wrSel(e, ri).forEach((c, ai) => {
-        c = +c || 0; if (c <= 0) return; const alt = r.alts[ai] || [];
-        if (r.k === 'r') (r.src || []).forEach((sv) => { repl[sv] = (repl[sv] || 0) + c; });
-        alt.forEach((it) => { if (it.w) add.add(it.w); });
-        lines.push((c > 1 ? c + ' × ' : '') + alt.map((it) => wrItemTxt(it, en)).join(' + ') + (r.k === 'r' && r.sf ? ' (' + L('remplace', 'replaces') + ' ' + (en ? r.se : r.sf).join(' + ') + ')' : ''));
-      });
-    });
-    ws = ws.filter((w) => !((repl[wbn(w.e || w.name)] || 0) >= n));
-    (d.weapons || []).forEach((w) => { const b = wbn(w.e || w.name); if (add.has(b) && !ws.includes(w)) ws.push(w); });
+    ws = ws.filter((w) => !((ch.repl[wbn(w.e || w.name)] || 0) >= n));
+    (d.weapons || []).forEach((w) => { const b = wbn(w.e || w.name); if (ch.add[b] && !ws.includes(w)) ws.push(w); });
     return { weapons: ws, lines };
   };
   /* options choisies (équipements payants + options d'armement) sous forme de lignes lisibles */
@@ -2297,7 +2249,7 @@
 
   /* ---- Onglet Règles (11e) ---- */
   const RS = { q: '', open: {} };
-  const rnorm = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, "'");
+  const rnorm = Txt.plain;
   function rBody(lines, terms) {
     const seg = (t) => { if (!terms.length) return esc(t); const np = rnorm(t); const rg = []; terms.forEach((w) => { let i = 0; while ((i = np.indexOf(w, i)) >= 0) { rg.push([i, i + w.length]); i += w.length; } }); if (!rg.length || np.length !== t.length) return esc(t); rg.sort((x, y) => x[0] - y[0]); const m = []; rg.forEach((r) => { const l = m[m.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else m.push(r.slice()); }); let o = '', p = 0; m.forEach((r) => { o += esc(t.slice(p, r[0])) + '<mark>' + esc(t.slice(r[0], r[1])) + '</mark>'; p = r[1]; }); return o + esc(t.slice(p)); };
     const mark = (t) => String(t).split(/(\[[^\]]+\])/).map((x) => (/^\[[^\]]+\]$/.test(x) ? '<b>' + seg(x) + '</b>' : seg(x))).join('');

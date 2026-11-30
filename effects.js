@@ -1,7 +1,7 @@
 /* Lecture des effets de règles / stratagèmes (texte français ALN) -> modificateurs pour le moteur.
    Tout ce qui n'est pas reconnu reste affiché comme rappel, jamais deviné. */
 const Effects = (() => {
-  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  const norm = Txt.fold;
   const fold = (s) => String(s).replace(/[\s\S]/g, (ch) => { const f = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return f.length === 1 ? f : ch.toLowerCase(); }).replace(/[’‘]/g, "'");
   const num = (s) => parseInt(String(s).replace(/[−–]/g, '-').replace(/\s/g, ''), 10);
 

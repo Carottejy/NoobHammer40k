@@ -1,7 +1,7 @@
 /* Import de listes ALN40k (texte / BBCode) et de profils depuis la page ALN.
    Global `Importer` dans le navigateur, module.exports dans Node (chemin texte uniquement). */
 const Importer = (() => {
-  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  const norm = Txt.fold;
 
   /* ---------- BBCode ---------- */
   const BB_TAGS = 'b|i|u|s|size|color|colour|url|quote|center|code|list|spoiler|img|font|align|hr|table|tr|td|th|left|right|email';

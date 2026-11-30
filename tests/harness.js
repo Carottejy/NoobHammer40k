@@ -1,5 +1,6 @@
 /* Charge la vraie base Wahapedia sous Node (sans navigateur) pour les tests et l'exemple d'export. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
+require('../text.js');
 const root = path.join(__dirname, '..');
 global.window = global; global.APP_VERSION = 'test';
 global.document = {

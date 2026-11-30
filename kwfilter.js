@@ -1,6 +1,6 @@
 /* Filtrage par mots-clés : compare les conditions d'un texte (améliorations, stratagèmes) aux mots-clés d'une unité. */
 const Kw = (() => {
-  const norm = (s) => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`]/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+  const norm = Txt.slug;
   const stem = (w) => (w.length > 3 && /s$/.test(w) ? w.slice(0, -1) : w);
   const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'd', 'l', 'unite', 'unites', 'figurine', 'figurines', 'model', 'models', 'unit', 'units', 'amie', 'amies', 'ami', 'amis', 'autre', 'autres', 'votre', 'armee', 'et', 'with', 'avec', 'sans', 'the', 'of']);
   /* équivalences anglais -> français (les mots-clés des fiches sont en français, les textes mélangent les deux) */

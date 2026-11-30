@@ -1,7 +1,7 @@
 /* Lecteur du PDF exporté par ALN40k (liste + fiches + règles de détachement + stratagèmes).
    Travaille sur des « lignes » positionnées (cellules avec coordonnée x) extraites par pdf.js. */
 const AlnPdf = (() => {
-  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  const norm = Txt.fold;
   const joinTxt = (a, b) => (!a ? b : !b ? a : /[-‑–]$/.test(a) ? a + b : a + ' ' + b);
   const flat = (r) => r.cells.map((c) => c.s).join(' ').replace(/\s+/g, ' ').trim();
 

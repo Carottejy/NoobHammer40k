@@ -4,11 +4,11 @@
   'use strict';
   const FORMAT = 'noobhammer-tts', VERSION = 1;
   const strip = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`]/g, "'").toLowerCase();
-  const nrm = (s) => strip(s).replace(/[^a-z0-9']+/g, ' ').trim();
+  const nrm = Txt.slug;
   const stripN = (n) => String(n || '').replace(/\s*#\d+$/, '').trim();
   /* nom de base d'une arme : « Plasma Pistol - Supercharge » -> « plasma pistol » (même règle que l'appli) */
-  const wn1 = (x) => strip(x).replace(/\s+/g, ' ').trim();
-  const wbn = (x) => wn1(String(x || '').split(/\s+[–-]\s+/)[0]);
+  const wn1 = Txt.fold;
+  const wbn = Txt.wbn;
   const num = (v) => { const n = parseInt(v, 10); return isNaN(n) ? 0 : n; };
 
   /* ---- texte brut : ni HTML, ni Markdown, ni BBCode ---- */

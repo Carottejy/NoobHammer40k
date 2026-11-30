@@ -6,7 +6,7 @@ const Wahap = (() => {
   const base = 'data/wahapedia/';
   const T = (x) => (x == null ? '' : typeof x === 'string' ? x : x.en ? x.en : String(x));
   const isEn = (x) => !!x && typeof x === 'object' && !!x.en;
-  const norm = (s) => String(T(s)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`]/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+  const norm = (s) => Txt.slug(T(s));
   function load(src) {
     return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok(); s.onerror = () => ko(new Error('Chargement impossible : ' + src)); document.head.appendChild(s); });
   }

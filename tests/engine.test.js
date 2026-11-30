@@ -1,6 +1,6 @@
 /* Tests de caractérisation du moteur, des effets et des filtres de mots-clés :  node --test tests/ */
 const test = require('node:test'); const assert = require('node:assert/strict');
-const Engine = require('../engine.js'); const Effects = require('../effects.js'); const Kw = require('../kwfilter.js'); const Importer = require('../importer.js');
+require('../text.js'); const Engine = require('../engine.js'); const Effects = require('../effects.js'); const Kw = require('../kwfilter.js'); const Importer = require('../importer.js');
 const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6, (m || '') + ' ' + a + ' ≠ ' + b);
 const W = (ab, extra) => Object.assign({ name: 'x', range: '24', A: '2', skill: '3+', S: '4', AP: '-1', D: '1', abilities: ab || '' }, extra || {});
 const run = (ab, over) => Engine.compute(Object.assign({ mode: 'ranged', weapon: W(ab), nModels: 10, situation: { moved: 'stationary' }, target: { T: 4, sv: '3+', inv: 0, fnp: 0, W: 2, models: 10, kw: [] }, mods: {}, battleShocked: false }, over || {})).expected;

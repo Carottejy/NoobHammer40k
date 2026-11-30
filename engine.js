@@ -1,7 +1,7 @@
 /* Moteur de règles — Warhammer 40 000 (11e édition).
    Fonctionne dans le navigateur (global `Engine`) et dans Node (module.exports). */
 const Engine = (() => {
-  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const norm = Txt.fold;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
   /* ---------- Dés ---------- */
