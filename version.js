@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.28';
+var APP_VERSION = '1.69.29';
 var APP_RELEASES = [
+  { v: '1.69.29', date: '2026-11-30', notes: ['Codex : la fiche d\'unité affiche aussi l\'image et les caractéristiques en une ligne (comme les listes, le Creator et l\'armée adverse).'] },
   { v: '1.69.28', date: '2026-11-30', notes: ['Images d\'unités : centrées en hauteur, miniatures plus légères (200 px) pour un affichage plus fluide ; zoom en 800 px au lieu de l\'original.'] },
   { v: '1.69.27', date: '2026-11-30', notes: ['Fiches d\'unité : caractéristiques toujours sur une seule ligne (6×1) à côté de l\'image ; un clic sur l\'image l\'affiche en grand (clic ou Échap pour fermer).'] },
   { v: '1.69.26', date: '2026-11-30', notes: ['Fiches d\'unité : image de la figurine (Lexicanum) à gauche des caractéristiques et des mots-clés, caractéristiques en grille 3×2 quand une image est affichée. 863 unités sur 1152 ont une image.'] },
