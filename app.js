@@ -824,7 +824,7 @@
     const cur = turnStr(); if (cur !== net.lastTurn) { net.ver++; net.lastTurn = cur; }
     const a = (S.gameArmyId && S.armies.find((x) => x.id === S.gameArmyId)) || army();
     const aj = JSON.stringify(a ? { name: a.name, faction: a.faction, detachments: a.detachments, total: a.total, units: a.units, rules: S.armyRules[a.id] || [], strats: S.customStrats.filter((s) => s.armyId === a.id) } : null);
-    const msg = { t: 'sync', nick: S.net.nick || 'Joueur', cp: S.cp, force: !!force, turn: { v: net.ver, round: S.round, phase: S.phase, active: S.mine ? S.net.role : otherRole() }, used: Object.entries(S.used).flatMap(([k, arr]) => arr.map((x) => ({ k, name: x.name }))) };
+    const msg = { t: 'sync', nick: playerName(), cp: S.cp, force: !!force, turn: { v: net.ver, round: S.round, phase: S.phase, active: S.mine ? S.net.role : otherRole() }, used: Object.entries(S.used).flatMap(([k, arr]) => arr.map((x) => ({ k, name: x.name }))) };
     if (S.net.role) { const gn = gmToNet(); const gs = JSON.stringify(gn); if (gs !== net.lastG) { net.gver++; net.lastG = gs; } msg.gm = gn; msg.gv = net.gver; }
     const sig = JSON.stringify(msg);
     if (!force && sig === net.lastMsg && aj === net.lastArmy) return;
@@ -924,8 +924,8 @@
     let h = `<div class="card"><h2>${S.inGame ? 'Partie en ligne' : 'Rejoindre une partie'}</h2>`;
     if (location.protocol === 'file:') h += `<div class="warn">Tu as ouvert l'appli depuis un fichier : la partie en ligne a besoin que l'appli soit hébergée en HTTPS (voir le guide HEBERGER.md).</div>`;
     if (st === 'off') {
-      h += `<p class="muted">Joue à deux : chacun voit la liste, les effectifs et les stratagèmes de l'autre, et le round / la phase / les PC se synchronisent. Il faut internet des deux côtés.</p>
-        ${frInvitesHtml()}${txt('Ton pseudo', 'net.nick')}
+      h += `
+        ${frInvitesHtml()}
         ${S.inGame ? '<div class="row" style="margin-top:10px"><button class="btn" data-act="netHost">Créer une partie en ligne</button></div><hr>' : ''}<label>Rejoindre une partie avec un code</label><div class="row"><input type="text" id="joinCode" maxlength="8" placeholder="Code (5 caractères)" style="flex:1;text-transform:uppercase" value=""><button class="btn" data-act="netJoin">Rejoindre</button></div>
         ${n.code ? `<hr><div class="row sp"><span class="muted">Dernière partie : code <b>${esc(n.code)}</b> (${n.role === 'h' ? 'créée par toi' : 'rejointe'})</span><button class="btn small ghost" data-act="netResume">Reprendre</button></div>` : ''}`;
     } else {
