@@ -1492,11 +1492,11 @@
     let sheet = '';
     if (dbs.unit && dbs.mode !== 'det') { if (!isPC()) return dbUnitView(dbs.unit); sheet = dbUnitView(dbs.unit); }
     const facOpts = abc(ix.factions, (f) => f.name).map((f) => `<option value="${f.id}" ${f.id === (dbs.mode === 'det' ? dbs.detFac : dbs.fac) ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
-    h += `<div class="card"><p class="muted">Données Wahapedia (11e édition) : ${ix.units.length} fiches. Les textes encore non traduits sont repérés <span class="tag">EN</span>.</p>
-      <div class="chips"><button class="chip ${dbs.mode === 'units' ? 'on' : ''}" data-act="dbMode" data-val="units">Unités</button><button class="chip ${dbs.mode === 'det' ? 'on' : ''}" data-act="dbMode" data-val="det">Détachements</button></div>
-      <label style="margin-top:8px">Faction</label><select data-dbfac="1"><option value="">${dbs.mode === 'det' ? '— choisir —' : 'Toutes'}</option>${facOpts}</select>
-      ${(dbs.mode === 'det' ? dbs.detFac : dbs.fac) && chList(dbs.mode === 'det' ? dbs.detFac : dbs.fac) ? `<label style="margin-top:8px">Chapitre</label><select data-dbch="1"><option value="">— tous les chapitres —</option><option value="codex" ${dbs.ch === 'codex' ? 'selected' : ''}>Chapitre générique (Codex)</option>${chList(dbs.mode === 'det' ? dbs.detFac : dbs.fac).map((c) => `<option value="${c[0]}" ${dbs.ch === c[0] ? 'selected' : ''}>${esc(c[1])}</option>`).join('')}</select>` : ''}
-      ${dbs.mode === 'units' ? '<label style="margin-top:8px">Recherche (nom ou mot-clé)</label><input type="search" id="dbq" placeholder="Nom ou mot-clé (français ou anglais)…" value="' + esc(dbs.q) + '" autocomplete="off">' + dbKwSel() : ''}</div>`;
+    h += `<div class="card"><div class="dbf">
+      <div><div class="chips"><button class="chip ${dbs.mode === 'units' ? 'on' : ''}" data-act="dbMode" data-val="units">Unités</button><button class="chip ${dbs.mode === 'det' ? 'on' : ''}" data-act="dbMode" data-val="det">Détachements</button></div></div>
+      <div><label style="margin-top:8px">Faction</label><select data-dbfac="1"><option value="">${dbs.mode === 'det' ? '— choisir —' : 'Toutes'}</option>${facOpts}</select></div>
+      ${(dbs.mode === 'det' ? dbs.detFac : dbs.fac) && chList(dbs.mode === 'det' ? dbs.detFac : dbs.fac) ? `<div><label style="margin-top:8px">Chapitre</label><select data-dbch="1"><option value="">— tous les chapitres —</option><option value="codex" ${dbs.ch === 'codex' ? 'selected' : ''}>Chapitre générique (Codex)</option>${chList(dbs.mode === 'det' ? dbs.detFac : dbs.fac).map((c) => `<option value="${c[0]}" ${dbs.ch === c[0] ? 'selected' : ''}>${esc(c[1])}</option>`).join('')}</select></div>` : ''}
+      ${dbs.mode === 'units' ? '<div><label style="margin-top:8px">Recherche (nom ou mot-clé)</label><input type="search" id="dbq" placeholder="Nom ou mot-clé (français ou anglais)…" value="' + esc(dbs.q) + '" autocomplete="off"></div>' + (dbKwSel() ? '<div>' + dbKwSel() + '</div>' : '') : ''}</div></div>`;
     if (dbs.msg) h += `<div class="note">${esc(dbs.msg)}</div>`;
     if (dbs.mode === 'det') return h + dbDetView();
     if (dbs.unit && !sheet) return h + dbUnitView(dbs.unit);
@@ -1510,7 +1510,7 @@
     return `<label style="margin-top:8px">Mot-clé</label><select data-dbkw="1"><option value="">— tous —</option>${o.map(([k, n]) => `<option value="${esc(k)}" ${dbs.kw === k ? 'selected' : ''}>${esc(k)} (${n})</option>`).join('')}</select>`;
   }
   function dbResults() {
-    if (!dbs.q && !dbs.fac) return '<p class="muted">Choisis une faction ou tape un nom.</p>';
+    if (!dbs.q && !dbs.fac) return '';
     let r;
     if (dbs.fac) {
       const f = Wahap.cached(dbs.fac);

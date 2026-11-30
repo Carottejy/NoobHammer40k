@@ -224,3 +224,13 @@ details.wres>summary{cursor:pointer}
   .army-card>.row.sp>span:last-child{justify-self:end}
   .army-card>.row.sp>span.row{justify-self:center}
 }
+
+#dbres:empty{display:none}
+.dbf>div:first-child .chips{margin-top:0}
+@media (min-width:1000px){
+  .dbf{display:flex;flex-wrap:wrap;gap:0 14px;align-items:flex-end}
+  .dbf>div{flex:1 1 190px;min-width:0}
+  .dbf>div:first-child{flex:0 0 auto}
+  .dbf input[type=search]{width:100%}
+  #app>.card:has(.dbf){column-span:all}
+}
