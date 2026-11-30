@@ -233,3 +233,11 @@ details.wres>summary{cursor:pointer}
   .dbf input[type=search]{width:100%}
   #app>.card:has(.dbf){column-span:all}
 }
+
+@media (min-width:1000px){
+  .c3{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,5fr);gap:16px;align-items:start}
+  .c3>div{min-width:0}
+  .army-actions{grid-template-columns:auto auto 1fr!important;gap:10px}
+  .army-actions>.row{justify-self:start!important}
+}
+@media (min-width:1000px){.c3 .detlist{max-height:300px;overflow:auto}}

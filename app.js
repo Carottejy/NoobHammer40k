@@ -1730,11 +1730,9 @@
     if (DSO) {
       const f0 = bfac(); const d0 = f0 && f0.units.find((x) => x.id === DSO.id);
       if (d0) {
-        const sh = dsPage(f0, d0); if (!isPC()) return sh;
-        const sv = DSO; DSO = null; let l = ''; try { l = viewBuild0(); } finally { DSO = sv; }
-        return splitWrap(l, sh);
-      }
-      DSO = null;
+        if (!isPC()) return dsPage(f0, d0);
+        if (B.cm === 'edit') { const sv = DSO; DSO = null; let l = ''; try { l = viewBuild0(); } finally { DSO = sv; } return splitWrap(l, dsPage(f0, d0, true)); }
+      } else DSO = null;
     }
     return viewBuild0();
   }
@@ -1757,6 +1755,7 @@
     return viewBuilder(h);
   }
   function viewBuilder(h) {
+    h += '<!--T-->';
     const ix = Wahap.index();
     if (!ix) {
       if (B.err) return h + `<div class="card"><div class="warn">${esc(B.err)}</div><p class="muted">Les fichiers du dossier « data/wahapedia » doivent être hébergés avec l'appli (GitHub Pages).</p><button class="btn small" data-act="bRetry">Réessayer</button></div>`;
@@ -1773,7 +1772,7 @@
     const f = bfac();
     if (!f) { if (B.facErr === B.fac) return h + `<div class="card"><div class="warn">Faction introuvable (fichier data/wahapedia/${esc(B.fac)}.js manquant ?).</div><button class="btn small" data-act="bRetry">Réessayer</button></div>`; if (!B.facLoad) { B.facLoad = true; Wahap.faction(B.fac).then(() => { B.facLoad = false; if (!Wahap.cached(B.fac)) B.facErr = B.fac; render(); }).catch(() => { B.facLoad = false; B.facErr = B.fac; render(); }); } return h + '<div class="card"><p class="muted">Chargement de la faction…</p></div>'; }
     const dp = f.detachments.filter((d) => B.dets.includes(d.id)).reduce((s, d) => s + (+d.dp || 0), 0);
-    h += `<div class="card">${fh('det', 'Détachements' + (B.dets.length ? ' · ' + dp + ' pt(s)' : ''))}<div ${B.fold.det ? 'hidden' : ''}><div style="margin-top:8px">${f.detachments.filter((d) => chOkDet(d) || B.dets.includes(d.id)).map((d) => { const on = B.dets.includes(d.id), op = B.fold['x' + d.id] === true; return `<div class="detrow ${on ? 'on' : ''}"><button class="detsel" data-act="bDet" data-val="${d.id}" aria-pressed="${on}"><span class="detck">${on ? '✔' : ''}</span><span class="detnm">${esc(T0(d.name))}</span><span class="muted">${+d.dp ? esc(d.dp) + ' pt' + (+d.dp > 1 ? 's' : '') : 'abordage'}</span></button><button class="btn small ghost detinfo" data-act="bFold" data-val="x${d.id}" aria-label="Détail du détachement" title="Détail">${op ? '✖️' : '📖'}</button></div>${op ? `<div class="note">${detMissionHtml(d.name)}${(d.abilities || []).map((a) => `<div style="margin-top:6px"><b>${wt(a.name)}</b><div>${wt(a.text)}</div></div>`).join('') || '<div class="muted">Aucune règle de détachement.</div>'}</div>` : ''}`; }).join('')}</div>${chList() && B.ch ? `<p class="muted">${f.detachments.filter((d) => !chOkDet(d)).length} détachement(s) masqué(s) pour : ${esc(chLabel())}.</p>` : ''}
+    h += `<div class="card">${fh('det', 'Détachements' + (B.dets.length ? ' · ' + dp + ' pt(s)' : ''))}<div ${B.fold.det ? 'hidden' : ''}><div class="detlist" style="margin-top:8px">${f.detachments.filter((d) => chOkDet(d) || B.dets.includes(d.id)).map((d) => { const on = B.dets.includes(d.id), op = B.fold['x' + d.id] === true; return `<div class="detrow ${on ? 'on' : ''}"><button class="detsel" data-act="bDet" data-val="${d.id}" aria-pressed="${on}"><span class="detck">${on ? '✔' : ''}</span><span class="detnm">${esc(T0(d.name))}</span><span class="muted">${+d.dp ? esc(d.dp) + ' pt' + (+d.dp > 1 ? 's' : '') : 'abordage'}</span></button><button class="btn small ghost detinfo" data-act="bFold" data-val="x${d.id}" aria-label="Détail du détachement" title="Détail">${op ? '✖️' : '📖'}</button></div>${op ? `<div class="note">${detMissionHtml(d.name)}${(d.abilities || []).map((a) => `<div style="margin-top:6px"><b>${wt(a.name)}</b><div>${wt(a.text)}</div></div>`).join('') || '<div class="muted">Aucune règle de détachement.</div>'}</div>` : ''}`; }).join('')}</div>${chList() && B.ch ? `<p class="muted">${f.detachments.filter((d) => !chOkDet(d)).length} détachement(s) masqué(s) pour : ${esc(chLabel())}.</p>` : ''}
       </div></div>`;
     const pts = B.units.reduce((s, e) => s + bCost(f, e), 0), over = B.limit && pts > B.limit;
     if (B.warlord && !B.units.some((x) => x.k === B.warlord)) B.warlord = '';
@@ -1781,9 +1780,15 @@
     h += `<div class="card"><div class="row sp"><b style="${over ? 'color:#e5484d' : ''}">${pts}${B.limit ? ' / ' + B.limit : ''} pts</b><span class="muted">${B.units.length} unité(s) · ${B.units.reduce((s, e) => s + (+e.models || 0), 0)} fig.</span></div>${wlc.length ? `<label style="margin-top:8px">👑 Seigneur de bataille</label><select data-bf="warlord"><option value="">— non choisi —</option>${abc(wlc, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${B.warlord === x.k ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>` : '<p class="muted">Ajoute un personnage pour choisir ton seigneur de bataille.</p>'}${B.units.length ? '<div class="row" style="margin-top:6px"><button class="btn small ghost" data-act="bFoldAll" data-val="1">Tout replier</button><button class="btn small ghost" data-act="bFoldAll" data-val="">Tout déplier</button></div>' : ''}${over ? '<div class="warn">Au-dessus de la limite du format.</div>' : ''}</div>`;
     h += `<div class="card">${fh('add', 'Ajouter une unité')}<div ${B.fold.add ? 'hidden' : ''}><div class="chips" style="margin-top:8px"><button class="chip ${B.grp ? '' : 'on'}" data-act="bGrp" data-val="">Toutes</button>${BGRPS.map((g) => `<button class="chip ${B.grp === g ? 'on' : ''}" data-act="bGrp" data-val="${g}">${g}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><input type="search" id="bq" placeholder="Nom ou mot-clé (français ou anglais)…" value="${esc(B.q)}" autocomplete="off" style="flex:1"><select data-bf="kw" style="width:42%"><option value="">Mot-clé…</option>${bKwOpts(f).map(([k, n]) => `<option value="${esc(k)}" ${B.kw === k ? 'selected' : ''}>${esc(k)} (${n})</option>`).join('')}</select></div><div id="bres" style="margin-top:6px">${bResults(f)}</div></div></div>`;
-    h += B.units.map((e, i) => bUnitCard(f, e, i)).join('');
+    h += '<!--U-->' + B.units.map((e, i) => bUnitCard(f, e, i)).join('') + '<!--S-->';
     h += `<div class="card">${B.editId ? `<button class="btn" data-act="bUpdate" ${B.units.length ? '' : 'disabled'}>💾 Sauvegarder</button> <button class="btn small ghost" data-act="bCreate" ${B.units.length ? '' : 'disabled'}>Enregistrer comme copie</button>` : `<button class="btn" data-act="bCreate" ${B.units.length ? '' : 'disabled'}>💾 Sauvegarder</button>`} <button class="btn small danger" data-act="bReset">Vider</button><p class="muted">Points calculés d'après le Munitorum Field Manual (selon la taille et le rang de l'unité) ; tu peux les forcer dans « Points ». Les améliorations et équipements ajoutent leur coût.</p></div>`;
-    return h;
+    if (!isPC()) return h.replace(/<!--[TUS]-->/g, '');
+    const [top, rest] = h.split('<!--T-->'); const [c1, r2] = rest.split('<!--U-->'); const [c2, sv] = r2.split('<!--S-->');
+    let c3 = '';
+    const d0 = DSO && f.units.find((x) => x.id === DSO.id);
+    if (d0) c3 = dsPage(f, d0, true);
+    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) c3 = `<div class="card"><h2>⚙️ ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>`; }
+    return top + `<div class="c3"><div>${c1}${sv}</div><div>${c2}</div><div>${c3}</div></div>`;
   }
   function bKwOpts(f) {
     const c = {}; f.units.filter(chOkUnit).forEach((d) => new Set(kwShow(d)).forEach((k) => { c[k] = (c[k] || 0) + 1; }));
@@ -1810,10 +1815,10 @@
   function dsInline(f, d0) {
     return `<button class="btn small ghost" style="margin-top:6px" data-act="bDsOpen" data-val="${d0.id}">📖 ${L('Voir la fiche', 'View sheet')}</button>`;
   }
-  function dsPage(f, d0) {
+  function dsPage(f, d0, noBack) {
     const d = dsp(d0);
     const nm = (id) => { const x = f.units.find((u) => u.id === id); return x ? esc(T0(dsp(x).name)) : ''; };
-    let h = `<button class="btn small ghost" style="margin:0 0 8px" data-act="bDsClose">← ${L('Retour', 'Back')}</button>`;
+    let h = noBack ? '' : `<button class="btn small ghost" style="margin:0 0 8px" data-act="bDsClose">← ${L('Retour', 'Back')}</button>`;
     h += `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(unitImg(d.id, d.name))}</h2>`;
     if (ptsList(d).length) h += `<div style="margin-top:4px"><b>${ptsList(d).map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${ptsList(d).map((z) => figs(z[0])).join(' · ')})</span></div>`;
     const dimg = unitImg(d.id, d.name);
@@ -1836,16 +1841,8 @@
     if (!r.length && r0.length && left !== Infinity) return '<p class="muted">Points insuffisants : il reste ' + Math.max(0, left) + ' pt(s) et aucune unité ne rentre.</p>';
     return r.map((d) => `<div class="unit-item"><div><b>${esc(T0(dsp(d).name))}</b>${Wahap.lang !== 'en' && Wahap.isEn(d.name) ? ' <span class="tag">EN</span>' : ''}<div class="muted">${addCost(d) ? '<b>' + addCost(d) + ' pts</b> · ' : ''}${esc(bgrp(d))} · ${esc(dsp(d).role)}${chOfUnit(d) ? ' · ' + esc(chOfUnit(d)) : ''}</div>${dsInline(f, d)}</div><button class="btn small" data-act="bAdd" data-val="${d.id}">＋</button></div>`).join('') || '<p class="muted">Aucune unité.</p>';
   }
-  function bUnitCard(f, e, i) {
-    const d = bdef1(f, e.id); if (!d) return '';
-    const sizes = bSizes(d, bOrd(e)); const open = B.open === e.k, host = e.to && B.units.find((x) => x.k === e.to);
-    const fd = B.fold['u' + e.k] !== false;
-    let h = `<div class="card" data-uk="${e.k}"><div class="row fold" style="flex-wrap:nowrap;align-items:center;gap:4px"><span class="bdrag" data-drag="${e.k}" title="Glisser pour déplacer" aria-label="Déplacer">⠿</span><button class="btn small ghost bmv" data-act="bMove" data-val="${e.k}|-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">▲</button><button class="btn small ghost bmv" data-act="bMove" data-val="${e.k}|1" ${i === B.units.length - 1 ? 'disabled' : ''} aria-label="Descendre">▼</button><div data-act="bFold" data-val="u${e.k}" style="cursor:pointer;flex:1;min-width:0;line-height:1.2;font-size:.92rem"><b>${fd ? '▸' : '▾'} ${B.warlord === e.k ? '👑 ' : ''}${esc(e.nm || T0(d.name))}</b> <span class="muted" style="white-space:nowrap">(${bCost(f, e)} pts)</span></div><button class="btn small ghost" style="padding:3px 5px;font-size:.7rem" data-act="bDup" data-val="${e.k}">Dupliquer</button><button class="btn small danger" style="padding:3px 5px;font-size:.7rem" data-act="bDel" data-val="${e.k}">Retirer</button></div><div ${fd ? 'hidden' : ''}>
-      <label style="margin-top:6px">Nom de l'unité${e.nm ? ' <span class="muted">(' + esc(T0(d.name)) + ')</span>' : ''}</label><input type="text" data-bu="${e.k}" data-bk="nm" value="${esc(e.nm || '')}" placeholder="${esc(T0(d.name))}">
-      <div class="muted">${esc(bgrp(d))}${host ? ' · rejoint ' + esc(host.nm || T0(bdef1(f, host.id).name)) : ''}${e.enh ? ' · ' + esc((bEnhs(f).find((x) => x.key === e.enh) || {}).name || '') : ''}</div>
-      <div class="row" style="margin-top:6px"><div style="flex:1"><label>Figurines</label>${sizes.length ? `<select data-bu="${e.k}" data-bk="models">${sizes.map((z) => `<option value="${z[0]}" ${z[0] === +e.models ? 'selected' : ''}>${z[0]}</option>`).join('')}</select>` : `<input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="models" value="${e.models}">`}</div><div style="flex:1"><label>Points${bAuto(f, e) ? ' (auto ' + bAuto(f, e) + ')' : ''}</label><input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="pts" value="${e.pts || ''}" placeholder="${bAuto(f, e) || ''}"></div></div>
-      <div class="row" style="margin-top:6px">${dsInline(f, d).replace('margin-top:6px', 'margin:0')}<button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Voir les options'}</button></div>`;
-    if (open) {
+  function bUnitOptions(f, e, d) {
+    let h = '';
       const hosts = (d.leads || []).length ? B.units.filter((x) => x.k !== e.k && d.leads.includes(x.id)) : [];
       if ((d.leads || []).length) h += `<label style="margin-top:8px">Rejoint (meneur / appui)</label><select data-bu="${e.k}" data-bk="to"><option value="">— aucune —</option>${abc(hosts, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${x.k === e.to ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>${hosts.length ? '' : '<div class="muted">Ajoute d\'abord une unité compatible : ' + d.leads.map((id) => { const u = bdef1(f, id); return u ? esc(T0(u.name)) : ''; }).filter(Boolean).slice(0, 6).join(', ') + '</div>'}`;
       if (canEnh(d)) { const used = new Set(B.units.filter((x) => x.k !== e.k).map((x) => x.enh)); h += `<label style="margin-top:8px">Amélioration</label><select data-bu="${e.k}" data-bk="enh"><option value="">— aucune —</option>${bEnhs(f).filter((x) => !used.has(x.key) && (B.allEnh || x.key === e.enh || enhOk(x, d))).map((x) => `<option value="${esc(x.key)}" ${x.key === e.enh ? 'selected' : ''}>${esc(x.name)} (${x.cost} pts)</option>`).join('')}</select>${(() => { const av = bEnhs(f).filter((x) => !used.has(x.key) && (B.allEnh || x.key === e.enh || enhOk(x, d))); const cur = av.find((x) => x.key === e.enh); return (cur ? `<div class="note" style="margin-top:6px"><b>${esc(cur.name)}</b> <span class="muted">(${cur.cost} pts)</span><div>${wt(cur.text)}</div></div>` : '') + (av.length ? `<details style="margin-top:6px"><summary class="muted">Voir le descriptif des améliorations (${av.length})</summary>${av.map((x) => `<div class="note" style="margin-top:4px"><b>${esc(x.name)}</b> <span class="muted">(${x.cost} pts)</span><div>${wt(x.text)}</div></div>`).join('')}</details>` : ''); })()}${B.dets.length ? `<label class="chk"><input type="checkbox" data-bf="allEnh" ${B.allEnh ? 'checked' : ''}> Afficher aussi les améliorations non compatibles avec les mots-clés (${bEnhs(f).filter((x) => !used.has(x.key) && !enhOk(x, d)).length})</label>` : '<div class="muted">Choisis un détachement pour voir ses améliorations.</div>'}`; }
@@ -1873,7 +1870,18 @@
         });
       } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">${L('Équipement', 'Wargear')}</label>${wBaseTable(d, e)}`;
       if (!wrRules(d).length && (d.wo || []).length) h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>`;
-    }
+    return h;
+  }
+  function bUnitCard(f, e, i) {
+    const d = bdef1(f, e.id); if (!d) return '';
+    const sizes = bSizes(d, bOrd(e)); const open = B.open === e.k, host = e.to && B.units.find((x) => x.k === e.to);
+    const fd = B.fold['u' + e.k] !== false;
+    let h = `<div class="card" data-uk="${e.k}"><div class="row fold" style="flex-wrap:nowrap;align-items:center;gap:4px"><span class="bdrag" data-drag="${e.k}" title="Glisser pour déplacer" aria-label="Déplacer">⠿</span><button class="btn small ghost bmv" data-act="bMove" data-val="${e.k}|-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">▲</button><button class="btn small ghost bmv" data-act="bMove" data-val="${e.k}|1" ${i === B.units.length - 1 ? 'disabled' : ''} aria-label="Descendre">▼</button><div data-act="bFold" data-val="u${e.k}" style="cursor:pointer;flex:1;min-width:0;line-height:1.2;font-size:.92rem"><b>${fd ? '▸' : '▾'} ${B.warlord === e.k ? '👑 ' : ''}${esc(e.nm || T0(d.name))}</b> <span class="muted" style="white-space:nowrap">(${bCost(f, e)} pts)</span></div><button class="btn small ghost" style="padding:3px 5px;font-size:.7rem" data-act="bDup" data-val="${e.k}">Dupliquer</button><button class="btn small danger" style="padding:3px 5px;font-size:.7rem" data-act="bDel" data-val="${e.k}">Retirer</button></div><div ${fd ? 'hidden' : ''}>
+      <label style="margin-top:6px">Nom de l'unité${e.nm ? ' <span class="muted">(' + esc(T0(d.name)) + ')</span>' : ''}</label><input type="text" data-bu="${e.k}" data-bk="nm" value="${esc(e.nm || '')}" placeholder="${esc(T0(d.name))}">
+      <div class="muted">${esc(bgrp(d))}${host ? ' · rejoint ' + esc(host.nm || T0(bdef1(f, host.id).name)) : ''}${e.enh ? ' · ' + esc((bEnhs(f).find((x) => x.key === e.enh) || {}).name || '') : ''}</div>
+      <div class="row" style="margin-top:6px"><div style="flex:1"><label>Figurines</label>${sizes.length ? `<select data-bu="${e.k}" data-bk="models">${sizes.map((z) => `<option value="${z[0]}" ${z[0] === +e.models ? 'selected' : ''}>${z[0]}</option>`).join('')}</select>` : `<input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="models" value="${e.models}">`}</div><div style="flex:1"><label>Points${bAuto(f, e) ? ' (auto ' + bAuto(f, e) + ')' : ''}</label><input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="pts" value="${e.pts || ''}" placeholder="${bAuto(f, e) || ''}"></div></div>
+      <div class="row" style="margin-top:6px">${dsInline(f, d).replace('margin-top:6px', 'margin:0')}<button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Voir les options'}</button></div>`;
+    if (open && !isPC()) h += bUnitOptions(f, e, d);
     return h + '</div></div>';
   }
   /* Texte YellowScribe (format application GW, noms anglais) depuis l'armée courante */
@@ -3258,7 +3266,7 @@
     bFold(id) { B.fold[id] = /^u/.test(id) && B.fold[id] === undefined ? false : !B.fold[id]; bsave(); },
     bFoldAll(v) { B.units.forEach((e) => { B.fold['u' + e.k] = !!v; }); bsave(); },
     bAdd(id) { const f = bfac(); const d = f && bdef1(f, id); if (!d) return; const k = uid(); B.units.push({ k, id, models: ((d.pc && d.pc.t.length && d.pc.t[0][1].length) ? d.pc.t[0][1][0][0] : 1), pts: 0, wg: {}, to: '', enh: '', woff: [], aoff: [] }); B.open = null; B.msg = ''; bsave(); },
-    bOpen(k) { B.open = B.open === k ? null : k; },
+    bOpen(k) { B.open = B.open === k ? null : k; if (isPC() && B.open) DSO = null; },
     bMove(v) { const [k, d] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = i + (+d); if (i < 0 || j < 0 || j >= B.units.length) return; const t = B.units[i]; B.units[i] = B.units[j]; B.units[j] = t; bsave(); },
     bMoveTo(v) { const [k, t] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = B.units.findIndex((x) => x.k === t); if (i < 0 || j < 0 || i === j) return; const [u] = B.units.splice(i, 1); B.units.splice(j, 0, u); bsave(); },
     bDup(k) { const e = B.units.find((x) => x.k === k); if (!e) return; const c = JSON.parse(JSON.stringify(e)); c.k = uid(); c.enh = ''; c.to = ''; B.units.splice(B.units.indexOf(e) + 1, 0, c); bsave(); },
@@ -3416,7 +3424,7 @@
         document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
       } catch (e) { alert('Export PDF impossible : ' + e.message); }
     },
-    bDsOpen(id) { DSO = { id, y: window.scrollY }; if (!isPC()) setTimeout(() => window.scrollTo(0, 0), 0); },
+    bDsOpen(id) { if (isPC() && DSO && DSO.id === id) { DSO = null; return; } DSO = { id, y: window.scrollY }; if (isPC()) B.open = null; else setTimeout(() => window.scrollTo(0, 0), 0); },
     bDsClose() { const y = DSO ? DSO.y : 0; DSO = null; if (!isPC()) setTimeout(() => window.scrollTo(0, y), 0); },
     enemyUnitOpen(id) { S.ui = Object.assign({}, S.ui, { enemyUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
     unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); if (!isPC()) setTimeout(() => window.scrollTo(0, 0), 0); },
