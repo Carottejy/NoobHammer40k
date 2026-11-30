@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.24';
+var APP_VERSION = '1.69.25';
 var APP_RELEASES = [
+  { v: '1.69.25', date: '2026-11-30', notes: ['Noms vérifiés sur les Faction Packs Adeptus Mechanicus, Adepta Sororitas et Agents Impériaux (3 corrections).'] },
   { v: '1.69.24', date: '2026-11-30', notes: ['Terminologie vérifiée sur le livre de règles et les Faction Packs officiels français : Ébranlement (au lieu de Choc de Bataille), Terrain (au lieu de Décor), Occultant, Plein, Tir au jugé, Jets de risque, Placement, mouvement d\'arrivée / d\'insertion, Destruction néfaste, Combat en premier, Écran de fumée, Stationnaire, Aérodyne, unité attachée. Corrections d\'une cinquantaine de noms de stratagèmes, améliorations, détachements et unités d\'après les packs.'] },
   { v: '1.69.23', date: '2026-11-30', notes: ['Accueil : version de l\'appli sous le titre, boutons Batailles / Mes Listes retirés, encart de synchronisation remplacé par le seul bouton « Se déconnecter » (le formulaire de connexion reste visible tant qu\'on n\'est pas connecté). Un rafraîchissement garde l\'onglet et la position affichés.'] },
   { v: '1.69.22', date: '2026-11-30', notes: ['Détachements : noms français alignés sur la 2e liste de correspondance (entrées sans conflit uniquement : 36 détachements, toutes factions).'] },
