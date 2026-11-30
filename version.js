@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.37';
+var APP_VERSION = '1.69.38';
 var APP_RELEASES = [
+  { v:'1.69.38', date:'2026-11-30', notes:['Calculs › Cible : fermer la fenêtre détachement / stratagème ne replie plus l\'unité ouverte'] },
   { v:'1.69.37', date:'2026-11-30', notes:['PC : les filtres du Codex restent en haut, pleine largeur, quand une fiche est ouverte'] },
   { v:'1.69.36', date:'2026-11-30', notes:['Codex : textes d\'introduction retirés, filtres alignés en ligne sur PC'] },
   { v:'1.69.35', date:'2026-11-30', notes:['Optimisation : boutons détachement / stratagème alignés, bouton « Fermer » de la fenêtre corrigé'] },
