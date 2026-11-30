@@ -1738,6 +1738,7 @@
   }
   function viewBuild0() {
     const head = creatorTabs();
+    if (B.cm === 'conv') return head + '<div class="card"><p class="muted">Ouverture de la liste…</p></div>';
     if (B.cm === 'edit') {
       const a = army();
       let h = head + `<div class="card"><b>${a ? esc(a.name) : 'Aucune liste'}</b>`;
@@ -3416,6 +3417,31 @@
     bNew() { B.editId = ''; B.units = []; B.dets = []; B.warlord = ''; B.name = ''; B.open = null; B.cm = 'build'; bsave(); },
     bUpdate() { const a = bBuildArmy(B.editId); Object.assign(B, bdef()); B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: `Armée « ${a.name} » mise à jour : ${a.units.length} unité(s), ${a.total.points} pts.`, showImport: false, openArmy: a.id }); bsave(); },
     bDone() { const a = army(); S.editUnit = null; B.cm = ''; B.msg = ''; S.tab = 'army'; S.ui = Object.assign({}, S.ui, { importMsg: a ? `Armée « ${a.name} » enregistrée.` : '', showImport: false }); bsave(); },
+    /* liste importée (PDF, texte, JSON…) : reconstruite dans le Creator pour avoir la même interface que les autres listes */
+    async bFromArmy(a) {
+      const fail = () => { B.cm = 'edit'; B.editId = ''; bsave(); render(); };
+      try {
+        await Wahap.ready(); const ix = Wahap.index(); const nz = Wahap.norm;
+        const ids = a.units.map((u) => u.wahapId); if (!ids.length || ids.some((x) => !x)) return fail();
+        const ents = ids.map((id) => ix.units.find((x) => x.id === id)); if (ents.some((x) => !x)) return fail();
+        const facs = [...new Set(ents.map((e) => e.f))]; if (facs.length !== 1) return fail();
+        const fac = facs[0]; await Wahap.faction(fac); const f = Wahap.cached(fac); if (!f || a.units.some((u) => !bdef1(f, u.wahapId))) return fail();
+        const b = Object.assign(bdef(), { fac, name: a.name || '' });
+        if (CHAPTERS[fac] && a.chapter) { const c = CHAPTERS[fac].find((x) => x[0] === a.chapter || nz(x[1]) === nz(a.chapter)); if (c) b.ch = c[0]; }
+        b.dets = (a.detachments || []).map((en) => { const n = String(en).replace(/\s*\(\s*\d+\s*pts?\s*\)\s*$/i, ''); const d = f.detachments.find((x) => nz(T0(x.name)) === nz(n) || nz(x.e) === nz(n)); return d && d.id; }).filter(Boolean);
+        const tot = (a.total && +a.total.points) || a.units.reduce((t, u) => t + (+u.pts || 0), 0);
+        const fm = FORMATS.find((x) => +x[0] > 0 && +x[0] >= tot) || FORMATS[FORMATS.length - 1]; b.fmt = fm[0]; b.limit = +fm[0] || tot;
+        const idmap = {};
+        b.units = a.units.map((u) => { const d = bdef1(f, u.wahapId); const k = uid(); idmap[u.id] = k; const sz = (d.pc && d.pc.t.length && d.pc.t[0][1].length) ? d.pc.t[0][1][0][0] : 1; const e = { k, id: u.wahapId, models: parseInt(u.models, 10) || sz, pts: 0, wg: {}, to: '', enh: '', woff: [], aoff: [] }; if (nz(u.name) !== nz(T0(d.name))) e.nm = u.name; return e; });
+        a.units.forEach((u, i) => { if (u.attachedTo && idmap[u.attachedTo]) b.units[i].to = idmap[u.attachedTo]; if (u.warlord) b.warlord = b.units[i].k; });
+        Object.assign(B, bdef(), b, { cm: 'build', editId: a.id, fold: { wl: true, set: true, ch: true, det: true, add: true }, open: null, q: '', msg: 'Liste importée : vérifie les options d\'équipement, elles sont à resélectionner avant de sauvegarder.' });
+        a.units.forEach((u, i) => {
+          const e = B.units[i]; const en = u.enhancement && bEnhs(f).find((x) => nz(x.name) === nz(u.enhancement)); if (en) e.enh = en.key;
+          try { const extra = bCost(f, e) - bBase(f, e); const want = (+u.pts || 0) - extra; if (u.pts && want > 0 && want !== bAuto(f, e)) e.pts = want; } catch (x) { /* points automatiques */ }
+        });
+        bsave(); render();
+      } catch (x) { fail(); }
+    },
     bReopen() { const a = army(); if (!a || !a.build) return; const b = JSON.parse(JSON.stringify(a.build)); Object.assign(B, bdef(), b, { cm: 'build', editId: a.id, fold: { wl: true, set: true, ch: true, det: true, add: true }, open: null, q: '', msg: '' }); bsave(); },
     armyNew() { actions.bNew(); S.tab = 'build'; },
     impTab(v) { S.ui = Object.assign({}, S.ui, { impTab: v }); },
@@ -3432,7 +3458,7 @@
     enemyUnitOpen(id) { S.ui = Object.assign({}, S.ui, { enemyUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
     unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); if (!isPC()) setTimeout(() => window.scrollTo(0, 0), 0); },
     armyOpen(id) { const opening = S.ui.openArmy !== id; S.ui = Object.assign({}, S.ui, { openArmy: opening ? id : '', openUnit: '' }); const x = S.armies.find((y) => y.id === id); if (opening && x && !x.gameOf) { S.armyId = id; S.libId = id; } },
-    armyEdit(id) { S.armyId = id; S.libId = id; S.editUnit = null; S.ui = Object.assign({}, S.ui, { importMsg: '' }); const a = S.armies.find((x) => x.id === id); if (a && a.build) actions.bReopen(); else { B.cm = 'edit'; bsave(); } S.tab = 'build'; },
+    armyEdit(id) { S.armyId = id; S.libId = id; S.editUnit = null; S.ui = Object.assign({}, S.ui, { importMsg: '' }); const a = S.armies.find((x) => x.id === id); if (a && a.build) actions.bReopen(); else if (a) { B.cm = 'conv'; B.editId = a.id; actions.bFromArmy(a); } else { B.cm = 'edit'; bsave(); } S.tab = 'build'; },
     armyDel(id) { const x = S.armies.find((y) => y.id === id); if (!x || !confirm('Supprimer l\'armée « ' + x.name + ' » ?')) return; SY.allowEmpty = Date.now(); S.customStrats = S.customStrats.filter((c) => c.armyId !== id); delete S.armyRules[id]; S.armies = S.armies.filter((y) => y.id !== id); if (B.editId === id) B.editId = ''; if (S.ui.openArmy === id) S.ui = Object.assign({}, S.ui, { openArmy: '' }); if (S.armyId === id) S.armyId = libArmies()[0] ? libArmies()[0].id : null; },
     renameArmy() { const a = army(); const n = prompt('Nouveau nom :', a.name); if (n) a.name = n; },
     addUnit() { const a = army(); const u = { id: uid(), name: 'Nouvelle unité', weapons: [], abilities: [] }; a.units.push(u); S.editUnit = u.id; },
