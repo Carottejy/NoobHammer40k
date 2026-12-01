@@ -1256,13 +1256,14 @@
     });
     return out.join('');
   }
-  function armyDetail(a) {
+  function armyDetail(a, parts) {
     let h = '';
     h += `<div class="card"><h2>Détachements</h2>${(a.detachments || []).length ? detRecap(a) : '<p class="muted" style="margin:0">Aucun détachement.</p>'}${a.total ? `<p class="muted" style="margin-bottom:0">Total : ${a.total.points} pts${a.total.models ? ' · ' + a.total.models + ' figurines' : ''}${a.total.units ? ' · ' + a.total.units + ' unités' : ''}</p>` : ''}</div>`;
     const rules = (S.armyRules[a.id] || []).filter((r) => r && r.name);
     h += `<div class="card"><h2>Règles d'armée et de détachement</h2>${rules.length ? rules.map((r) => `<details class="note"><summary><b>${esc(r.name)}</b></summary><div>${esc(r.text || '').replace(/\n/g, '<br>')}</div></details>`).join('') : '<p class="muted" style="margin:0">Aucune règle enregistrée pour cette armée.</p>'}</div>`;
-    h += `<div class="card"><h2>Unités (${a.units.length})</h2>${armyUnitsHtml(a) || '<p class="muted">Aucune unité.</p>'}</div>`;
-    return h;
+    const un = `<div class="card"><h2>Unités (${a.units.length})</h2>${armyUnitsHtml(a) || '<p class="muted">Aucune unité.</p>'}</div>`;
+    if (parts) return [h, un];
+    return h + un;
   }
   function ttsNote(x) {
     if (TT.id !== x.id) return '';
@@ -1292,7 +1293,8 @@
     if (oa) {
       const x = oa;
       h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '<b>PDF</b>', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
-      return sheet ? h + splitWrap(ttsNote(x) + armyDetail(x), sheet) : h + ttsNote(x) + armyDetail(x);
+      if (isPC()) { const [c1, c2] = armyDetail(x, true); return h + ttsNote(x) + `<div class="c3"><div>${c1}</div><div>${c2}</div><div>${sheet || '<div class="card"><p class="muted" style="margin:0">Clique une unité pour afficher sa fiche.</p></div>'}</div></div>`; }
+      return h + ttsNote(x) + armyDetail(x);
     }
     h += '<div class="armygrid">' + lib.map((x) => {
       const pts = x.total && x.total.points != null ? x.total.points : x.units.reduce((t, u) => t + (+u.pts || 0), 0);
