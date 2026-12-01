@@ -364,7 +364,7 @@
       }
       const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: baseName(x.name) || x.name, text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
       const al = Object.keys(ab).map((k) => ab[k]).sort((p, q) => p.name.localeCompare(q.name));
-      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: e.name, b: true, c: NAVY }], sub: [{ s: e.units.join(', '), g: 0.4 }], body: [{ s: summarize(e.text) }] })); }
+      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: '(' + e.units.join(', ') + ')  ', g: 0.4 }, { s: e.name, b: true, c: NAVY }], body: [{ s: fullTxt(e.text).length > 300 ? summarize(e.text) : fullTxt(e.text) }] })); }
       return B;
     };
     const flow = (B, fs, draw) => {

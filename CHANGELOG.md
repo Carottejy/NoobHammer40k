@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.76 — 2026-12-01
+- Livret PDF : unités entre parenthèses à gauche du titre ; résumé uniquement au-delà de 300 caractères
+
 ## 1.69.75 — 2026-12-01
 - Livret PDF : cadre épaissi, caractéristiques alignées sur les armes, aptitudes en colonne droite, résumés d'aptitudes sans troncature, nom de fichier sans _livret
 
