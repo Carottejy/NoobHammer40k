@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.101';
+var APP_VERSION = '1.69.102';
 var APP_RELEASES = [
+  { v:'1.69.102', date:'2026-12-01', notes:['Creator : cases de caractéristiques éditables sur fond clair, comme dans la visualisation de liste'] },
   { v:'1.69.101', date:'2026-12-01', notes:['Mes listes : valeurs personnalisées (caractéristiques et armes) en rouge dans la fiche'] },
   { v:'1.69.100', date:'2026-12-01', notes:['Mes listes (PC) : vue en 3 colonnes (détachements et règles / unités / fiche)'] },
   { v:'1.69.99', date:'2026-12-01', notes:['Creator mobile : caractéristiques modifiables dans « Voir la fiche » (bouton d’annulation en haut de la fiche), bouton d’annulation des armes en haut des options'] },

@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.102 — 2026-12-01
+- Creator : caractéristiques éditables affichées sur fond clair (comme la liste), rouge si modifié.
+
 ## 1.69.101 — 2026-12-01
 - Mes listes : valeurs modifiées dans le Creator affichées en rouge dans la fiche d'unité.
 
