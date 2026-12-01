@@ -1124,7 +1124,8 @@
       let bytes;
       if (st.kind === 'booklet') {
         if (!st.imgs) { st.imgs = {}; await Promise.all((a.units || []).map(async (u) => { try { const im = await pdfImage(u); if (im) st.imgs[u.id] = im; } catch (e) { /* case grise */ } })); }
-        bytes = ArmyPdf.buildBooklet(a, rules, strats, { imgs: st.imgs, phases: PHASES, core: CORE_STRATS });
+        const ix = (typeof Wahap !== 'undefined' && Wahap.shownIndex()) ? Wahap.shownIndex().units : []; const aa = Object.assign({}, a, { units: (a.units || []).map((u) => { const e = u.wahapId && ix.find((x) => x.id === u.wahapId); return e && e.n ? Object.assign({}, u, { name: e.n }) : u; }) });
+        bytes = ArmyPdf.buildBooklet(aa, rules, strats, { imgs: st.imgs, phases: PHASES, core: CORE_STRATS });
       } else bytes = ArmyPdf.build(a, rules, strats);
       if (PDFX !== st || st.seq !== my) return;
       st.bytes = bytes; if (!isPC()) { pdfxDraw(); return; } /* pas d'aperçu sur mobile */

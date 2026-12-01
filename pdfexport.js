@@ -120,7 +120,9 @@
         const all = (u.weapons || []).slice(); const rg = all.filter((w) => !isMelee(w)), ml = all.filter(isMelee);
         let ws = rg.concat(ml);
         if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; const sr = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr), sm = ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm); ws = sr.concat(sm); }
-        const rest = all.length - ws.length;
+        const enW = vs.filter((v) => v.en && v.en.text && /arme suivante/i.test(v.en.text) && !all.some((w) => normN(w.name) === normN(v.en.name))).map((v) => ({ name: v.en.name, range: '—', A: '—', skill: '—', S: '—', AP: '—', D: '—', abilities: 'amélioration (profil : voir Wahapedia)' }));
+      ws = ws.concat(enW);
+      const rest = all.length - (ws.length - enW.length);
         const wrows = ws.map((w) => { const red = u.subModels && u.subModels.length && isSerg(w); const kl = wrapSegs([{ s: w.abilities || '', g: 0.25 }], sz.body - 0.4, COLS[17][1] - 5); const nl = wrapSegs([{ s: w.name, b: true, c: red ? RED : undefined }], sz.body, COLS[10][1] - 5); return { w, nl, kl, red, h: Math.max(nl.length, kl.length, 1) * lh + 1.2 * Math.min(1, s) }; });
         if (rest > 0) wrows.push({ more: ` +${rest} autre(s) arme(s)`, nl: [], kl: [], h: lh + 1.2 * Math.min(1, s) });
         const wh = wrows.reduce((t, o) => t + o.h, 0);
@@ -284,7 +286,8 @@
       const tags = tagTxt ? wrapSegs([{ s: tagTxt, c: '0.3 0.4 0.58' }], fs, TW) : [];
       const headH = Math.max(head.length * fn * 1.2, chipsH) + tags.length * fs * 1.2 + 1;
       const invT = (v) => String(v || '').replace(/\+*$/, '') + '++';
-      const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
+      const pSig = (p) => JSON.stringify([p.M, p.T, p.sv, p.inv, p.fnp, p.W, p.Ld, p.OC]); const uProf = (u.profiles || []).filter((p, i, A) => A.findIndex((q) => pSig(q) === pSig(p)) === i);
+      const profs = uProf.length > 1 ? uProf : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
       const mkStats = (p) => { const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1], ['E', p.T, 'w', 1], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7], ['PV', p.W, 'w', 1], ['CD', p.Ld, 'b2', 1], ['CO', p.OC, 'b3', 1]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
       const statRows = profs.map((p) => ({ name: profs.length > 1 ? clean(p.name || '') : '', stats: mkStats(p) })).filter((q) => q.stats.length);
       const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: WARM };

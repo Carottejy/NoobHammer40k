@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.87 — 2026-12-01
+- Export livret : fusion des profils strictement identiques ; nom officiel de l'unité ; amélioration-arme listée dans les armes.
+
 ## 1.69.86 — 2026-12-01
 - Export livret : plus d'encart Aptitudes ; liste « a / b » sous les armes avant les mots-clés (fiche pleine largeur).
 
