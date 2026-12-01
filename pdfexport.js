@@ -301,7 +301,7 @@
       const rest = all.length - ws.length;
       const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(nice(baseName(x.name) || x.name)); } });
       const rwid = Math.min(20 * sc + 4, 0.1 * TWt), cwid = Math.min(16 * sc + 2, (0.46 * TWt - rwid) / 5), nameW = TWt - rwid - cwid * 5;
-      const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
+      const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const ab = clean(w.abilities || ''); const inl = !!ab && nl.length === 1 && tw(clean(w.name), fb, true) + 5 + tw(ab, fs) <= nameW - 5; const kl = ab && !inl ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, inl, ab, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
       const thH = fs * 1.25 + 3;
       const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.4 : 0) : 0;
       const kwAll = (u.keywords || []).concat(u.factionKw || []).filter(Boolean);
@@ -333,6 +333,7 @@
           rows.forEach((rw, ri) => {
             const mel = isMelee(rw.w); fillRR(tx, y, TWt, rw.h, 2.5, mel ? '0.87 0.92 0.98' : (ri % 2 ? '0.93 0.96 1' : '0.96 0.98 1'));
             let yy = y - 1.2; rw.nl.forEach((l) => { yy -= lhb; lineOut(l, tx + 3, yy + lhb * 0.25, fb); });
+            if (rw.inl) seg({ s: rw.ab, g: 0.38 }, tx + 3 + tw(clean(rw.w.name), fb, true) + 5, yy + lhb * 0.25, fs);
             rw.kl.forEach((l) => { yy -= fs * 1.18; lineOut(l, tx + 3, yy + fs * 0.25, fs); });
             const w = rw.w; const base = y - 1.2 - lhb + lhb * 0.25;
             [mel ? 'CC' : (w.range || ''), w.A, w.skill, w.S, w.AP, w.D].forEach((v, i) => { const t = clean(String(v == null ? '' : v)); const x0 = i === 0 ? tx + nameW : cx[i]; const w0 = i === 0 ? rwid : cwid; const bold = i === 5 || i === 3; const f = Math.min(1, (w0 - 1.5) / Math.max(tw(t, fb, bold), 1)); seg({ s: t, b: bold, c: bold ? NAVY : undefined }, x0 + (w0 - tw(t, fb * f, bold)) / 2, base, fb * f); });

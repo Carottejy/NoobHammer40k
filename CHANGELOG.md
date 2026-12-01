@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.81 — 2026-12-01
+- Livret PDF : aptitudes d'arme à droite du nom de l'arme quand elles tiennent sur la ligne
+
 ## 1.69.80 — 2026-12-01
 - Livret PDF : encart nb fig - nb pts à droite sur la ligne du nom ; (leader : X) à la place de « + » ; majuscules normalisées ; titres de stratagèmes gras et soulignés ; largeur du texte gras corrigée
 
