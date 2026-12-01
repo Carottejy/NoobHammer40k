@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.92';
+var APP_VERSION = '1.69.93';
 var APP_RELEASES = [
+  { v:'1.69.93', date:'2026-12-01', notes:['Creator PC : fiche d’unité au-dessus des options (sans armes ni équipement), profils d’armes modifiables dans les options'] },
   { v:'1.69.92', date:'2026-12-01', notes:['Creator PC : caractéristiques et armes modifiables directement dans la fiche affichée (rouge si modifié)'] },
   { v:'1.69.91', date:'2026-12-01', notes:['Creator : caractéristiques et armes modifiables par unité (rouge si modifié, bouton pour tout supprimer), propres à la liste, rouges dans les exports PDF','Export livret : corrige l’ajout des armes d’amélioration'] },
   { v:'1.69.90', date:'2026-12-01', notes:['Export livret : fiches dans l’ordre du Creator (colonne gauche puis droite)'] },

@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.93 — 2026-12-01
+- Creator PC : fiche au-dessus des options, sans sections armes/équipement ; caractéristiques éditables dans la fiche, profils d'armes éditables dans les options.
+
 ## 1.69.92 — 2026-12-01
 - Creator PC : édition des caractéristiques/armes directement dans la fiche (plus dans les options) ; mobile : bloc dans les options.
 
