@@ -1207,9 +1207,10 @@
   const statBoxes = (p, fnp, compact, pi) => {
     if (OVE) { const f = (k, lb, v) => `<div class="stc"><span>${lb}</span>${ovIn('s', (pi || 0) + '.' + k, v, 'width:100%;min-width:32px')}</div>`; return `<div class="stb${compact ? ' c3' : ''}">${f('M', 'M', p.M)}${f('T', 'E', p.T)}${f('sv', 'Sv', p.sv)}${f('W', 'PV', p.W)}${f('Ld', 'CD', p.Ld)}${f('OC', 'CO', p.OC)}</div><div class="muted" style="margin-top:2px">Invulnérable ${ovIn('s', (pi || 0) + '.inv', p.inv, 'width:44px')}</div>`; }
     const q = (v) => (v !== '' && v != null && /^\d+$/.test(String(v)) ? v + '"' : v);
-    const c = [['M', q(p.M)], ['E', p.T], ['Sv', p.sv], ['PV', p.W], ['CD', p.Ld], ['CO', p.OC]];
+    const md = (f) => !!(MODV && MODV.s && MODV.s[(pi || 0) + '.' + f]); const RD = ' style="color:#e5483b"';
+    const c = [['M', q(p.M), md('M')], ['E', p.T, md('T')], ['Sv', p.sv, md('sv') || md('inv')], ['PV', p.W, md('W')], ['CD', p.Ld, md('Ld')], ['CO', p.OC, md('OC')]];
     if (fnp) c.push(['FNP', fnp + '+']);
-    return `<div class="stb${compact ? ' c3' : ''}">${c.filter((x) => x[1] !== '' && x[1] != null).map(([k, v]) => `<div class="stc"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.inv ? `<div class="muted" style="margin-top:2px">Invulnérable ${esc(p.inv)}++</div>` : ''}`;
+    return `<div class="stb${compact ? ' c3' : ''}">${c.filter((x) => x[1] !== '' && x[1] != null).map(([k, v, m]) => `<div class="stc"><span>${k}</span><b${m ? RD : ''}>${esc(v)}</b></div>`).join('')}</div>${p.inv ? `<div class="muted"${md('inv') ? ' style="margin-top:2px;color:#e5483b"' : ' style="margin-top:2px"'}>Invulnérable ${esc(p.inv)}++</div>` : ''}`;
   };
   /* armes : ligne normalisée, séparation tir / mêlée, carte « Armes » — un seul chemin pour fiches, listes, Creator et Calculs */
   const wRow = (w, name) => ({ name: name == null ? w.name : name, range: String(w.range || '').replace(/"/g, ''), A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.ab || w.abilities || '', type: w.type, _i: w._i });
@@ -1219,10 +1220,13 @@
     const [rg, ml] = wSplit(ws), lb = (fr, en) => (loc ? L(fr, en) : fr);
     return `<div class="card"><h2>${lb('Armes', 'Weapons')} (${ws.length})</h2>${rg.length ? `<div style="font-weight:600;margin:4px 0">${lb('Tir', 'Ranged')}</div>` + wTable(rg, false) : ''}${ml.length ? `<div style="font-weight:600;margin:8px 0 4px">${lb('Mêlée', 'Melee')}</div>` + wTable(ml, true) : ''}</div>`;
   };
-  const wc = (w, fl, v) => (OVE && !OVST && w._i != null ? ovIn('w', w._i + '.' + fl, v, 'width:44px') : esc(v));
-  const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${OVE && !OVST && w._i != null ? `<div class="muted">${ovIn('w', w._i + '.abilities', w.abilities, 'width:100%;font-weight:400;text-align:left')}</div>` : (w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : '')}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${wc(w, 'range', w.range || '')}</td>`}<td>${wc(w, 'A', w.A)}</td><td>${wc(w, 'skill', w.skill)}</td><td>${wc(w, 'S', w.S)}</td><td>${wc(w, 'AP', w.AP)}</td><td>${wc(w, 'D', w.D)}</td></tr>`).join('')}</tbody></table>`;
+  const wc = (w, fl, v) => (OVE && !OVST && w._i != null ? ovIn('w', w._i + '.' + fl, v, 'width:44px') : (MODV && w._j != null && MODV.w && MODV.w[w._j + '.' + fl] ? `<span style="color:#e5483b;font-weight:700">${esc(v)}</span>` : esc(v)));
+  const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${OVE && !OVST && w._i != null ? `<div class="muted">${ovIn('w', w._i + '.abilities', w.abilities, 'width:100%;font-weight:400;text-align:left')}</div>` : (w.abilities ? `<div class="muted"${MODV && w._j != null && MODV.w && MODV.w[w._j + '.abilities'] ? ' style="color:#e5483b"' : ''}>${esc(w.abilities)}</div>` : '')}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${wc(w, 'range', w.range || '')}</td>`}<td>${wc(w, 'A', w.A)}</td><td>${wc(w, 'skill', w.skill)}</td><td>${wc(w, 'S', w.S)}</td><td>${wc(w, 'AP', w.AP)}</td><td>${wc(w, 'D', w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
-  function unitPage(a, u, act, extra, noBack) {
+  /* valeurs personnalisées dans le Creator (u.mod) : en rouge dans la fiche d'une liste */
+  let MODV = null;
+  function unitPage(a, u, act, extra, noBack) { MODV = u.mod || null; try { return unitPage0(a, u, act, extra, noBack); } finally { MODV = null; } }
+  function unitPage0(a, u, act, extra, noBack) {
     act = act || 'unitOpen';
     const ws = u.weapons || [], ab = (u.abilities || []).filter((x) => x && x.name);
     const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
@@ -1232,11 +1236,11 @@
     if (u.enhancement) h += `<div style="margin-top:4px"><span class="tag">✦ ${esc(u.enhancement)}</span></div>`;
     const img = unitImg(u.wahapId, u.name);
     let main = '';
-    if (hasStat) main += profs.map((p, i) => `<div style="margin-top:${i || !img ? 10 : 0}px">${profs.length > 1 && p.name ? `<div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>` : ''}${statBoxes(p, u.fnp, !!img)}</div>`).join('');
+    if (hasStat) main += profs.map((p, i) => `<div style="margin-top:${i || !img ? 10 : 0}px">${profs.length > 1 && p.name ? `<div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>` : ''}${statBoxes(p, u.fnp, !!img, (u.profiles || []).indexOf(p) < 0 ? 0 : (u.profiles || []).indexOf(p))}</div>`).join('');
     if ((u.keywords || []).length) main += `<div class="kws" style="margin-top:10px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
     h += unitHead(img, main);
     h += (extra || '') + '</div>';
-    h += wCard(ws, false);
+    h += wCard(ws.map((w, j) => Object.assign({}, w, { _j: j })), false);
     if (u.equipment || (u.options || []).length || u.ptsNote) h += `<div class="card"><h2>Équipement et options</h2>${u.equipment ? `<div class="muted">${esc(u.equipment)}</div>` : ''}${(u.options || []).length ? `<div class="muted">Options choisies : ${u.options.map(esc).join(' · ')}</div>` : ''}${u.ptsNote ? `<div class="muted">${esc(u.ptsNote)}</div>` : ''}</div>`;
     if (ab.length) h += `<div class="card"><h2>Aptitudes (${ab.length})</h2>${ab.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>`;
     if (!hasStat && !ws.length && !ab.length) h += '<div class="card"><div class="muted">Aucun profil enregistré pour cette unité.</div></div>';

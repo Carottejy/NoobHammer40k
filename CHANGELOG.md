@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.101 — 2026-12-01
+- Mes listes : valeurs modifiées dans le Creator affichées en rouge dans la fiche d'unité.
+
 ## 1.69.100 — 2026-12-01
 - Mes listes (PC) : 3 colonnes comme le Creator — détachements/règles, unités, fiche.
 
