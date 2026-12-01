@@ -288,7 +288,7 @@
       const mkStats = (p) => { const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1], ['E', p.T, 'w', 1], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7], ['PV', p.W, 'w', 1], ['CD', p.Ld, 'b2', 1], ['CO', p.OC, 'b3', 1]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
       const statRows = profs.map((p) => ({ name: profs.length > 1 ? clean(p.name || '') : '', stats: mkStats(p) })).filter((q) => q.stats.length);
       const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: WARM };
-      const hasAb = (u.abilities || []).some((x) => x && x.name && !ENHAB.test(x.name) && !SKIP_AB.test(x.name)) || vs.some((v) => v.en); const TWt = hasAb ? Math.round(TW * 0.69) : TW, AW = TW - TWt - 5;
+      const hasAb = (u.abilities || []).some((x) => x && x.name && !ENHAB.test(x.name) && !SKIP_AB.test(x.name)) || vs.some((v) => v.en); const TWt = TW;
       const bh = fb * 1.12 * 1.3 + 4, capH = fs * 1.2;
       const unitW = Math.min.apply(null, statRows.map((q) => TWt / q.stats.reduce((t, x) => t + x[3], 0)).concat([62]));
       const statF = Math.min.apply(null, [fb * 1.12].concat([].concat.apply([], statRows.map((q) => q.stats.map((x) => fb * 1.12 * (unitW * x[3] - 5) / Math.max(tw(x[0], fb * 1.12, true) + 6 + tw(clean(String(x[1])), fb * 1.12, true), 1))))));
@@ -315,9 +315,9 @@
       const kwAll = (u.keywords || []).concat(u.factionKw || []).filter(Boolean);
       const kwL = kwAll.length ? wrapSegs([{ s: 'Mots-clés : ', b: true, c: '0.3 0.4 0.58' }, { s: kwAll.join(', '), c: '0.4 0.45 0.55' }], fs - 0.3, TWt) : [];
       const kwH = kwL.length ? kwL.length * (fs - 0.3) * 1.18 + 3 : 0;
-      const cf = fs + 0.3; const chips = names.map((nm) => { const ls = wrapSegs([{ s: nm, c: NAVY }], cf, AW - 8); return { ls, h: ls.length * cf * 1.2 + 2 }; });
-      const abH = names.length ? thH + 2 + chips.reduce((t, c) => t + c.h + 2, 0) : 0;
-      const h = pad + headH + 3 + Math.max(statsH + eqH + wH + wnH + kwH, abH) + pad;
+      const abL = names.length ? wrapSegs([{ s: 'Aptitudes : ', b: true, c: NAVY }, { s: names.join(' / '), c: NAVY }], fs - 0.3, TWt) : [];
+      const abH = abL.length ? abL.length * (fs - 0.3) * 1.18 + 3 : 0;
+      const h = pad + headH + 3 + (statsH + eqH + wH + wnH + abH + kwH) + pad;
       const draw = (x, top, imgH) => {
         fillStrokeRR(x, top, cw, h, 7, 1.7, '0.972 0.985 1', '0.34 0.50 0.74');
         /* image : sans cadre, centrée en hauteur sur la fiche */
@@ -350,11 +350,8 @@
           if (rest > 0) { seg({ s: ' +' + rest + ' autre(s) arme(s)', g: 0.45 }, tx, y - fs * 1.1, fs); y -= fs * 1.4; }
         }
         if (wNote.length) { y -= 1; wNote.forEach((l) => { y -= (fs - 0.3) * 1.18; lineOut(l, tx, y + (fs - 0.3) * 0.25, fs - 0.3); }); }
+        if (abL.length) { y -= 1.5; abL.forEach((l) => { y -= (fs - 0.3) * 1.18; lineOut(l, tx, y + (fs - 0.3) * 0.25, fs - 0.3); }); }
         if (kwL.length) { y -= 1.5; kwL.forEach((l) => { y -= (fs - 0.3) * 1.18; lineOut(l, tx, y + (fs - 0.3) * 0.25, fs - 0.3); }); }
-        if (hasAb) {
-          const ax = tx + TWt + 5; let ya = yTop; fillRR(ax, ya, AW, thH, 3, '0.76 0.85 0.95'); seg({ s: 'Aptitudes', b: true, c: NAVY }, ax + 3, ya - thH + 2.4, fs); ya -= thH + 2;
-          chips.forEach((c, ci) => { let yy = ya - 1; c.ls.forEach((l) => { yy -= cf * 1.2; lineOut(l, ax + 3, yy + cf * 0.25, cf); }); ya -= c.h + 2; });
-        }
       };
       return { h, draw };
     }

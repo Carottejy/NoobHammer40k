@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.86 — 2026-12-01
+- Export livret : plus d'encart Aptitudes ; liste « a / b » sous les armes avant les mots-clés (fiche pleine largeur).
+
 ## 1.69.85 — 2026-12-01
 - Creator PC : déplier une unité ouvre options + fiche (replie les autres) ; boutons « Voir la fiche/options » retirés sur PC.
 
