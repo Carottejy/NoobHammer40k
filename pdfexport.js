@@ -200,5 +200,179 @@
     const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
     return bytes;
   }
-  window.ArmyPdf = { build };
+
+  /* ===== Export « Livret » : page 1 = fiches d'unités (image à gauche, noms d'aptitudes seulement), page 2+ = règles, stratagèmes par phase, détail des aptitudes ===== */
+  function buildBooklet(a, rules, strats, o) {
+    o = o || {}; const imgs = o.imgs || {}; const PHS = o.phases || []; const core = o.core || [];
+    const PW = 595, PH = 842, M = 18, G = 5;
+    const units = a.units || [];
+    const pts = a.total && a.total.points != null ? a.total.points : units.reduce((t, u) => t + (+u.pts || 0), 0);
+    const figs = units.reduce((t, u) => t + (+u.models || 0), 0);
+    const byId = {}; units.forEach((u) => { byId[u.id] = u; });
+    const att = {}; units.forEach((u) => { if (u.attachedTo && byId[u.attachedTo] && u.attachedTo !== u.id) (att[u.attachedTo] = att[u.attachedTo] || []).push(u); });
+    const attached = new Set(); Object.keys(att).forEach((k) => att[k].forEach((u) => attached.add(u.id)));
+    const order = []; units.filter((u) => !attached.has(u.id)).forEach((u) => { order.push({ u, host: null }); (att[u.id] || []).forEach((e) => order.push({ u: e, host: u })); });
+    const pages = []; let cur = null;
+    const newPage = () => { cur = []; pages.push(cur); return cur; };
+    const emit = (c) => cur.push(c);
+    const fillRect = (x, top, w, h, g) => emit(`${g} g ${x.toFixed(1)} ${(top - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f 0 g`);
+    const strokeRect = (x, top, w, h, lw) => emit(`${lw} w ${x.toFixed(1)} ${(top - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`);
+    const hline = (x1, x2, yy, lw) => emit(`${lw} w ${x1.toFixed(1)} ${yy.toFixed(1)} m ${x2.toFixed(1)} ${yy.toFixed(1)} l S`);
+    const seg = (sg, x, base, size) => { const t = clean(sg.s); const col = sg.c ? sg.c + ' rg ' : (sg.g != null ? sg.g + ' g ' : ''); emit(`${col}BT /${sg.b ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${base.toFixed(1)} Td (${esc(t)}) Tj ET${col ? ' 0 g' : ''}`); return tw(t, size, sg.b); };
+    const lineOut = (segs, x, base, size) => { let cx = x; segs.forEach((sg) => { cx += seg(sg, cx, base, size); }); };
+    const usedImgs = [];
+    const drawImg = (u, x, top, w, h) => {
+      const im = imgs[u.id]; if (!im || !im.bin) { fillRect(x, top, w, h, 0.92); return; }
+      let k = usedImgs.indexOf(u.id); if (k < 0) { usedImgs.push(u.id); k = usedImgs.length - 1; }
+      const r = Math.min(w / im.w, h / im.h), dw = im.w * r, dh = im.h * r;
+      fillRect(x, top, w, h, 0.96);
+      emit(`q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${(x + (w - dw) / 2).toFixed(1)} ${(top - h + (h - dh) / 2).toFixed(1)} cm /Im${k} Do Q`);
+    };
+
+    /* ---------- page 1 : fiches ---------- */
+    function card(r, cw, sc, mode) {
+      const u = r.u; const iw = Math.round(cw * 0.21), pad = 3, TW = cw - iw - pad * 2;
+      const fn = 8.2 * sc, fb = 6.3 * sc, fs = 5.4 * sc, lhb = fb * 1.2;
+      const right = [u.models ? u.models + ' fig.' : '', u.pts ? u.pts + ' pts' : ''].filter(Boolean).join('  -  ');
+      const head = wrapSegs([{ s: (r.host ? '+ ' : '') + u.name, b: true }], fn, TW - (right ? tw(clean(right), fb + 0.3, true) + 6 : 0));
+      const tagTxt = [r.host ? (u.role === 'support' ? 'Appui' : 'Chef') + ' > ' + r.host.name : '', u.warlord ? 'Seigneur de guerre' : '', u.enhancement ? '* ' + u.enhancement : ''].filter(Boolean).join('  /  ');
+      const tags = tagTxt ? wrapSegs([{ s: tagTxt, g: 0.3 }], fs, TW) : [];
+      const headH = head.length * fn * 1.2 + tags.length * fs * 1.2 + 1;
+      const st = [['M', u.M ? (/^\d+$/.test(u.M) ? u.M + '"' : u.M) : ''], ['E', u.T], ['Sv', u.sv], ['PV', u.W], ['CD', u.Ld], ['CO', u.OC]];
+      if (u.inv) st.push(['Inv', u.inv + '++']); if (u.fnp) st.push(['FNP', u.fnp + '+']);
+      const stats = st.filter((x) => x[1] !== '' && x[1] != null); const bw = Math.min(30 * sc + 6, TW / Math.max(stats.length, 1)), bh = fs * 1.15 + fb * 1.25 + 2;
+      const all = (u.weapons || []).slice(); const rg = all.filter((w) => !isMelee(w)), ml = all.filter(isMelee);
+      let ws = rg.concat(ml);
+      if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
+      const rest = all.length - ws.length;
+      const cwid = 14.5 * sc + 1, rwid = 17 * sc + 3, nameW = Math.max(40, TW - rwid - cwid * 5);
+      const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true }], fb, nameW - 3); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.3 }], fs, nameW - 3) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 1.6 }; });
+      const thH = fs * 1.2 + 2;
+      const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.3 : 0) : 0;
+      const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[x.name]) { seen[x.name] = 1; names.push(x.name); } });
+      const ab = names.length ? wrapSegs([{ s: 'Aptitudes : ', b: true, g: 0.3 }, { s: names.join(' - '), g: 0.1 }], fs + 0.4, TW) : [];
+      const abH = ab.length * (fs + 0.4) * 1.2;
+      const h = pad + headH + 2 + bh + 3 + wH + (ab.length ? 3 + abH : 0) + pad;
+      const draw = (x, top, imgH) => {
+        strokeRect(x, top, cw, h, 0.6);
+        drawImg(u, x + 0.5, top - 0.5, iw - 1, imgH - 1);
+        const tx = x + iw + pad; let y = top - pad;
+        head.forEach((l) => { y -= fn * 1.2; lineOut(l, tx, y + fn * 0.25, fn); });
+        if (right) { const rs = fb + 0.3; const rw = tw(clean(right), rs, true); seg({ s: right, b: true, g: 0.2 }, tx + TW - rw, top - pad - rs * 1.0, rs); }
+        tags.forEach((l) => { y -= fs * 1.2; lineOut(l, tx, y + fs * 0.25, fs); });
+        y -= 3;
+        stats.forEach((q, i) => { const bx = tx + i * bw; fillRect(bx + 0.5, y, bw - 1, bh, 0.92); const lw2 = tw(q[0], fs, false); seg({ s: q[0], g: 0.35 }, bx + (bw - lw2) / 2, y - fs * 1.0, fs); const val = clean(String(q[1])); const vs = fb * Math.min(1, (bw - 2) / Math.max(tw(val, fb, true), 1)); seg({ s: val, b: true }, bx + (bw - tw(val, vs, true)) / 2, y - bh + 2.2, vs); });
+        y -= bh + 3;
+        if (ws.length) {
+          fillRect(tx, y, TW, thH, 0.85);
+          const cx = [tx + nameW, tx + nameW + rwid]; for (let i = 1; i < 5; i++) cx.push(cx[i] + cwid);
+          seg({ s: 'Arme', b: true }, tx + 2, y - thH + 2, fs);
+          ['Port.', 'A', 'CT', 'F', 'PA', 'D'].forEach((t, i) => { const x0 = i === 0 ? tx + nameW : cx[i]; const w0 = i === 0 ? rwid : cwid; seg({ s: t, b: true }, x0 + (w0 - tw(t, fs, true)) / 2, y - thH + 2, fs); });
+          y -= thH;
+          rows.forEach((rw) => {
+            hline(tx, tx + TW, y, 0.2);
+            let yy = y; rw.nl.forEach((l) => { yy -= lhb; lineOut(l, tx + 2, yy + lhb * 0.25, fb); });
+            rw.kl.forEach((l) => { yy -= fs * 1.18; lineOut(l, tx + 2, yy + fs * 0.25, fs); });
+            const w = rw.w; const base = y - lhb + lhb * 0.25;
+            [isMelee(w) ? 'CC' : (w.range || ''), w.A, w.skill, w.S, w.AP, w.D].forEach((v, i) => { const t = clean(String(v == null ? '' : v)); const x0 = i === 0 ? tx + nameW : cx[i]; const w0 = i === 0 ? rwid : cwid; const f = Math.min(1, (w0 - 1.5) / Math.max(tw(t, fb), 1)); seg({ s: t }, x0 + (w0 - tw(t, fb * f)) / 2, base, fb * f); });
+            y -= rw.h;
+          });
+          if (rest > 0) { hline(tx, tx + TW, y, 0.2); seg({ s: ' +' + rest + ' autre(s) arme(s)', g: 0.45 }, tx, y - fs * 1.1, fs); y -= fs * 1.3; }
+        }
+        if (ab.length) { y -= 3; ab.forEach((l) => { y -= (fs + 0.4) * 1.2; lineOut(l, tx, y + fs * 0.25, fs + 0.4); }); }
+      };
+      return { h, draw };
+    }
+    function place(sc, cols, mode, availH) {
+      const cw = (PW - 2 * M - (cols - 1) * G) / cols; const cs = order.map((r) => card(r, cw, sc, mode));
+      const colsH = Array(cols).fill(0), colsC = Array.from({ length: cols }, () => []);
+      cs.forEach((c) => { let k = 0; for (let i = 1; i < cols; i++) if (colsH[i] < colsH[k]) k = i; colsC[k].push(c); colsH[k] += c.h + G; });
+      const fit = Math.max.apply(null, colsH) - G <= availH;
+      return { fit, cs, colsC, cw, imgH: cs.length ? Math.min.apply(null, cs.map((c) => c.h)) : 0 };
+    }
+    newPage();
+    let y0 = PH - M;
+    const title = (t, size, bold, g) => { y0 -= size * 1.25; seg({ s: t, b: bold, g }, M, y0 + size * 0.22, size); };
+    title(a.name || 'Armée', 15, true);
+    title([a.faction, a.chapter, pts + ' pts', units.length + ' unités', figs ? figs + ' figurines' : ''].filter(Boolean).join('  -  '), 8.5, false, 0.25);
+    if ((a.detachments || []).length) title('Détachement : ' + a.detachments.join('  |  '), 8, true);
+    y0 -= 4;
+    const availH = y0 - (M + 12);
+    let chosen = null, fallback = null;
+    [0, 2, 3, 4].some((mode) => {
+      let bestM = null;
+      [2, 1, 3].forEach((cols) => { for (let sc = 1.8; sc >= 0.3; sc -= 0.02) { if (bestM && sc <= bestM.sc + 0.001) break; if (place(sc, cols, mode, availH).fit) { bestM = { sc, cols, mode }; break; } } });
+      if (bestM && (!fallback || bestM.sc > fallback.sc)) fallback = bestM;
+      if (bestM && bestM.sc >= 0.7) { chosen = bestM; return true; }
+      return false;
+    });
+    chosen = chosen || fallback || { sc: 0.3, cols: 2, mode: 4 };
+    const pl = place(chosen.sc, chosen.cols, chosen.mode, availH);
+    pl.colsC.forEach((col, i) => { let yy = y0; const x = M + i * (pl.cw + G); col.forEach((c) => { c.draw(x, yy, pl.imgH); yy -= c.h + G; }); });
+
+    /* ---------- page 2+ : règles, stratagèmes par phase, aptitudes ---------- */
+    const plain = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();
+    const phLabel = (id) => (PHS.find((p) => p.id === id) || {}).label || id;
+    const blocks = (clipN) => {
+      const B = []; const cl = (t) => (clipN ? clip(t, clipN) : t);
+      const rl = (rules || []).filter((r) => r && r.name);
+      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', head: [{ s: r.name, b: true }], body: [{ s: ' ' }, { s: cl(plain(r.text)) }] })); }
+      const all = (core || []).map((x) => Object.assign({}, x, { _core: true })).concat((strats || []).filter((x) => x && x.name));
+      if (all.length) {
+        B.push({ k: 'h1', t: 'Stratagèmes par phase' });
+        const grp = {}; all.forEach((x) => { const ph = x.phases || []; const key = ph.length >= 4 || !ph.length ? '_all' : (PHS.find((p) => ph.includes(p.id)) || {}).id || '_all'; (grp[key] = grp[key] || []).push(x); });
+        PHS.map((p) => p.id).concat(['_all']).forEach((key) => {
+          const l = grp[key]; if (!l) return;
+          B.push({ k: 'h2', t: key === '_all' ? 'Plusieurs phases' : phLabel(key) });
+          l.forEach((x) => B.push({ k: 'item', head: [{ s: x.name, b: true }, { s: ' (' + (x.cp || 1) + ' PC' + (x._core ? ', de base' : x.detachment ? ', ' + x.detachment : '') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: 'Quand : ', b: true }, { s: cl(plain(x.when)) + ' ' }].concat(x.target ? [{ s: 'Cible : ', b: true }, { s: cl(plain(x.target)) + ' ' }] : [], [{ s: 'Effet : ', b: true }, { s: cl(plain(x.effect)) }]) }));
+        });
+      }
+      const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(x.name); const e = ab[k] = ab[k] || { name: x.name, text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
+      const al = Object.keys(ab).map((k) => ab[k]).sort((p, q) => p.name.localeCompare(q.name));
+      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', head: [{ s: e.name, b: true }, { s: ' (' + e.units.join(', ') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: cl(effect(e.text, 99999)) }] })); }
+      return B;
+    };
+    const flow = (B, fs, draw) => {
+      const CW2 = (PW - 2 * M - 10) / 2; let pg = 0, col = 0, yy = PH - M; let np = 1;
+      const room = (need) => { if (yy - need >= M + 12) return; if (col === 0) { col = 1; yy = PH - M; } else { col = 0; yy = PH - M; pg++; np = Math.max(np, pg + 1); if (draw) newPage(); } };
+      B.forEach((b) => {
+        if (b.k === 'h1' || b.k === 'h2') {
+          const sz = b.k === 'h1' ? fs + 2.2 : fs + 0.8; room(sz * 1.3 + 8 + fs * 1.2 * 3); yy -= (b.k === 'h1' ? 6 : 3);
+          if (draw) { const x = M + col * (CW2 + 10); if (b.k === 'h1') { fillRect(x, yy, CW2, sz * 1.5, 0.82); seg({ s: b.t, b: true }, x + 3, yy - sz * 1.5 + sz * 0.38, sz); } else { seg({ s: b.t, b: true, g: 0.2 }, x + 1, yy - sz * 1.1, sz); hline(x, x + CW2, yy - sz * 1.3, 0.4); } }
+          yy -= sz * 1.5 + 1; return;
+        }
+        const lines = wrapSegs(b.head.concat(b.body), fs, CW2 - 2); const lh = fs * 1.18;
+        lines.forEach((l, i) => { room(lh + (i === 0 ? 2 : 0)); if (i === 0) yy -= 2; yy -= lh; if (draw) lineOut(l, M + col * (CW2 + 10) + 1, yy + lh * 0.26, fs); });
+      });
+      return np;
+    };
+    let plan = null;
+    [0, 260].some((cn) => { const B = blocks(cn); for (let fs = 7.4; fs >= (cn ? 4.6 : 5.2); fs -= 0.1) { if (flow(B, fs, false) === 1) { plan = { B, fs }; return true; } } return false; });
+    if (!plan) plan = { B: blocks(0), fs: 5.8 };
+    if (plan.B.length) { newPage(); flow(plan.B, plan.fs, true); }
+
+    /* ---------- assemblage du PDF ---------- */
+    const n = pages.length; const objs = []; const add = (t) => { objs.push(t); return objs.length; };
+    add('<< /Type /Catalog /Pages 2 0 R >>'); add('PAGES');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const imIds = usedImgs.map((id) => { const im = imgs[id]; return add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`); });
+    const xo = imIds.length ? ` /XObject << ${imIds.map((id, k) => `/Im${k} ${id} 0 R`).join(' ')} >>` : '';
+    const pids = [];
+    pages.forEach((p, i) => {
+      const foot = `0.4 g BT /F1 6.5 Tf ${M} 10 Td (NoobHammer40k  -  livret  -  page ${i + 1}/${n}  -  ${clean(a.name || '')}) Tj ET 0 g`;
+      const body = p.join('\n') + '\n' + foot; const cid = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
+      pids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cid} 0 R >>`));
+    });
+    objs[1] = `<< /Type /Pages /Kids [${pids.map((x) => x + ' 0 R').join(' ')}] /Count ${n} >>`;
+    let payload = ''; try { payload = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, army: a, rules: rules || [], strats: strats || [] })))); } catch (e) { payload = ''; }
+    if (payload) { const dn = add(`<< /Length ${payload.length + 11} >>\nstream\nNH40KDATA:${payload}\nendstream`); objs[0] = `<< /Type /Catalog /Pages 2 0 R /NHData ${dn} 0 R >>`; }
+    let out = '%PDF-1.4\n'; const off = [];
+    objs.forEach((ob, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${ob}\nendobj\n`; });
+    const xr = out.length;
+    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map((q) => String(q).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return bytes;
+  }
+  window.ArmyPdf = { build, buildBooklet };
 })();

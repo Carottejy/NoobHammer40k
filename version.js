@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.68';
+var APP_VERSION = '1.69.69';
 var APP_RELEASES = [
+  { v:'1.69.69', date:'2026-12-01', notes:['Export PDF « Livret » (bouton 📘) : page 1 = fiches d\'unités avec image, page 2 = règles, stratagèmes par phase et détail des aptitudes ; l\'export existant devient « Une page »'] },
   { v:'1.69.68', date:'2026-12-01', notes:['Image personnalisée d\'une fiche par lien web (bouton 🖼) : attachée à la fiche, enregistrée dans la base du compte et disponible sur tous les appareils'] },
   { v:'1.69.65', date:'2026-11-30', notes:['Bataille — début de tour : textes d\'explication retirés ; marquage : bouton « Réaliser » à côté de « Défausser », points primaires et secondaires en gros'] },
   { v:'1.69.64', date:'2026-11-30', notes:['Armée adverse (bataille) : un clic sur une unité ouvre sa fiche ; effectif initial seul (plus de PV restants, de +/−, ni des boutons Rétablir, Retirer, Remplacer) ; bouton « Choisir comme cible » supprimé de la fiche'] },
