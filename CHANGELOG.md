@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.83 — 2026-12-01
+- Creator : améliorations « Figurine uniquement » réservées aux Personnages ; « Unité uniquement » masquées pour les Personnages.
+
 ## 1.69.82 — 2026-12-01
 - Livret PDF : fusion des fiches identiques malgré des améliorations différentes ; améliorations listées dans les aptitudes (fiche + page 2) ; améliorations touchant l'équipement signalées dans l'équipement et sous les armes
 

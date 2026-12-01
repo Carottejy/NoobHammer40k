@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.82';
+var APP_VERSION = '1.69.83';
 var APP_RELEASES = [
+  { v:'1.69.83', date:'2026-12-01', notes:['Creator : les améliorations « Figurine uniquement » ne sont proposées qu’aux Personnages, et celles « Unité uniquement » jamais aux Personnages'] },
   { v:'1.69.82', date:'2026-12-01', notes:['Livret PDF : les fiches identiques à l\'amélioration près fusionnent (ex. 2 Lames Parfaites) ; les améliorations apparaissent dans les aptitudes (fiche et page 2), et leurs effets sur l\'équipement dans le détail de l\'équipement et sous les armes'] },
   { v:'1.69.81', date:'2026-12-01', notes:['Livret PDF : aptitudes d\'arme à droite du nom de l\'arme quand elles tiennent sur la ligne (gain de place)'] },
   { v:'1.69.80', date:'2026-12-01', notes:['Livret PDF : encart « nb fig - nb pts » à droite sur la ligne du nom, « + » remplacé par (leader : …) / (appui : …), noms en majuscules passés en casse normale, titres de stratagèmes en gras et soulignés, largeur du gras corrigée (mots collés)'] },
