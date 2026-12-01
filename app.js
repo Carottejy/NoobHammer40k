@@ -1907,7 +1907,7 @@
     let c3 = '';
     const d0 = DSO && f.units.find((x) => x.id === DSO.id);
     if (d0 && !B.open) c3 = dsPage(f, d0, true);
-    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) c3 = `<div class="card"><h2>⚙️ ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>` + (d0 ? dsPage(f, d0, true) : ''); }
+    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) c3 = `<div class="card"><h2>⚙️ Options — ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>` + (d0 ? dsPage(f, d0, true) : ''); }
     return top + `<div class="c3"><div>${c1}${sv}</div><div>${c2}</div><div>${c3}</div></div>`;
   }
   function bKwOpts(f) {
@@ -1986,7 +1986,7 @@
       <label style="margin-top:6px">Nom de l'unité${e.nm ? ' <span class="muted">(' + esc(T0(d.name)) + ')</span>' : ''}</label><input type="text" data-bu="${e.k}" data-bk="nm" value="${esc(e.nm || '')}" placeholder="${esc(T0(d.name))}">
       <div class="muted">${esc(bgrp(d))}${host ? ' · rejoint ' + esc(host.nm || T0(bdef1(f, host.id).name)) : ''}${e.enh ? ' · ' + esc((bEnhs(f).find((x) => x.key === e.enh) || {}).name || '') : ''}</div>
       <div class="row" style="margin-top:6px"><div style="flex:1"><label>Figurines</label>${sizes.length ? `<select data-bu="${e.k}" data-bk="models">${sizes.map((z) => `<option value="${z[0]}" ${z[0] === +e.models ? 'selected' : ''}>${z[0]}</option>`).join('')}</select>` : `<input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="models" value="${e.models}">`}</div><div style="flex:1"><label>Points${bAuto(f, e) ? ' (auto ' + bAuto(f, e) + ')' : ''}</label><input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="pts" value="${e.pts || ''}" placeholder="${bAuto(f, e) || ''}"></div></div>
-      <div class="row" style="margin-top:6px">${dsInline(f, d).replace('margin-top:6px', 'margin:0')}<button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Voir les options'}</button></div>`;
+      ${isPC() ? '' : `<div class="row" style="margin-top:6px">${dsInline(f, d).replace('margin-top:6px', 'margin:0')}<button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Voir les options'}</button></div>`}`;
     if (open && !isPC()) h += bUnitOptions(f, e, d);
     return h + '</div></div>';
   }
@@ -3391,7 +3391,7 @@
     },
     bRetry() { B.err = ''; B.facErr = ''; B.loading = false; B.facLoad = false; },
     bGrp(v) { B.grp = v; bsave(); },
-    bFold(id) { B.fold[id] = /^u/.test(id) && B.fold[id] === undefined ? false : !B.fold[id]; bsave(); },
+    bFold(id) { if (isPC() && /^u/.test(id) && B.units.some((x) => 'u' + x.k === id)) { const ue = B.units.find((x) => 'u' + x.k === id); if (B.fold[id] !== false) { B.units.forEach((x) => { B.fold['u' + x.k] = true; }); B.fold[id] = false; B.open = ue.k; DSO = { id: ue.id, y: window.scrollY }; } else { B.fold[id] = true; B.open = null; DSO = null; } bsave(); return; } B.fold[id] = /^u/.test(id) && B.fold[id] === undefined ? false : !B.fold[id]; bsave(); },
     bAdd(id) { const f = bfac(); const d = f && bdef1(f, id); if (!d) return; const k = uid(); B.units.push({ k, id, models: ((d.pc && d.pc.t.length && d.pc.t[0][1].length) ? d.pc.t[0][1][0][0] : 1), pts: 0, wg: {}, to: '', enh: '', woff: [], aoff: [] }); B.open = null; B.msg = ''; bsave(); },
     bOpen(k) { B.open = B.open === k ? null : k; if (isPC()) { const ue = B.open && B.units.find((x) => x.k === B.open); DSO = ue ? { id: ue.id, y: window.scrollY } : null; } },
     bMove(v) { const [k, d] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = i + (+d); if (i < 0 || j < 0 || j >= B.units.length) return; const t = B.units[i]; B.units[i] = B.units[j]; B.units[j] = t; bsave(); },

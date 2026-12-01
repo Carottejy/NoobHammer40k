@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.84';
+var APP_VERSION = '1.69.85';
 var APP_RELEASES = [
+  { v:'1.69.85', date:'2026-12-01', notes:['Creator PC : déplier une unité affiche « Options » + la fiche dessous ; boutons « Voir la fiche / options » supprimés'] },
   { v:'1.69.84', date:'2026-12-01', notes:['Creator PC : cliquer une unité ouvre ses options et sa fiche en dessous (referme les autres)','Creator : texte des points retiré, 3 boutons de même taille'] },
   { v:'1.69.83', date:'2026-12-01', notes:['Creator : les améliorations « Figurine uniquement » ne sont proposées qu’aux Personnages, et celles « Unité uniquement » jamais aux Personnages'] },
   { v:'1.69.82', date:'2026-12-01', notes:['Livret PDF : les fiches identiques à l\'amélioration près fusionnent (ex. 2 Lames Parfaites) ; les améliorations apparaissent dans les aptitudes (fiche et page 2), et leurs effets sur l\'équipement dans le détail de l\'équipement et sous les armes'] },

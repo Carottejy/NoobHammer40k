@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.85 — 2026-12-01
+- Creator PC : déplier une unité ouvre options + fiche (replie les autres) ; boutons « Voir la fiche/options » retirés sur PC.
+
 ## 1.69.84 — 2026-12-01
 - Creator PC : un clic sur une unité ouvre options + fiche, referme les autres ; sinon tout se ferme.
 - Creator : suppression du texte sur les points ; boutons Sauvegarder/Copie/Vider de même taille.
