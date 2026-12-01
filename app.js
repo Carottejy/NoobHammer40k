@@ -1921,7 +1921,7 @@
     let c3 = '';
     const d0 = DSO && f.units.find((x) => x.id === DSO.id);
     if (d0 && !B.open) c3 = dsPage(f, d0, true);
-    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) { let fs0 = ''; if (d0) { OVE = oe; try { fs0 = dsPage(f, d0, true, true); } finally { OVE = null; } } c3 = fs0 + `<div class="card"><h2>⚙️ Options — ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>`; } }
+    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) { let fs0 = ''; if (d0) { OVE = oe; try { fs0 = dsPage(f, d0, true, true); } finally { OVE = null; } } c3 = fs0 + `<div class="card"><h2>⚙️ Options — ${esc(oe.nm || T0(od.name))}${ovN(oe, 'w') ? ovBtn(oe, 'w', '↺ Caractéristiques Armes') : ''}</h2>${bUnitOptions(f, oe, od)}</div>`; } }
     return top + `<div class="c3"><div>${c1}${sv}</div><div>${c2}</div><div>${c3}</div></div>`;
   }
   function bKwOpts(f) {
@@ -2015,7 +2015,7 @@
       } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">${L('Équipement', 'Wargear')}</label>${wbt()}`;
       if (!wrRules(d).length && (d.wo || []).length) h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>`;
     if (!isPC()) h += bOvHtml(f, e, d);
-    if (ovN(e, 'w')) h += `<div style="margin-top:8px">${ovBtn(e, 'w', '↺ Supprimer les personnalisations des armes').replace('margin-left:6px;', '')}</div>`;
+    if (!isPC() && ovN(e, 'w')) h += `<div style="margin-top:8px">${ovBtn(e, 'w', '↺ Caractéristiques Armes').replace('margin-left:6px;', '')}</div>`;
     return h;
   }
   function bUnitCard(f, e, i) {

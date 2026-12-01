@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.97 — 2026-12-01
+- Creator : bouton « ↺ Caractéristiques Armes » à côté du titre des options.
+
 ## 1.69.96 — 2026-12-01
 - Creator : deux boutons de réinitialisation indépendants (caractéristiques / armes).
 - Creator : chargement de faction avec nouvel essai automatique, erreur d'affichage distinguée de l'erreur de chargement et détaillée.
