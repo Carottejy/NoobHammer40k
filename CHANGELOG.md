@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.77 — 2026-12-01
+- Livret PDF : unités concernées entre parenthèses à droite du titre de l'aptitude
+- Résumés < 300 caractères pour les 604 aptitudes et règles de détachement longues, enregistrés dans data/abilsum.js (recherche par empreinte du texte, sinon par nom, sinon condenseur automatique)
+
 ## 1.69.76 — 2026-12-01
 - Livret PDF : unités entre parenthèses à gauche du titre ; résumé uniquement au-delà de 300 caractères
 

@@ -47,6 +47,15 @@
     ABBR.forEach((r) => { x = x.replace(r[0], r[1]); });
     return x.replace(/\s+([.,;:])/g, '$1').replace(/\s+/g, ' ').trim();
   };
+  /* résumé enregistré (data/abilsum.js) : par empreinte du texte complet, sinon par nom ; repli sur le condenseur */
+  const fnv = (x) => { let h = 0x811c9dc5; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+  const SUM = (text, name) => {
+    const full = String(text || '').replace(/\s+/g, ' ').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();
+    if (full.length <= 300) return full;
+    const D = typeof window !== 'undefined' && window.ABILSUM;
+    if (D) { const h = D.h[fnv(String(text || '').replace(/\s+/g, ' ').trim())]; if (h) return h; const n = name && D.n[normN(baseName(name))]; if (n) return n; }
+    return summarize(text);
+  };
   const fullTxt = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();
   const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; let c = s.slice(0, n); const sp = c.lastIndexOf(' '); if (sp > n * 0.5) c = c.slice(0, sp); return c.replace(/[\s,;:.\-]+$/, '').replace(/\s+(?:de|du|des|la|le|les|à|au|aux|si|un|une|qu'|d'|l'|et|ou|en)$/i, '') + '...'; };
 
@@ -351,7 +360,7 @@
     const blocks = (cond) => {
       const B = []; const cl = (t) => (cond ? summarize(t) : fullTxt(t));
       const rl = (rules || []).filter((r) => r && r.name);
-      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', stack: true, head: [{ s: r.name, b: true, c: NAVY }], body: [{ s: cl(r.text) }] })); }
+      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', stack: true, head: [{ s: r.name, b: true, c: NAVY }], body: [{ s: cond ? summarize(r.text) : SUM(r.text, r.name) }] })); }
       const all = (core || []).map((x) => Object.assign({}, x, { _core: true })).concat((strats || []).filter((x) => x && x.name));
       if (all.length) {
         B.push({ k: 'h1', t: 'Stratagèmes par phase' });
@@ -364,7 +373,7 @@
       }
       const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: baseName(x.name) || x.name, text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
       const al = Object.keys(ab).map((k) => ab[k]).sort((p, q) => p.name.localeCompare(q.name));
-      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: '(' + e.units.join(', ') + ')  ', g: 0.4 }, { s: e.name, b: true, c: NAVY }], body: [{ s: fullTxt(e.text).length > 300 ? summarize(e.text) : fullTxt(e.text) }] })); }
+      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: e.name + '  ', b: true, c: NAVY }, { s: '(' + e.units.join(', ') + ')', g: 0.4 }], body: [{ s: SUM(e.text, e.name) }] })); }
       return B;
     };
     const flow = (B, fs, draw) => {

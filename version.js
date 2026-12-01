@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.76';
+var APP_VERSION = '1.69.77';
 var APP_RELEASES = [
+  { v:'1.69.77', date:'2026-12-01', notes:['Livret PDF, page 2 : unités concernées entre parenthèses à droite du titre de l\'aptitude','Résumés (moins de 300 caractères) écrits pour les 604 textes d\'aptitudes et de règles de détachement de plus de 300 caractères des codex, enregistrés dans l\'application (data/abilsum.js) et utilisés dans l\'export PDF'] },
   { v:'1.69.76', date:'2026-12-01', notes:['Livret PDF, page 2 : unités concernées entre parenthèses à gauche du titre de l\'aptitude ; texte résumé seulement au-delà de 300 caractères'] },
   { v:'1.69.75', date:'2026-12-01', notes:['Livret PDF : cadre plus épais et plus foncé, caractéristiques à la largeur des armes (libellé | valeur) et aptitudes en colonne à droite, titres de page 2 sans rectangle, textes d\'aptitudes résumés sans troncature, fichier sans « _livret »'] },
   { v:'1.69.74', date:'2026-12-01', notes:['Livret PDF : aptitudes sans surlignage, caractéristiques avec libellé et valeur côte à côte, équipement un peu plus grand'] },

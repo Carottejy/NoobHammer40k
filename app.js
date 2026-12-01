@@ -1119,7 +1119,7 @@
     const st = PDFX; if (!st) return; const my = ++st.seq; const a = S.armies.find((x) => x.id === st.aid); if (!a) return;
     pdfxDraw('Préparation…');
     try {
-      await lazy('ArmyPdf');
+      await lazy('ArmyPdf'); try { await lazy('ABILSUM'); } catch (e) { /* repli : condenseur */ }
       const rules = S.armyRules[a.id] || [], strats = S.customStrats.filter((x) => x.armyId === a.id);
       let bytes;
       if (st.kind === 'booklet') {
@@ -1370,7 +1370,7 @@
     return { open, sheet };
   })();
   /* scripts volumineux chargés à la demande (export PDF, export TTS, règles FR) */
-  const LAZY = { ArmyPdf: 'pdfexport.js', TtsExport: 'tts-export.js', RULES11: 'rules11.js' };
+  const LAZY = { ArmyPdf: 'pdfexport.js', ABILSUM: 'data/abilsum.js', TtsExport: 'tts-export.js', RULES11: 'rules11.js' };
   const lazyP = {};
   function lazy(name) {
     if (window[name] || (name === 'RULES11' && typeof RULES11 !== 'undefined')) return Promise.resolve();
