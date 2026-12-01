@@ -1977,15 +1977,15 @@
   function bOvHtml(f, e, d, wOnly) {
     const wl = bFinal(d, e).weapons; const wIdx = wl.map((w) => (d.weapons || []).indexOf(w));
     const base = Wahap.toApp(Object.assign({}, d, { weapons: wl }), () => 'x'); const ov = e.ov || { s: {}, w: {} };
-    const inp = (kind, key, val, w) => { const cur = (ov[kind] || {})[key]; const ch = cur != null; return `<input type="text" data-ov="${kind}|${key}" value="${esc(ch ? cur : val)}" style="width:${w}px;text-align:center;padding:4px 2px;${ch ? 'color:#e5483b;font-weight:700' : ''}">`; };
+    const inp = (kind, key, val, w) => { const cur = (ov[kind] || {})[key]; const ch = cur != null; return `<input type="text" data-ov="${kind}|${key}" value="${esc(ch ? cur : val)}" style="width:100%;min-width:0;box-sizing:border-box;text-align:center;padding:4px 2px;${ch ? 'color:#e5483b;font-weight:700' : ''}">`; };
     const profs = (base.profiles && base.profiles.length > 1) ? base.profiles : [base];
-    let h = `<details style="margin-top:8px"${ovN(e, 's') ? ' open' : ''}><summary><b>✏️ ${wOnly ? 'Profils des armes' : 'Caractéristiques &amp; armes'}</b>${ovN(e, 's') ? ' <span style="color:#e5483b">(modifiées)</span>' : ''}</summary><div class="muted">Modifications propres à cette liste (rouge = modifié).</div>`;
-    if (!wOnly) profs.forEach((p, i) => { h += `<div style="margin-top:6px">${profs.length > 1 ? `<div class="muted">${esc(p.name || '')}</div>` : ''}<div class="row" style="gap:4px;flex-wrap:wrap">${OV_ST.map(([fl, lb]) => `<div style="text-align:center"><div class="muted" style="font-size:.7rem">${lb}</div>${inp('s', i + '.' + fl, p[fl] == null ? '' : p[fl], 46)}</div>`).join('')}</div></div>`; });
-    if (ovN(e, 's')) h += ovBtn(e, 's', '↺ Supprimer les personnalisations');
-    return h + '</details>';
+    let h = `<label style="margin-top:8px">Caractéristiques <span class="muted">(modifiables · rouge = modifié)</span>${ovN(e, 's') ? ovBtn(e, 's', '↺ Caractéristiques') : ''}</label>`;
+    if (!wOnly) profs.forEach((p, i) => { h += `<div style="margin-top:6px">${profs.length > 1 ? `<div class="muted">${esc(p.name || '')}</div>` : ''}<div class="row" style="gap:4px;flex-wrap:nowrap">${OV_ST.map(([fl, lb]) => `<div style="text-align:center;flex:1;min-width:0"><div class="muted" style="font-size:.7rem">${lb}</div>${inp('s', i + '.' + fl, p[fl] == null ? '' : p[fl], 46)}</div>`).join('')}</div></div>`; });
+    return h;
   }
   function bUnitOptions(f, e, d) {
     let h = '';
+    if (!isPC()) h += bOvHtml(f, e, d);
     const wbt = () => { OVE = e; try { return wBaseTable(d, e); } finally { OVE = null; } };
       const hosts = (d.leads || []).length ? B.units.filter((x) => x.k !== e.k && d.leads.includes(x.id)) : [];
       if ((d.leads || []).length) h += `<label style="margin-top:8px">Rejoint (meneur / appui)</label><select data-bu="${e.k}" data-bk="to"><option value="">— aucune —</option>${abc(hosts, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${x.k === e.to ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>${hosts.length ? '' : '<div class="muted">Ajoute d\'abord une unité compatible : ' + d.leads.map((id) => { const u = bdef1(f, id); return u ? esc(T0(u.name)) : ''; }).filter(Boolean).slice(0, 6).join(', ') + '</div>'}`;
@@ -2014,7 +2014,6 @@
         });
       } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">${L('Équipement', 'Wargear')}</label>${wbt()}`;
       if (!wrRules(d).length && (d.wo || []).length) h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>`;
-    if (!isPC()) h += bOvHtml(f, e, d);
     if (!isPC() && ovN(e, 'w')) h += `<div style="margin-top:8px">${ovBtn(e, 'w', '↺ Caractéristiques Armes').replace('margin-left:6px;', '')}</div>`;
     return h;
   }

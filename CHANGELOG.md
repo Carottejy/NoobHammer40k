@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.98 — 2026-12-01
+- Creator mobile : caractéristiques éditables en tête des options (grille alignée), bouton de réinitialisation dédié.
+
 ## 1.69.97 — 2026-12-01
 - Creator : bouton « ↺ Caractéristiques Armes » à côté du titre des options.
 
