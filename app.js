@@ -1108,13 +1108,15 @@
   let PDFX = null;
   function pdfxDraw(msg) {
     const box = document.getElementById('pdfxBox'); if (!box || !PDFX) return;
-    const k = PDFX.kind, seg = (v, lab) => `<button class="${k === v ? 'on' : ''}" data-act="pdfxKind" data-val="${v}">${lab}</button>`;
+    const k = PDFX.kind, po = PDFX_OPT, ob = (key, v, lab) => `<button class="${String(po[key]) === String(v) ? 'on' : ''}" data-act="pdfxOpt" data-val="${key}:${v}">${lab}</button>`, seg = (v, lab) => `<button class="${k === v ? 'on' : ''}" data-act="pdfxKind" data-val="${v}">${lab}</button>`;
     box.innerHTML = `<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">Exporter en PDF</h3><button class="btn small ghost" data-uclose="1">✕</button></div>
       <div class="seg" style="margin-bottom:6px">${seg('page', '📄 Une page')}${seg('booklet', '📘 Livret')}</div>
       <p class="muted" style="margin:4px 0 8px">${k === 'page' ? 'Toute la liste sur une page A4 paysage, façon tableur.' : 'A4 paysage à plier en deux pour un livret A5 : fiches d\'unités avec image, puis règles, stratagèmes par phase et aptitudes. Aucune fiche ne chevauche le pli.'}</p>
+      ${k === 'booklet' ? `<div class="row" style="gap:10px;align-items:center;margin-bottom:6px"><span class="muted">Colonnes</span><span class="seg">${ob('cols', 2, '2')}${ob('cols', 3, '3')}</span><span class="muted">Images</span><span class="seg">${ob('imgs', 1, 'Oui')}${ob('imgs', 0, 'Non')}</span></div><div class="row" style="gap:10px;align-items:center;margin-bottom:6px"><span class="muted">Thème</span><span class="seg">${ob('theme', 'bleu', 'Bleu')}${ob('theme', 'vert', 'Vert')}${ob('theme', 'rouge', 'Rouge')}${ob('theme', 'violet', 'Violet')}${ob('theme', 'gris', 'Gris')}</span></div>` : ''}
       ${isPC() ? `<div id="pdfxPrev" style="background:#555;border-radius:8px;padding:6px;min-height:80px;max-height:56vh;overflow:auto;text-align:center">${msg ? `<div class="muted" style="color:#ddd;padding:24px 0">${esc(msg)}</div>` : ''}</div>` : (msg ? `<div class="muted" style="padding:8px 0">${esc(msg)}</div>` : '')}
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-act="pdfxDl" ${PDFX.bytes ? '' : 'disabled'}>⬇ Télécharger le PDF</button><button class="btn small ghost" data-uclose="1">Fermer</button></div>`;
   }
+  const PDFX_OPT = (() => { const d = { cols: 2, theme: 'bleu', imgs: 1 }; try { return Object.assign(d, JSON.parse(localStorage.getItem('noobammer.pdfopt') || '{}')); } catch (e) { return d; } })();
   async function pdfxBuild() {
     const st = PDFX; if (!st) return; const my = ++st.seq; const a = S.armies.find((x) => x.id === st.aid); if (!a) return;
     pdfxDraw('Préparation…');
@@ -1123,9 +1125,9 @@
       const rules = S.armyRules[a.id] || [], strats = S.customStrats.filter((x) => x.armyId === a.id);
       let bytes;
       if (st.kind === 'booklet') {
-        if (!st.imgs) { st.imgs = {}; await Promise.all((a.units || []).map(async (u) => { try { const im = await pdfImage(u); if (im) st.imgs[u.id] = im; } catch (e) { /* case grise */ } })); }
+        if (!st.imgs && PDFX_OPT.imgs) { st.imgs = {}; await Promise.all((a.units || []).map(async (u) => { try { const im = await pdfImage(u); if (im) st.imgs[u.id] = im; } catch (e) { /* case grise */ } })); }
         let ixo = null; try { await Wahap.ready(); ixo = await Wahap.showIndex(); } catch (e) { /* noms enregistrés */ } const ix = ixo ? ixo.units : []; const aa = Object.assign({}, a, { units: (a.units || []).map((u) => { const e = u.wahapId && ix.find((x) => x.id === u.wahapId); return e && e.n ? Object.assign({}, u, { name: e.n }) : u; }) });
-        bytes = ArmyPdf.buildBooklet(aa, rules, strats, { imgs: st.imgs, phases: PHASES, core: CORE_STRATS });
+        bytes = ArmyPdf.buildBooklet(aa, rules, strats, { imgs: PDFX_OPT.imgs ? (st.imgs || {}) : {}, noImgs: !PDFX_OPT.imgs, cols3: +PDFX_OPT.cols === 3, theme: PDFX_OPT.theme, phases: PHASES, core: CORE_STRATS });
       } else bytes = ArmyPdf.build(a, rules, strats);
       if (PDFX !== st || st.seq !== my) return;
       st.bytes = bytes; if (!isPC()) { pdfxDraw(); return; } /* pas d'aperçu sur mobile */
@@ -3627,6 +3629,7 @@
       Modal.open('zoomov', '<div class="rpop-box" id="pdfxBox" style="max-width:720px;margin:auto;max-height:92vh;cursor:default;border-radius:14px"></div>', { id: 'pdfxm', onClick: (e, close) => { if (e.target.classList.contains('zoomov') || e.target.closest('[data-uclose]')) { close(); PDFX = null; } return false; } });
       pdfxDraw(); pdfxBuild();
     },
+    pdfxOpt(v) { const [k, x] = String(v).split(':'); if (!PDFX || !(k in PDFX_OPT)) return; PDFX_OPT[k] = k === 'theme' ? x : +x; try { localStorage.setItem('noobammer.pdfopt', JSON.stringify(PDFX_OPT)); } catch (e) { /* ignoré */ } PDFX.bytes = null; pdfxDraw(); pdfxBuild(); },
     pdfxKind(v) { if (PDFX && PDFX.kind !== v) { PDFX.kind = v; PDFX.bytes = null; pdfxDraw(); pdfxBuild(); } },
     pdfxDl() {
       const a = PDFX && S.armies.find((x) => x.id === PDFX.aid); if (!a || !PDFX.bytes) return;

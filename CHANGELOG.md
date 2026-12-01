@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.104 — 2026-12-01
+- Export livret : options de prévisualisation (colonnes 2/3, thème de couleur, images oui/non), mémorisées.
+
 ## 1.69.103 — 2026-12-01
 - Export livret : blocs de caractéristiques à deux sections avec bordures, contenu centré ; E/Sv/PV en bleu plus soutenu (plus de violet).
 

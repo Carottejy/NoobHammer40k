@@ -249,7 +249,10 @@
     order.forEach((r) => { const k = cardKey(r), v = { models: r.u.models, pts: r.u.pts, enh: r.u.enhancement || '', en: enhOf(r.u) }; if (byKey[k]) byKey[k].variants.push(v); else { r.variants = [v]; byKey[k] = r; cards.push(r); } });
     const pages = []; let cur = null;
     const newPage = () => { cur = []; pages.push(cur); return cur; };
-    const emit = (c) => cur.push(c);
+    /* thèmes de couleur : la palette bleue est convertie par permutation de canaux (le rouge « modifié » et les gris restent inchangés) */
+    const THM = { vert: (r, g, b) => [r, b, g], rouge: (r, g, b) => [b, r, r], violet: (r, g, b) => [b * 0.95, r * 0.9, b], gris: (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [l, l, l]; } }[o && o.theme];
+    const TH = THM ? (c) => (typeof c === 'string' ? c.replace(/(\d*\.?\d+) (\d*\.?\d+) (\d*\.?\d+) (rg|RG)\b/g, (m, a, b2, c2, op) => { const r0 = +a, g0 = +b2, bb = +c2; if (!(bb >= r0 + 0.08 && bb >= g0)) return m; const t = THM(r0, g0, bb); return t.map((v) => Math.min(1, v).toFixed(3)).join(' ') + ' ' + op; }) : c) : (c) => c;
+    const emit = (c) => cur.push(TH(c));
     const fillRect = (x, top, w, h, g) => emit(`${g} g ${x.toFixed(1)} ${(top - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f 0 g`);
     const strokeRect = (x, top, w, h, lw) => emit(`${lw} w ${x.toFixed(1)} ${(top - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`);
     const hline = (x1, x2, yy, lw) => emit(`${lw} w ${x1.toFixed(1)} ${yy.toFixed(1)} m ${x2.toFixed(1)} ${yy.toFixed(1)} l S`);
@@ -271,7 +274,7 @@
     const fillStrokeRR = (x, top, w, h, r, lw, fc, sc2) => emit(`${fc} rg ${sc2} RG ${lw} w ${rrp(x, top - h, w, h, r)} B 0 g 0 G`);
     const WARM = '0.99 0.86 0.84', WARMT = '0.62 0.12 0.12';
     function card(r, cw, sc, mode) {
-      const u = r.u; const iw = Math.round(cw * 0.19), pad = 5, TW = cw - iw - pad * 2 - 2;
+      const u = r.u; const iw = o && o.noImgs ? 0 : Math.round(cw * 0.19), pad = 5, TW = cw - iw - pad * 2 - 2;
       const fn = 9 * sc, fb = 6.6 * sc, fs = 5.6 * sc, lhb = fb * 1.2;
       const vs = r.variants && r.variants.length ? r.variants : [{ models: u.models, pts: u.pts, enh: u.enhancement || '' }];
       const pillH = fb * 1.6, ENH = '0.3 0.4 0.58';
@@ -325,7 +328,7 @@
       const draw = (x, top, imgH) => {
         fillStrokeRR(x, top, cw, h, 7, 1.7, '0.972 0.985 1', '0.34 0.50 0.74');
         /* image : sans cadre, centrée en hauteur sur la fiche */
-        const ih = Math.min(imgH, h - 6), iww = iw - 3, ix = x + 3, iy = top - (h - ih) / 2; drawImg(u, ix, iy, iww, ih);
+        const ih = Math.min(imgH, h - 6), iww = iw - 3, ix = x + 3, iy = top - (h - ih) / 2; if (!(o && o.noImgs)) drawImg(u, ix, iy, iww, ih);
         const tx = x + iw + pad; let y = top - pad;
         { let cyy = y; chipRows.forEach((rw) => { rw.items.forEach((it) => { let cy2 = cyy; const px0 = tx + TW - rw.w + it.x; if (it.c.t) { fillRR(px0, cy2, it.c.w0, pillH, pillH / 2, '0.80 0.88 0.97'); seg({ s: it.c.t, b: true, c: NAVY }, px0 + 5, cy2 - pillH + fb * 0.42, fb); cy2 -= pillH; } it.c.el.forEach((l) => { cy2 -= fs * 1.2; lineOut(l, px0, cy2 + fs * 0.25, fs); }); }); cyy -= rw.h; }); }
         head.forEach((l) => { y -= fn * 1.2; lineOut(l, tx, y + fn * 0.25, fn); });
@@ -360,8 +363,8 @@
       return { h, draw };
     }
     function place(sc, k, mode, availH, list) {
-      const cols = 2 * k, cw = (WH - (k - 1) * G) / k; const cs = (list || cards).map((r) => card(r, cw, sc, mode));
-      const colX = []; for (let i = 0; i < cols; i++) colX.push((i < k ? M : HW + FM) + (i % k) * (cw + G));
+      const c3 = !!(o && o.cols3); const cols = c3 ? 3 : 2 * k, cw = c3 ? (PW - 2 * M - 2 * G) / 3 : (WH - (k - 1) * G) / k; const cs = (list || cards).map((r) => card(r, cw, sc, mode));
+      const colX = []; for (let i = 0; i < cols; i++) colX.push(c3 ? M + i * (cw + G) : (i < k ? M : HW + FM) + (i % k) * (cw + G));
       const colsH = Array(cols).fill(0), colsC = Array.from({ length: cols }, () => []);
       /* ordre conservé : colonnes remplies l'une après l'autre (partition contiguë, hauteur max minimale) */
       const part = (cap) => { const out = [[]]; let h = 0; for (const c of cs) { const ch = c.h + G; if (h + ch > cap && out[out.length - 1].length) { out.push([]); h = 0; } out[out.length - 1].push(c); h += ch; } return out; };
