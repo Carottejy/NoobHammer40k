@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.89 — 2026-12-01
+- Export livret : E/Sv/PV en violet ; en-tête de la page 1 sur une seule ligne ; taille des fiches adaptée pour tout faire tenir sur la 1re page (pagination seulement en dernier recours).
+
 ## 1.69.88 — 2026-12-01
 - Export livret : l'index des unités est attendu avant l'export, les noms personnalisés (Agressors 1/2) sont remplacés par le nom officiel et les fiches identiques fusionnent.
 

@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.88';
+var APP_VERSION = '1.69.89';
 var APP_RELEASES = [
+  { v:'1.69.89', date:'2026-12-01', notes:['Export livret : E, Sv, PV en violet, en-tête sur une ligne, fiches réduites pour tenir sur la 1re page'] },
   { v:'1.69.88', date:'2026-12-01', notes:['Export livret : noms officiels fiabilisés (index chargé avant export) → fusion des fiches identiques (ex : Agressors 1 / 2)'] },
   { v:'1.69.87', date:'2026-12-01', notes:['Export livret : profils identiques fusionnés, noms d’unités officiels (pas les noms personnalisés), améliorations « arme » ajoutées au tableau des armes'] },
   { v:'1.69.86', date:'2026-12-01', notes:['Export livret : encart Aptitudes retiré, noms listés (a / b) sous les armes, avant les mots-clés'] },
