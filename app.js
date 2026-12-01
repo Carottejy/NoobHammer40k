@@ -3750,6 +3750,8 @@
 
 
   document.addEventListener('click', (e) => {
+    /* Creator (PC) : cliquer sur une autre unité referme le panneau d'options ouvert */
+    if (B.open && isPC()) { const uc = e.target.closest('[data-uk]'); const ac = e.target.closest('[data-act]'); if (uc && uc.dataset.uk !== B.open && !(ac && ac.dataset.act === 'bOpen')) { B.open = null; render(); } }
     const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     const fn = actions[el.dataset.act]; if (!fn) return;
     if (S.tab !== 'calc' || /^calc/.test(el.dataset.act)) fn(el.dataset.val, el); else CalcCtx.run(() => fn(el.dataset.val, el)); render();

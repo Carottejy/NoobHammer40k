@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.79 — 2026-12-01
+- Creator (PC) : un clic sur une autre unité referme le panneau d'options ouvert
+
 ## 1.69.78 — 2026-12-01
 - Livret PDF : Sv/Inv dans une seule case (3+/5++) ; profils multiples l'un sous l'autre ; mots-clés sous les armes ; fiches identiques fusionnées (encarts nb fig - nb pts + amélioration)
 - Images des liens personnalisés : récupérées via le proxy d'images (CORS) puis en direct, repli sur l'image officielle
