@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.88 — 2026-12-01
+- Export livret : l'index des unités est attendu avant l'export, les noms personnalisés (Agressors 1/2) sont remplacés par le nom officiel et les fiches identiques fusionnent.
+
 ## 1.69.87 — 2026-12-01
 - Export livret : fusion des profils strictement identiques ; nom officiel de l'unité ; amélioration-arme listée dans les armes.
 
