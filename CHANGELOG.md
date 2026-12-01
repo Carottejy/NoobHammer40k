@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.99 — 2026-12-01
+- Creator mobile : caractéristiques éditables dans la fiche (Voir la fiche) avec bouton d'annulation en haut ; bouton d'annulation des armes en haut des options.
+
 ## 1.69.98 — 2026-12-01
 - Creator mobile : caractéristiques éditables en tête des options (grille alignée), bouton de réinitialisation dédié.
 

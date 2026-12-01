@@ -1202,7 +1202,7 @@
   const camBtn = (img) => { const m = img && img.match(/data-big="([^"]*)"/); return m ? ` <button class="camb" data-act="imgZoom" data-big="${m[1]}" title="Voir l'image">📷</button>` : ''; };
   const unitHead = (img, main) => (img ? `<div class="uhd">${img}<div class="umain">${main}</div></div>` : main);
   /* Creator PC : la fiche affichée est éditable (caractéristiques / armes de l'unité ouverte) */
-  let OVE = null;
+  let OVE = null, OVST = false;
   const ovIn = (kind, key, base, st) => { const cur = OVE && OVE.ov && OVE.ov[kind] ? OVE.ov[kind][key] : undefined; const ch = cur != null; return `<input type="text" data-ov="${kind}|${key}" value="${esc(ch ? cur : (base == null ? '' : base))}" style="${st || ''};background:transparent;border:0;border-bottom:1px dashed var(--line);text-align:center;font:inherit;font-weight:700;padding:1px 0;${ch ? 'color:#e5483b' : 'color:inherit'}">`; };
   const statBoxes = (p, fnp, compact, pi) => {
     if (OVE) { const f = (k, lb, v) => `<div class="stc"><span>${lb}</span>${ovIn('s', (pi || 0) + '.' + k, v, 'width:100%;min-width:32px')}</div>`; return `<div class="stb${compact ? ' c3' : ''}">${f('M', 'M', p.M)}${f('T', 'E', p.T)}${f('sv', 'Sv', p.sv)}${f('W', 'PV', p.W)}${f('Ld', 'CD', p.Ld)}${f('OC', 'CO', p.OC)}</div><div class="muted" style="margin-top:2px">Invulnérable ${ovIn('s', (pi || 0) + '.inv', p.inv, 'width:44px')}</div>`; }
@@ -1219,8 +1219,8 @@
     const [rg, ml] = wSplit(ws), lb = (fr, en) => (loc ? L(fr, en) : fr);
     return `<div class="card"><h2>${lb('Armes', 'Weapons')} (${ws.length})</h2>${rg.length ? `<div style="font-weight:600;margin:4px 0">${lb('Tir', 'Ranged')}</div>` + wTable(rg, false) : ''}${ml.length ? `<div style="font-weight:600;margin:8px 0 4px">${lb('Mêlée', 'Melee')}</div>` + wTable(ml, true) : ''}</div>`;
   };
-  const wc = (w, fl, v) => (OVE && w._i != null ? ovIn('w', w._i + '.' + fl, v, 'width:44px') : esc(v));
-  const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${OVE && w._i != null ? `<div class="muted">${ovIn('w', w._i + '.abilities', w.abilities, 'width:100%;font-weight:400;text-align:left')}</div>` : (w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : '')}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${wc(w, 'range', w.range || '')}</td>`}<td>${wc(w, 'A', w.A)}</td><td>${wc(w, 'skill', w.skill)}</td><td>${wc(w, 'S', w.S)}</td><td>${wc(w, 'AP', w.AP)}</td><td>${wc(w, 'D', w.D)}</td></tr>`).join('')}</tbody></table>`;
+  const wc = (w, fl, v) => (OVE && !OVST && w._i != null ? ovIn('w', w._i + '.' + fl, v, 'width:44px') : esc(v));
+  const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${OVE && !OVST && w._i != null ? `<div class="muted">${ovIn('w', w._i + '.abilities', w.abilities, 'width:100%;font-weight:400;text-align:left')}</div>` : (w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : '')}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${wc(w, 'range', w.range || '')}</td>`}<td>${wc(w, 'A', w.A)}</td><td>${wc(w, 'skill', w.skill)}</td><td>${wc(w, 'S', w.S)}</td><td>${wc(w, 'AP', w.AP)}</td><td>${wc(w, 'D', w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
   function unitPage(a, u, act, extra, noBack) {
     act = act || 'unitOpen';
@@ -1860,7 +1860,7 @@
     if (DSO) {
       const f0 = bfac(); const d0 = f0 && f0.units.find((x) => x.id === DSO.id);
       if (d0) {
-        if (!isPC()) return dsPage(f0, d0);
+        if (!isPC()) { const ke = DSO.k && B.units.find((x) => x.k === DSO.k); if (!ke) return dsPage(f0, d0); OVE = ke; OVST = true; try { return dsPage(f0, d0); } finally { OVE = null; OVST = false; } }
         if (B.cm === 'edit') { const sv = DSO; DSO = null; let l = ''; try { l = viewBuild0(); } finally { DSO = sv; } return splitWrap(l, dsPage(f0, d0, true)); }
       } else DSO = null;
     }
@@ -1985,7 +1985,7 @@
   }
   function bUnitOptions(f, e, d) {
     let h = '';
-    if (!isPC()) h += bOvHtml(f, e, d);
+    if (!isPC() && ovN(e, 'w')) h += `<div style="margin-bottom:6px">${ovBtn(e, 'w', '↺ Caractéristiques Armes').replace('margin-left:6px;', '')}</div>`;
     const wbt = () => { OVE = e; try { return wBaseTable(d, e); } finally { OVE = null; } };
       const hosts = (d.leads || []).length ? B.units.filter((x) => x.k !== e.k && d.leads.includes(x.id)) : [];
       if ((d.leads || []).length) h += `<label style="margin-top:8px">Rejoint (meneur / appui)</label><select data-bu="${e.k}" data-bk="to"><option value="">— aucune —</option>${abc(hosts, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${x.k === e.to ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>${hosts.length ? '' : '<div class="muted">Ajoute d\'abord une unité compatible : ' + d.leads.map((id) => { const u = bdef1(f, id); return u ? esc(T0(u.name)) : ''; }).filter(Boolean).slice(0, 6).join(', ') + '</div>'}`;
@@ -2014,7 +2014,6 @@
         });
       } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">${L('Équipement', 'Wargear')}</label>${wbt()}`;
       if (!wrRules(d).length && (d.wo || []).length) h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>`;
-    if (!isPC() && ovN(e, 'w')) h += `<div style="margin-top:8px">${ovBtn(e, 'w', '↺ Caractéristiques Armes').replace('margin-left:6px;', '')}</div>`;
     return h;
   }
   function bUnitCard(f, e, i) {
@@ -2025,7 +2024,7 @@
       <label style="margin-top:6px">Nom de l'unité${e.nm ? ' <span class="muted">(' + esc(T0(d.name)) + ')</span>' : ''}</label><input type="text" data-bu="${e.k}" data-bk="nm" value="${esc(e.nm || '')}" placeholder="${esc(T0(d.name))}">
       <div class="muted">${esc(bgrp(d))}${host ? ' · rejoint ' + esc(host.nm || T0(bdef1(f, host.id).name)) : ''}${e.enh ? ' · ' + esc((bEnhs(f).find((x) => x.key === e.enh) || {}).name || '') : ''}</div>
       <div class="row" style="margin-top:6px"><div style="flex:1"><label>Figurines</label>${sizes.length ? `<select data-bu="${e.k}" data-bk="models">${sizes.map((z) => `<option value="${z[0]}" ${z[0] === +e.models ? 'selected' : ''}>${z[0]}</option>`).join('')}</select>` : `<input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="models" value="${e.models}">`}</div><div style="flex:1"><label>Points${bAuto(f, e) ? ' (auto ' + bAuto(f, e) + ')' : ''}</label><input type="number" inputmode="numeric" data-bu="${e.k}" data-bk="pts" value="${e.pts || ''}" placeholder="${bAuto(f, e) || ''}"></div></div>
-      ${isPC() ? '' : `<div class="row" style="margin-top:6px">${dsInline(f, d).replace('margin-top:6px', 'margin:0')}<button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Voir les options'}</button></div>`}`;
+      ${isPC() ? '' : `<div class="row" style="margin-top:6px">${dsInline(f, d).replace('margin-top:6px', 'margin:0').replace(`data-val="${d.id}"`, `data-val="${d.id}|${e.k}"`)}<button class="btn small ghost" data-act="bOpen" data-val="${e.k}">${open ? '⚙️ Cacher les options' : '⚙️ Voir les options'}</button></div>`}`;
     if (open && !isPC()) h += bUnitOptions(f, e, d);
     return h + '</div></div>';
   }
@@ -3629,7 +3628,7 @@
       el.href = URL.createObjectURL(new Blob([PDFX.bytes], { type: 'application/pdf' })); el.download = (a.name || 'armee').replace(/[^\w\-À-ÿ ]+/g, '').trim().replace(/\s+/g, '_') + '.pdf';
       document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
     },
-    bDsOpen(id) { if (isPC() && DSO && DSO.id === id) { DSO = null; return; } DSO = { id, y: window.scrollY }; if (isPC()) B.open = null; else setTimeout(() => window.scrollTo(0, 0), 0); },
+    bDsOpen(v) { const [id, k] = String(v).split('|'); if (isPC() && DSO && DSO.id === id) { DSO = null; return; } DSO = { id, k: k || '', y: window.scrollY }; if (isPC()) B.open = null; else setTimeout(() => window.scrollTo(0, 0), 0); },
     bDsClose() { const y = DSO ? DSO.y : 0; DSO = null; if (!isPC()) setTimeout(() => window.scrollTo(0, y), 0); },
     enemyUnitOpen(id) { S.ui = Object.assign({}, S.ui, { enemyUnit: id || '' }); setTimeout(() => window.scrollTo(0, 0), 0); },
     unitOpen(id) { S.ui = Object.assign({}, S.ui, { openUnit: id || '' }); if (!isPC()) setTimeout(() => window.scrollTo(0, 0), 0); },
@@ -3814,7 +3813,7 @@
     const t0 = e.target, ds = t0.dataset || {};
     if (ds.gmdraw) { if (t0.value) { actions.gmDraw(t0.value); save(); render(); } return; }
     if (ds.bf) { const v = t0.value; if (ds.bf === 'fac') { B.facErr = ''; B.fac = v; B.dets = []; B.units = []; B.open = null; B.ch = ''; B.kw = ''; } else if (ds.bf === 'ch') bChapter(v); else if (ds.bf === 'kw') B.kw = v; else if (ds.bf === 'warlord') B.warlord = v; else if (ds.bf === 'allEnh') B.allEnh = !!t0.checked; else if (ds.bf === 'fmt') { B.fmt = v; if (+v) B.limit = +v; } else if (ds.bf === 'limit') B.limit = +v || 0; else B.name = v; bsave(); render(); return; }
-    if (ds.ov) { const en = B.units.find((x) => x.k === (t0.closest('[data-uk]') || {}).dataset?.uk) || B.units.find((x) => x.k === B.open); if (en) { const [kind, key] = ds.ov.split('|'); const d0 = bdef1(bfac(), en.id); const base = Wahap.toApp(d0, () => 'x'); const fl = key.split('.')[1], ix = key.split('.')[0]; let bv; if (kind === 's') { const pr = (base.profiles && base.profiles.length > 1) ? base.profiles[+ix] : base; bv = pr[fl]; } else { bv = base.weapons[+ix] ? base.weapons[+ix][fl] : ''; } en.ov = en.ov || { s: {}, w: {} }; en.ov[kind] = en.ov[kind] || {}; const v = t0.value.trim(); if (v === '' || v === String(bv == null ? '' : bv)) delete en.ov[kind][key]; else en.ov[kind][key] = v; if (!ovCount(en)) delete en.ov; bsave(); render(); } return; }
+    if (ds.ov) { const en = (DSO && DSO.k && B.units.find((x) => x.k === DSO.k)) || B.units.find((x) => x.k === (t0.closest('[data-uk]') || {}).dataset?.uk) || B.units.find((x) => x.k === B.open); if (en) { const [kind, key] = ds.ov.split('|'); const d0 = bdef1(bfac(), en.id); const base = Wahap.toApp(d0, () => 'x'); const fl = key.split('.')[1], ix = key.split('.')[0]; let bv; if (kind === 's') { const pr = (base.profiles && base.profiles.length > 1) ? base.profiles[+ix] : base; bv = pr[fl]; } else { bv = base.weapons[+ix] ? base.weapons[+ix][fl] : ''; } en.ov = en.ov || { s: {}, w: {} }; en.ov[kind] = en.ov[kind] || {}; const v = t0.value.trim(); if (v === '' || v === String(bv == null ? '' : bv)) delete en.ov[kind][key]; else en.ov[kind][key] = v; if (!ovCount(en)) delete en.ov; bsave(); render(); } return; }
     if (ds.bu) { const en = B.units.find((x) => x.k === ds.bu); if (en) { if (ds.bs != null) { const [ri, ai] = String(ds.bs).split(':').map(Number); en.sel = en.sel || {}; en.sel[ri] = en.sel[ri] || []; en.sel[ri][ai] = Math.max(0, +t0.value || 0); } else if (ds.bw != null) { const j = +ds.bw; en.woff = (en.woff || []).filter((x) => x !== j); if (!t0.checked) en.woff.push(j); } else if (ds.bg != null) { en.wg = en.wg || {}; en.wg[ds.bg] = Math.max(0, +t0.value || 0); } else if (ds.ba != null) { const j = +ds.ba; en.aoff = (en.aoff || []).filter((x) => x !== j); if (!t0.checked) en.aoff.push(j); } else en[ds.bk] = ['models', 'pts'].includes(ds.bk) ? Math.max(0, +t0.value || 0) : t0.value; bsave(); render(); } return; }
     if (ds.af) { const v = t0.value; if (ds.af === 'fac') { AS.fac = v; AS.ch = ''; AS.det = ''; AS.kws = {}; AS.q = ''; AS.err = ''; } else if (ds.af === 'ch') { AS.ch = v; AS.det = ''; AS.kws = {}; } else if (ds.af === 'fmt') { AS.fmt = v; if (+v) AS.limit = +v; } else if (ds.af === 'limit') AS.limit = +v || 0; else AS[ds.af] = v; AS.res = []; asave(); render(); return; }
     const el = e.target;
