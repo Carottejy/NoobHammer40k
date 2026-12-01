@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.72 — 2026-12-01
+- Export PDF : bouton PDF, aperçu seulement sur PC ; livret : images sans cadre, palette bleue, E/Sv/PV en couleur chaude, équipement et aptitudes (à droite des armes)
+
 ## 1.69.71 — 2026-12-01
 - Livret PDF : deux colonnes pleine largeur, cadres arrondis, couleurs douces
 

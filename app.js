@@ -1112,7 +1112,7 @@
     box.innerHTML = `<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">Exporter en PDF</h3><button class="btn small ghost" data-uclose="1">✕</button></div>
       <div class="seg" style="margin-bottom:6px">${seg('page', '📄 Une page')}${seg('booklet', '📘 Livret')}</div>
       <p class="muted" style="margin:4px 0 8px">${k === 'page' ? 'Toute la liste sur une page A4 paysage, façon tableur.' : 'A4 paysage à plier en deux pour un livret A5 : fiches d\'unités avec image, puis règles, stratagèmes par phase et aptitudes. Aucune fiche ne chevauche le pli.'}</p>
-      <div id="pdfxPrev" style="background:#555;border-radius:8px;padding:6px;min-height:80px;max-height:56vh;overflow:auto;text-align:center">${msg ? `<div class="muted" style="color:#ddd;padding:24px 0">${esc(msg)}</div>` : ''}</div>
+      ${isPC() ? `<div id="pdfxPrev" style="background:#555;border-radius:8px;padding:6px;min-height:80px;max-height:56vh;overflow:auto;text-align:center">${msg ? `<div class="muted" style="color:#ddd;padding:24px 0">${esc(msg)}</div>` : ''}</div>` : (msg ? `<div class="muted" style="padding:8px 0">${esc(msg)}</div>` : '')}
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-act="pdfxDl" ${PDFX.bytes ? '' : 'disabled'}>⬇ Télécharger le PDF</button><button class="btn small ghost" data-uclose="1">Fermer</button></div>`;
   }
   async function pdfxBuild() {
@@ -1127,7 +1127,8 @@
         bytes = ArmyPdf.buildBooklet(a, rules, strats, { imgs: st.imgs, phases: PHASES, core: CORE_STRATS });
       } else bytes = ArmyPdf.build(a, rules, strats);
       if (PDFX !== st || st.seq !== my) return;
-      st.bytes = bytes; pdfxDraw('Génération de l\'aperçu…');
+      st.bytes = bytes; if (!isPC()) { pdfxDraw(); return; } /* pas d'aperçu sur mobile */
+      pdfxDraw('Génération de l\'aperçu…');
       const pdfjs = await loadPdfJs(); const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
       if (PDFX !== st || st.seq !== my) return;
       pdfxDraw(); const prev = document.getElementById('pdfxPrev'); if (!prev) return;
@@ -1277,12 +1278,12 @@
     if (!lib.length) return h + '<div class="card"><p class="muted">Aucune liste pour l\'instant : crée-la avec le Creator ou l\'Assistant, ou importe-la (PDF, texte ALN, BBCode, JSON).</p></div>';
     if (oa) {
       const x = oa;
-      h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '📄', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
+      h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '<b>PDF</b>', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
       return sheet ? h + splitWrap(ttsNote(x) + armyDetail(x), sheet) : h + ttsNote(x) + armyDetail(x);
     }
     h += '<div class="armygrid">' + lib.map((x) => {
       const pts = x.total && x.total.points != null ? x.total.points : x.units.reduce((t, u) => t + (+u.pts || 0), 0);
-      let c = `<div class="card army-card" style="margin-bottom:8px"><div class="row sp" data-act="armyOpen" data-val="${x.id}" style="cursor:pointer;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.faction || '')}${x.chapter ? ' · ' + esc(x.chapter) : ''} · ${pts} pts · ${x.units.length} unité(s)</div></div><span class="row" style="flex-wrap:nowrap;gap:6px">${ib('armyEdit', x.id, '✏️', 'Modifier')}${ib('armyPdf', x.id, '📄', 'Exporter en PDF')}<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>${ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger')}<span class="muted" style="font-size:1.1rem">▸</span></span></div>`;
+      let c = `<div class="card army-card" style="margin-bottom:8px"><div class="row sp" data-act="armyOpen" data-val="${x.id}" style="cursor:pointer;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.faction || '')}${x.chapter ? ' · ' + esc(x.chapter) : ''} · ${pts} pts · ${x.units.length} unité(s)</div></div><span class="row" style="flex-wrap:nowrap;gap:6px">${ib('armyEdit', x.id, '✏️', 'Modifier')}${ib('armyPdf', x.id, '<b>PDF</b>', 'Exporter en PDF')}<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>${ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger')}<span class="muted" style="font-size:1.1rem">▸</span></span></div>`;
       c += ttsNote(x);
       return c + '</div>';
     }).join('') + '</div>';
