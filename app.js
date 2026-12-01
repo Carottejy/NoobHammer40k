@@ -3854,6 +3854,13 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
     }).catch(() => {});
   }
+  /* filet de sécurité : compare la version publiée (version.js, sans cache) à celle chargée, même si le service worker est bloqué */
+  const hardRefresh = () => { const go = () => { const u = new URL(location.href); u.searchParams.set('r', Date.now()); location.replace(u.toString()); }; Promise.all([(navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then((r) => Promise.all(r.map((x) => x.unregister()))) : Promise.resolve()), (window.caches ? caches.keys().then((k) => Promise.all(k.map((x) => caches.delete(x)))) : Promise.resolve())]).then(go, go); };
+  const vNum = (v) => String(v).split('.').map((x) => +x || 0);
+  const vNewer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  const remoteCheck = () => { if (!location.protocol.startsWith('http') || document.getElementById('updBar')) return; fetch('version.js?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => { const m = /APP_VERSION\s*=\s*'([\d.]+)'/.exec(t || ''); if (!m || !vNewer(m[1], APP_VERSION) || document.getElementById('updBar')) return; const d = document.createElement('div'); d.id = 'updBar'; d.className = 'updbar'; d.innerHTML = '<span>🔄 Version ' + m[1] + ' disponible</span><button id="updGo">Mettre à jour</button><button id="updLater" class="ghost" aria-label="Plus tard">✕</button>'; document.body.appendChild(d); document.getElementById('updLater').onclick = () => d.remove(); document.getElementById('updGo').onclick = () => { d.querySelector('span').textContent = 'Mise à jour…'; hardRefresh(); }; }).catch(() => {}); };
+  setTimeout(remoteCheck, 4000); setInterval(remoteCheck, 30 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(remoteCheck, 1500); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncRun(false); });
   render();
   if (!window.UNIT_IMG) window.__imgReady = () => { window.__imgReady = null; render(); };

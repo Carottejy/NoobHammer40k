@@ -5,7 +5,7 @@ const ASSETS = ['./', './index.html', './style.css', './text.js', './engine.js',
 
 self.addEventListener('install', (e) => {
   /* pré-cache avec des fichiers frais (on contourne le cache HTTP) */
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) => c.add(new Request(u, { cache: 'reload' }))))));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(ASSETS.map((u) => c.add(new Request(u, { cache: 'reload' }))))));
 });
 self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

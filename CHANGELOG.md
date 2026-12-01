@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.94 — 2026-12-01
+- Mises à jour mobiles : vérification directe de version.js (bandeau + rechargement complet), précache du service worker tolérant aux échecs.
+
 ## 1.69.93 — 2026-12-01
 - Creator PC : fiche au-dessus des options, sans sections armes/équipement ; caractéristiques éditables dans la fiche, profils d'armes éditables dans les options.
 
