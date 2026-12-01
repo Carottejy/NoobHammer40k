@@ -32,6 +32,7 @@
     if (line.length) lines.push(line);
     return lines;
   }
+  const ENHAB = /^\s*am[ée]lioration\s*[—–-]\s*/i;
   const shortAb = (s) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > 26 ? s.slice(0, 25) + '.' : s; };
 
   const RED = '0.78 0.08 0.08';
@@ -242,9 +243,10 @@
     const attached = new Set(); Object.keys(att).forEach((k) => att[k].forEach((u) => attached.add(u.id)));
     const order = []; units.filter((u) => !attached.has(u.id)).forEach((u) => { order.push({ u, host: null }); (att[u.id] || []).forEach((e) => order.push({ u: e, host: u })); });
     /* fiches identiques : une seule fiche, avec un encart « nb fig - nb pts » (et l'amélioration) par exemplaire */
-    const cardKey = (r) => { const u = r.u; return JSON.stringify([u.name, r.host && r.host.name, u.M, u.T, u.sv, u.inv, u.fnp, u.W, u.Ld, u.OC, u.profiles, (u.weapons || []).map((w) => [w.name, w.range, w.A, w.skill, w.S, w.AP, w.D, w.abilities]), (u.abilities || []).map((x) => x && x.name), u.equipment, u.subModels, !!u.warlord, u.role]); };
+    const enhOf = (u) => { const x = (u.abilities || []).find((q) => q && ENHAB.test(q.name || '')); return x ? { name: u.enhancement || String(x.name).replace(ENHAB, ''), text: x.text || '' } : (u.enhancement ? { name: u.enhancement, text: '' } : null); };
+    const cardKey = (r) => { const u = r.u; return JSON.stringify([u.name, r.host && r.host.name, u.M, u.T, u.sv, u.inv, u.fnp, u.W, u.Ld, u.OC, u.profiles, (u.weapons || []).map((w) => [w.name, w.range, w.A, w.skill, w.S, w.AP, w.D, w.abilities]), (u.abilities || []).filter((x) => x && !ENHAB.test(x.name)).map((x) => x && x.name), u.equipment, u.subModels, !!u.warlord, u.role]); };
     const cards = []; const byKey = {};
-    order.forEach((r) => { const k = cardKey(r), v = { models: r.u.models, pts: r.u.pts, enh: r.u.enhancement || '' }; if (byKey[k]) byKey[k].variants.push(v); else { r.variants = [v]; byKey[k] = r; cards.push(r); } });
+    order.forEach((r) => { const k = cardKey(r), v = { models: r.u.models, pts: r.u.pts, enh: r.u.enhancement || '', en: enhOf(r.u) }; if (byKey[k]) byKey[k].variants.push(v); else { r.variants = [v]; byKey[k] = r; cards.push(r); } });
     const pages = []; let cur = null;
     const newPage = () => { cur = []; pages.push(cur); return cur; };
     const emit = (c) => cur.push(c);
@@ -286,30 +288,36 @@
       const mkStats = (p) => { const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1], ['E', p.T, 'w', 1], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7], ['PV', p.W, 'w', 1], ['CD', p.Ld, 'b2', 1], ['CO', p.OC, 'b3', 1]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
       const statRows = profs.map((p) => ({ name: profs.length > 1 ? clean(p.name || '') : '', stats: mkStats(p) })).filter((q) => q.stats.length);
       const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: WARM };
-      const hasAb = (u.abilities || []).some((x) => x && x.name && !SKIP_AB.test(x.name)); const TWt = hasAb ? Math.round(TW * 0.69) : TW, AW = TW - TWt - 5;
+      const hasAb = (u.abilities || []).some((x) => x && x.name && !ENHAB.test(x.name) && !SKIP_AB.test(x.name)) || vs.some((v) => v.en); const TWt = hasAb ? Math.round(TW * 0.69) : TW, AW = TW - TWt - 5;
       const bh = fb * 1.12 * 1.3 + 4, capH = fs * 1.2;
       const unitW = Math.min.apply(null, statRows.map((q) => TWt / q.stats.reduce((t, x) => t + x[3], 0)).concat([62]));
       const statF = Math.min.apply(null, [fb * 1.12].concat([].concat.apply([], statRows.map((q) => q.stats.map((x) => fb * 1.12 * (unitW * x[3] - 5) / Math.max(tw(x[0], fb * 1.12, true) + 6 + tw(clean(String(x[1])), fb * 1.12, true), 1))))));
       const statsH = statRows.reduce((t, q) => t + bh + 4 + (q.name ? capH : 0), 0);
       /* équipement en petit, sous les caractéristiques */
       const eqTxt = (u.subModels || []).filter((m) => m && (m.name || m.equipment)).length ? (u.subModels || []).filter((m) => m && (m.name || m.equipment)).map((m) => (m.name ? m.name + ' : ' : '') + (m.equipment || '')).join('  |  ') : String(u.equipment || '').replace(/^Cette figurine est équipée de\s*:?\s*/i, '').replace(/^Chaque figurine est équipée de\s*:?\s*/i, '');
-      const eq = eqTxt.trim() ? wrapSegs([{ s: 'Équipement : ', b: true, c: '0.3 0.4 0.58' }, { s: clip(eqTxt, 320), c: '0.35 0.4 0.5' }], fs + 0.5, TWt) : [];
+      const EQRE = /[ée]quip|\barmes?\b|remplac|\bpistolet|\bbolter|\blame\b|\bép[ée]e/i;
+      const eqMods = vs.filter((v) => v.en && v.en.text && EQRE.test(v.en.text));
+      const eqFull = eqTxt + eqMods.map((v) => (eqTxt || '' ? '  |  ' : '') + '* ' + v.en.name + ' : ' + clip(fullTxt(v.en.text).replace(/^Figurine [A-Z' ]+ uniquement\.?\s*/, ''), 150)).join('');
+      const eq = eqFull.trim() ? wrapSegs([{ s: 'Équipement : ', b: true, c: '0.3 0.4 0.58' }, { s: clip(eqFull, 480), c: '0.35 0.4 0.5' }], fs + 0.5, TWt) : [];
       const eqH = eq.length ? eq.length * (fs + 0.5) * 1.18 + 3 : 0;
       const all = (u.weapons || []).slice(); const rg = all.filter((w) => !isMelee(w)), ml = all.filter(isMelee);
       let ws = rg.concat(ml);
       if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
       const rest = all.length - ws.length;
-      const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(nice(baseName(x.name) || x.name)); } });
+      const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !ENHAB.test(x.name) && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(nice(baseName(x.name) || x.name)); } });
+      vs.forEach((v) => { if (v.en && v.en.name && !seen['e:' + normN(v.en.name)]) { seen['e:' + normN(v.en.name)] = 1; names.push('* ' + v.en.name + ' (amélioration)'); } });
       const rwid = Math.min(20 * sc + 4, 0.1 * TWt), cwid = Math.min(16 * sc + 2, (0.46 * TWt - rwid) / 5), nameW = TWt - rwid - cwid * 5;
       const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const ab = clean(w.abilities || ''); const inl = !!ab && nl.length === 1 && tw(clean(w.name), fb, true) + 5 + tw(ab, fs) <= nameW - 5; const kl = ab && !inl ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, inl, ab, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
       const thH = fs * 1.25 + 3;
       const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.4 : 0) : 0;
+      const wNote = eqMods.length && ws.length ? wrapSegs([{ s: '* Armes modifiées par : ' + eqMods.map((v) => v.en.name).join(', '), b: true, c: WARMT }], fs - 0.3, TWt) : [];
+      const wnH = wNote.length ? wNote.length * (fs - 0.3) * 1.18 + 2 : 0;
       const kwAll = (u.keywords || []).concat(u.factionKw || []).filter(Boolean);
       const kwL = kwAll.length ? wrapSegs([{ s: 'Mots-clés : ', b: true, c: '0.3 0.4 0.58' }, { s: kwAll.join(', '), c: '0.4 0.45 0.55' }], fs - 0.3, TWt) : [];
       const kwH = kwL.length ? kwL.length * (fs - 0.3) * 1.18 + 3 : 0;
       const cf = fs + 0.3; const chips = names.map((nm) => { const ls = wrapSegs([{ s: nm, c: NAVY }], cf, AW - 8); return { ls, h: ls.length * cf * 1.2 + 2 }; });
       const abH = names.length ? thH + 2 + chips.reduce((t, c) => t + c.h + 2, 0) : 0;
-      const h = pad + headH + 3 + Math.max(statsH + eqH + wH + kwH, abH) + pad;
+      const h = pad + headH + 3 + Math.max(statsH + eqH + wH + wnH + kwH, abH) + pad;
       const draw = (x, top, imgH) => {
         fillStrokeRR(x, top, cw, h, 7, 1.7, '0.972 0.985 1', '0.34 0.50 0.74');
         /* image : sans cadre, centrée en hauteur sur la fiche */
@@ -341,6 +349,7 @@
           });
           if (rest > 0) { seg({ s: ' +' + rest + ' autre(s) arme(s)', g: 0.45 }, tx, y - fs * 1.1, fs); y -= fs * 1.4; }
         }
+        if (wNote.length) { y -= 1; wNote.forEach((l) => { y -= (fs - 0.3) * 1.18; lineOut(l, tx, y + (fs - 0.3) * 0.25, fs - 0.3); }); }
         if (kwL.length) { y -= 1.5; kwL.forEach((l) => { y -= (fs - 0.3) * 1.18; lineOut(l, tx, y + (fs - 0.3) * 0.25, fs - 0.3); }); }
         if (hasAb) {
           const ax = tx + TWt + 5; let ya = yTop; fillRR(ax, ya, AW, thH, 3, '0.76 0.85 0.95'); seg({ s: 'Aptitudes', b: true, c: NAVY }, ax + 3, ya - thH + 2.4, fs); ya -= thH + 2;
@@ -401,7 +410,7 @@
           l.forEach((x) => B.push({ k: 'item', head: [{ s: nice(x.name), b: true, c: NAVY, u: true }, { s: ' (' + (x.cp || 1) + ' PC' + (x._core ? ', de base' : x.detachment ? ', ' + x.detachment : '') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: 'Quand : ', b: true }, { s: cl(x.when) + ' ' }].concat(x.target ? [{ s: 'Cible : ', b: true }, { s: cl(x.target) + ' ' }] : [], [{ s: 'Effet : ', b: true }, { s: cl(x.effect) }]) }));
         });
       }
-      const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: nice(baseName(x.name) || x.name), text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
+      const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || (SKIP_AB.test(x.name) && !ENHAB.test(x.name)) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: nice(baseName(x.name) || x.name), text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
       const al = Object.keys(ab).map((k) => ab[k]).sort((p, q) => p.name.localeCompare(q.name));
       if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: e.name + '  ', b: true, c: NAVY }, { s: '(' + e.units.join(', ') + ')', g: 0.4 }], body: [{ s: SUM(e.text, e.name) }] })); }
       return B;

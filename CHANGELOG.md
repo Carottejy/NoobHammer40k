@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.82 — 2026-12-01
+- Livret PDF : fusion des fiches identiques malgré des améliorations différentes ; améliorations listées dans les aptitudes (fiche + page 2) ; améliorations touchant l'équipement signalées dans l'équipement et sous les armes
+
 ## 1.69.81 — 2026-12-01
 - Livret PDF : aptitudes d'arme à droite du nom de l'arme quand elles tiennent sur la ligne
 
