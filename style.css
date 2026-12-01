@@ -258,3 +258,5 @@ details.wres>summary{cursor:pointer}
 .vpbox span { display:block; font-weight:700; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--accent,#d4a843) }
 .vpbox b { display:block; font-size:2rem; line-height:1.15 } .vpbox b small { font-size:.9rem; font-weight:600; opacity:.7 }
 .vpbox em { display:block; font-style:normal; font-size:.78rem; color:var(--muted,#aaa) }
+
+.imgedit{background:none;border:1px solid #444;border-radius:8px;padding:1px 7px;font-size:.9rem;cursor:pointer;vertical-align:middle;margin-left:6px;color:inherit}

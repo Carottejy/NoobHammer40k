@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.65';
+var APP_VERSION = '1.69.66';
 var APP_RELEASES = [
+  { v:'1.69.66', date:'2026-12-01', notes:['Fiches d\'unité : bouton 🖼 pour remplacer l\'image par une image personnelle (import ou photo), rétablissable ; gardée sur l\'appareil'] },
   { v:'1.69.65', date:'2026-11-30', notes:['Bataille — début de tour : textes d\'explication retirés ; marquage : bouton « Réaliser » à côté de « Défausser », points primaires et secondaires en gros'] },
   { v:'1.69.64', date:'2026-11-30', notes:['Armée adverse (bataille) : un clic sur une unité ouvre sa fiche ; effectif initial seul (plus de PV restants, de +/−, ni des boutons Rétablir, Retirer, Remplacer) ; bouton « Choisir comme cible » supprimé de la fiche'] },
   { v:'1.69.63', date:'2026-11-30', notes:['« Refuser de Céder » (Capitaine en Armure Gravis) : le -1 aux dégâts n\'est plus appliqué à tes propres attaques ; c\'est une réduction des dégâts subis par cette figurine, prise en compte quand elle est dans l\'unité ciblée'] },
