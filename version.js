@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.104';
+var APP_VERSION = '1.69.105';
 var APP_RELEASES = [
+  { v:'1.69.105', date:'2026-12-01', notes:['Livret : thèmes vert et violet plus pastel, rouge remplacé par orange pastel'] },
   { v:'1.69.104', date:'2026-12-01', notes:['Export livret : choix 2 ou 3 colonnes, thème de couleur (bleu, vert, rouge, violet, gris) et présence des images, dans la prévisualisation'] },
   { v:'1.69.103', date:'2026-12-01', notes:['Export livret : caractéristiques en blocs à deux sections bordés (libellé | valeur centrés), E/Sv/PV en bleu plus foncé'] },
   { v:'1.69.102', date:'2026-12-01', notes:['Creator : cases de caractéristiques éditables sur fond clair, comme dans la visualisation de liste'] },

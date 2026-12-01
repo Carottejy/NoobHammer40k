@@ -250,7 +250,8 @@
     const pages = []; let cur = null;
     const newPage = () => { cur = []; pages.push(cur); return cur; };
     /* thèmes de couleur : la palette bleue est convertie par permutation de canaux (le rouge « modifié » et les gris restent inchangés) */
-    const THM = { vert: (r, g, b) => [r, b, g], rouge: (r, g, b) => [b, r, r], violet: (r, g, b) => [b * 0.95, r * 0.9, b], gris: (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [l, l, l]; } }[o && o.theme];
+    const PST = (t) => { const l = 0.299 * t[0] + 0.587 * t[1] + 0.114 * t[2]; const k = l < 0.7 ? 0.2 : 0; return t.map((v) => v + (1 - v) * k); };
+    const THM = { vert: (r, g, b) => PST([r * 0.85, b, g * 0.9]), orange: (r, g, b) => PST([b, 0.55 * b + 0.45 * r, r * 0.85]), violet: (r, g, b) => PST([b * 0.95, r * 0.9, b]), gris: (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [l, l, l]; } }[o && o.theme];
     const TH = THM ? (c) => (typeof c === 'string' ? c.replace(/(\d*\.?\d+) (\d*\.?\d+) (\d*\.?\d+) (rg|RG)\b/g, (m, a, b2, c2, op) => { const r0 = +a, g0 = +b2, bb = +c2; if (!(bb >= r0 + 0.08 && bb >= g0)) return m; const t = THM(r0, g0, bb); return t.map((v) => Math.min(1, v).toFixed(3)).join(' ') + ' ' + op; }) : c) : (c) => c;
     const emit = (c) => cur.push(TH(c));
     const fillRect = (x, top, w, h, g) => emit(`${g} g ${x.toFixed(1)} ${(top - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f 0 g`);

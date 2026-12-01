@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.105 — 2026-12-01
+- Livret : thèmes vert/violet pastel, orange pastel à la place du rouge.
+
 ## 1.69.104 — 2026-12-01
 - Export livret : options de prévisualisation (colonnes 2/3, thème de couleur, images oui/non), mémorisées.
 
