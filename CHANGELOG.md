@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.69.78 — 2026-12-01
+- Livret PDF : Sv/Inv dans une seule case (3+/5++) ; profils multiples l'un sous l'autre ; mots-clés sous les armes ; fiches identiques fusionnées (encarts nb fig - nb pts + amélioration)
+- Images des liens personnalisés : récupérées via le proxy d'images (CORS) puis en direct, repli sur l'image officielle
+- Plus de mise en 4 colonnes : si la liste est trop longue, le livret s'étend sur plusieurs pages en 2 colonnes
+
 ## 1.69.77 — 2026-12-01
 - Livret PDF : unités concernées entre parenthèses à droite du titre de l'aptitude
 - Résumés < 300 caractères pour les 604 aptitudes et règles de détachement longues, enregistrés dans data/abilsum.js (recherche par empreinte du texte, sinon par nom, sinon condenseur automatique)

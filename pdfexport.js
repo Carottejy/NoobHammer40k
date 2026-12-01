@@ -234,6 +234,10 @@
     const att = {}; units.forEach((u) => { if (u.attachedTo && byId[u.attachedTo] && u.attachedTo !== u.id) (att[u.attachedTo] = att[u.attachedTo] || []).push(u); });
     const attached = new Set(); Object.keys(att).forEach((k) => att[k].forEach((u) => attached.add(u.id)));
     const order = []; units.filter((u) => !attached.has(u.id)).forEach((u) => { order.push({ u, host: null }); (att[u.id] || []).forEach((e) => order.push({ u: e, host: u })); });
+    /* fiches identiques : une seule fiche, avec un encart « nb fig - nb pts » (et l'amélioration) par exemplaire */
+    const cardKey = (r) => { const u = r.u; return JSON.stringify([u.name, r.host && r.host.name, u.M, u.T, u.sv, u.inv, u.fnp, u.W, u.Ld, u.OC, u.profiles, (u.weapons || []).map((w) => [w.name, w.range, w.A, w.skill, w.S, w.AP, w.D, w.abilities]), (u.abilities || []).map((x) => x && x.name), u.equipment, u.subModels, !!u.warlord, u.role]); };
+    const cards = []; const byKey = {};
+    order.forEach((r) => { const k = cardKey(r), v = { models: r.u.models, pts: r.u.pts, enh: r.u.enhancement || '' }; if (byKey[k]) byKey[k].variants.push(v); else { r.variants = [v]; byKey[k] = r; cards.push(r); } });
     const pages = []; let cur = null;
     const newPage = () => { cur = []; pages.push(cur); return cur; };
     const emit = (c) => cur.push(c);
@@ -260,19 +264,25 @@
     function card(r, cw, sc, mode) {
       const u = r.u; const iw = Math.round(cw * 0.19), pad = 5, TW = cw - iw - pad * 2 - 2;
       const fn = 9 * sc, fb = 6.6 * sc, fs = 5.6 * sc, lhb = fb * 1.2;
-      const right = [u.models ? u.models + ' fig.' : '', u.pts ? u.pts + ' pts' : ''].filter(Boolean).join('  -  ');
-      const pillW = right ? tw(clean(right), fb, true) + 10 : 0, pillH = fb * 1.6;
-      const head = wrapSegs([{ s: (r.host ? '+ ' : '') + u.name, b: true, c: NAVY }], fn, TW - pillW - 6);
-      const tagTxt = [r.host ? (u.role === 'support' ? 'Appui' : 'Chef') + ' > ' + r.host.name : '', u.warlord ? 'Seigneur de guerre' : '', u.enhancement ? '* ' + u.enhancement : ''].filter(Boolean).join('  /  ');
+      const vs = r.variants && r.variants.length ? r.variants : [{ models: u.models, pts: u.pts, enh: u.enhancement || '' }];
+      const pillH = fb * 1.6, ENH = '0.3 0.4 0.58';
+      const chipsD = vs.map((v) => { const t = clean([v.models ? v.models + ' fig.' : '', v.pts ? v.pts + ' pts' : ''].filter(Boolean).join('  -  ')); if (!t && !v.enh) return null; const w0 = t ? tw(t, fb, true) + 10 : 0; const el = v.enh ? wrapSegs([{ s: '* ' + v.enh, c: ENH }], fs, Math.max(w0, 60)) : []; const ew = el.reduce((m, l) => Math.max(m, l.reduce((q, sg) => q + tw(clean(sg.s), fs, sg.b), 0)), 0); return { t, w0, el, cw2: Math.max(w0, ew) + 4 }; }).filter(Boolean);
+      const chipRows = []; { let rw = null, cx0 = 0; chipsD.forEach((c) => { if (!rw || cx0 + c.cw2 > TW + 0.5) { rw = { items: [], h: 0 }; chipRows.push(rw); cx0 = 0; } rw.items.push({ c, x: cx0 }); cx0 += c.cw2; rw.h = Math.max(rw.h, (c.t ? pillH : 0) + c.el.length * fs * 1.2 + 1.5); }); }
+      const chipsH = chipRows.reduce((q, rw) => q + rw.h, 0);
+      const head = wrapSegs([{ s: (r.host ? '+ ' : '') + u.name, b: true, c: NAVY }], fn, TW);
+      const tagTxt = [r.host ? (u.role === 'support' ? 'Appui' : 'Chef') + ' > ' + r.host.name : '', u.warlord ? 'Seigneur de guerre' : ''].filter(Boolean).join('  /  ');
       const tags = tagTxt ? wrapSegs([{ s: tagTxt, c: '0.3 0.4 0.58' }], fs, TW) : [];
-      const headH = Math.max(head.length * fn * 1.2, pillH) + tags.length * fs * 1.2 + 1;
-      const st = [['M', u.M ? (/^\d+$/.test(u.M) ? u.M + '"' : u.M) : '', 'b1'], ['E', u.T, 'w'], ['Sv', u.sv, 'w'], ['PV', u.W, 'w'], ['CD', u.Ld, 'b2'], ['CO', u.OC, 'b3']];
-      if (u.inv) st.push(['Inv', u.inv + '++', 'b4']); if (u.fnp) st.push(['FNP', u.fnp + '+', 'b4']);
-      const stats = st.filter((x) => x[1] !== '' && x[1] != null);
+      const headH = chipsH + head.length * fn * 1.2 + tags.length * fs * 1.2 + 1;
+      const invT = (v) => String(v || '').replace(/\+*$/, '') + '++';
+      const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
+      const mkStats = (p) => { const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1], ['E', p.T, 'w', 1], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7], ['PV', p.W, 'w', 1], ['CD', p.Ld, 'b2', 1], ['CO', p.OC, 'b3', 1]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
+      const statRows = profs.map((p) => ({ name: profs.length > 1 ? clean(p.name || '') : '', stats: mkStats(p) })).filter((q) => q.stats.length);
       const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: WARM };
       const hasAb = (u.abilities || []).some((x) => x && x.name && !SKIP_AB.test(x.name)); const TWt = hasAb ? Math.round(TW * 0.69) : TW, AW = TW - TWt - 5;
-      const bw = Math.min(TWt / Math.max(stats.length, 1), 62), bh = fb * 1.12 * 1.3 + 4;
-      const statF = Math.min.apply(null, stats.map((q) => fb * 1.12 * (bw - 5) / Math.max(tw(q[0], fb * 1.12, true) + 6 + tw(clean(String(q[1])), fb * 1.12, true), 1)).concat([fb * 1.12]));
+      const bh = fb * 1.12 * 1.3 + 4, capH = fs * 1.2;
+      const unitW = Math.min.apply(null, statRows.map((q) => TWt / q.stats.reduce((t, x) => t + x[3], 0)).concat([62]));
+      const statF = Math.min.apply(null, [fb * 1.12].concat([].concat.apply([], statRows.map((q) => q.stats.map((x) => fb * 1.12 * (unitW * x[3] - 5) / Math.max(tw(x[0], fb * 1.12, true) + 6 + tw(clean(String(x[1])), fb * 1.12, true), 1))))));
+      const statsH = statRows.reduce((t, q) => t + bh + 4 + (q.name ? capH : 0), 0);
       /* équipement en petit, sous les caractéristiques */
       const eqTxt = (u.subModels || []).filter((m) => m && (m.name || m.equipment)).length ? (u.subModels || []).filter((m) => m && (m.name || m.equipment)).map((m) => (m.name ? m.name + ' : ' : '') + (m.equipment || '')).join('  |  ') : String(u.equipment || '').replace(/^Cette figurine est équipée de\s*:?\s*/i, '').replace(/^Chaque figurine est équipée de\s*:?\s*/i, '');
       const eq = eqTxt.trim() ? wrapSegs([{ s: 'Équipement : ', b: true, c: '0.3 0.4 0.58' }, { s: clip(eqTxt, 320), c: '0.35 0.4 0.5' }], fs + 0.5, TWt) : [];
@@ -286,21 +296,23 @@
       const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
       const thH = fs * 1.25 + 3;
       const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.4 : 0) : 0;
+      const kwAll = (u.keywords || []).concat(u.factionKw || []).filter(Boolean);
+      const kwL = kwAll.length ? wrapSegs([{ s: 'Mots-clés : ', b: true, c: '0.3 0.4 0.58' }, { s: kwAll.join(', '), c: '0.4 0.45 0.55' }], fs - 0.3, TWt) : [];
+      const kwH = kwL.length ? kwL.length * (fs - 0.3) * 1.18 + 3 : 0;
       const cf = fs + 0.3; const chips = names.map((nm) => { const ls = wrapSegs([{ s: nm, c: NAVY }], cf, AW - 8); return { ls, h: ls.length * cf * 1.2 + 2 }; });
       const abH = names.length ? thH + 2 + chips.reduce((t, c) => t + c.h + 2, 0) : 0;
-      const h = pad + headH + 3 + Math.max(bh + 4 + eqH + wH, abH) + pad;
+      const h = pad + headH + 3 + Math.max(statsH + eqH + wH + kwH, abH) + pad;
       const draw = (x, top, imgH) => {
         fillStrokeRR(x, top, cw, h, 7, 1.7, '0.972 0.985 1', '0.34 0.50 0.74');
         /* image : sans cadre, centrée en hauteur sur la fiche */
         const ih = Math.min(imgH, h - 6), iww = iw - 3, ix = x + 3, iy = top - (h - ih) / 2; drawImg(u, ix, iy, iww, ih);
         const tx = x + iw + pad; let y = top - pad;
+        chipRows.forEach((rw) => { rw.items.forEach((it) => { let cy2 = y; if (it.c.t) { fillRR(tx + it.x, cy2, it.c.w0, pillH, pillH / 2, '0.80 0.88 0.97'); seg({ s: it.c.t, b: true, c: NAVY }, tx + it.x + 5, cy2 - pillH + fb * 0.42, fb); cy2 -= pillH; } it.c.el.forEach((l) => { cy2 -= fs * 1.2; lineOut(l, tx + it.x, cy2 + fs * 0.25, fs); }); }); y -= rw.h; });
         head.forEach((l) => { y -= fn * 1.2; lineOut(l, tx, y + fn * 0.25, fn); });
-        if (right) { const px = tx + TW - pillW; fillRR(px, top - pad + 1, pillW, pillH, pillH / 2, '0.80 0.88 0.97'); seg({ s: right, b: true, c: NAVY }, px + 5, top - pad + 1 - pillH + fb * 0.42, fb); }
         tags.forEach((l) => { y -= fs * 1.2; lineOut(l, tx, y + fs * 0.25, fs); });
-        y = top - pad - Math.max(head.length * fn * 1.2, pillH) - tags.length * fs * 1.2 - 1 - 3;
-        const yTop = y, sx = tx + (TWt - bw * stats.length) / 2;
-        stats.forEach((q, i) => { const bx = sx + i * bw; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[q[2]]); const val = clean(String(q[1])), fz = statF, lw2 = tw(q[0], fz, true); const tot = lw2 + 6 + tw(val, fz, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - fz * 0.32, col = q[2] === 'w' ? WARMT : NAVY; seg({ s: q[0], b: true, c: col }, x0, base, fz); emit(`${col} RG 0.6 w ${(x0 + lw2 + 3).toFixed(1)} ${(y - 2.5).toFixed(1)} m ${(x0 + lw2 + 3).toFixed(1)} ${(y - bh + 2.5).toFixed(1)} l S 0 G`); seg({ s: val, b: true, c: col }, x0 + lw2 + 6, base, fz); });
-        y -= bh + 4;
+        y = top - pad - headH - 3;
+        const yTop = y;
+        statRows.forEach((q) => { if (q.name) { seg({ s: q.name, b: true, c: '0.3 0.4 0.58' }, tx, y - fs * 0.95, fs); y -= capH; } const tot0 = q.stats.reduce((t, x) => t + x[3], 0) * unitW; let bx = tx + (TWt - tot0) / 2; q.stats.forEach((x) => { const bw = unitW * x[3]; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[x[2]]); const val = clean(String(x[1])), fz = statF, lw2 = tw(x[0], fz, true); const tot = lw2 + 6 + tw(val, fz, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - fz * 0.32, col = x[2] === 'w' ? WARMT : NAVY; seg({ s: x[0], b: true, c: col }, x0, base, fz); emit(`${col} RG 0.6 w ${(x0 + lw2 + 3).toFixed(1)} ${(y - 2.5).toFixed(1)} m ${(x0 + lw2 + 3).toFixed(1)} ${(y - bh + 2.5).toFixed(1)} l S 0 G`); seg({ s: val, b: true, c: col }, x0 + lw2 + 6, base, fz); bx += bw; }); y -= bh + 4; });
         eq.forEach((l) => { y -= (fs + 0.5) * 1.18; lineOut(l, tx, y + (fs + 0.5) * 0.25, fs + 0.5); }); if (eqH) y -= 3;
         const y1 = y;
         if (ws.length) {
@@ -319,6 +331,7 @@
           });
           if (rest > 0) { seg({ s: ' +' + rest + ' autre(s) arme(s)', g: 0.45 }, tx, y - fs * 1.1, fs); y -= fs * 1.4; }
         }
+        if (kwL.length) { y -= 1.5; kwL.forEach((l) => { y -= (fs - 0.3) * 1.18; lineOut(l, tx, y + (fs - 0.3) * 0.25, fs - 0.3); }); }
         if (hasAb) {
           const ax = tx + TWt + 5; let ya = yTop; fillRR(ax, ya, AW, thH, 3, '0.76 0.85 0.95'); seg({ s: 'Aptitudes', b: true, c: NAVY }, ax + 3, ya - thH + 2.4, fs); ya -= thH + 2;
           chips.forEach((c, ci) => { let yy = ya - 1; c.ls.forEach((l) => { yy -= cf * 1.2; lineOut(l, ax + 3, yy + cf * 0.25, cf); }); ya -= c.h + 2; });
@@ -326,8 +339,8 @@
       };
       return { h, draw };
     }
-    function place(sc, k, mode, availH) {
-      const cols = 2 * k, cw = (WH - (k - 1) * G) / k; const cs = order.map((r) => card(r, cw, sc, mode));
+    function place(sc, k, mode, availH, list) {
+      const cols = 2 * k, cw = (WH - (k - 1) * G) / k; const cs = (list || cards).map((r) => card(r, cw, sc, mode));
       const colX = []; for (let i = 0; i < cols; i++) colX.push((i < k ? M : HW + FM) + (i % k) * (cw + G));
       const colsH = Array(cols).fill(0), colsC = Array.from({ length: cols }, () => []);
       cs.forEach((c) => { let k = 0; for (let i = 1; i < cols; i++) if (colsH[i] < colsH[k]) k = i; colsC[k].push(c); colsH[k] += c.h + G; });
@@ -350,9 +363,16 @@
       if (bestM && bestM.sc >= 0.7) { chosen = bestM; return true; }
       return false;
     });
-    chosen = chosen || fallback || { sc: 0.3, cols: 2, mode: 4 };
-    const pl = place(chosen.sc, chosen.cols, chosen.mode, availH);
-    pl.colsC.forEach((col, i) => { let yy = y0; const x = pl.colX[i]; col.forEach((c) => { c.draw(x, yy, pl.imgH); yy -= c.h + G; }); });
+    chosen = chosen || fallback || { sc: 0.3, cols: 1, mode: 4 };
+    const drawPl = (pl, top) => pl.colsC.forEach((col, i) => { let yy = top; const x = pl.colX[i]; col.forEach((c) => { c.draw(x, yy, pl.imgH); yy -= c.h + G; }); });
+    if (chosen.sc >= 0.6) drawPl(place(chosen.sc, chosen.cols, chosen.mode, availH), y0);
+    else {
+      /* trop de fiches pour une page lisible : on répartit sur plusieurs pages (toujours deux colonnes A5) */
+      const sc = 0.85, mode = 2, full = PH - 2 * M - 12, chunks = []; let curL = [];
+      cards.forEach((r) => { const t = curL.concat([r]); if (place(sc, 1, mode, chunks.length ? full : availH, t).fit) curL = t; else { if (curL.length) chunks.push(curL); curL = [r]; } });
+      if (curL.length) chunks.push(curL);
+      chunks.forEach((ch, i) => { if (i) { newPage(); } drawPl(place(sc, 1, mode, i ? full : availH, ch), i ? PH - M : y0); });
+    }
 
     /* ---------- page 2+ : règles, stratagèmes par phase, aptitudes ---------- */
     const plain = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();

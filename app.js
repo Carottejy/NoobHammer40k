@@ -1143,18 +1143,25 @@
   }
   /* image d'une unité pour le PDF « Livret » : JPEG réduit (lien personnalisé, sinon image Lexicanum via proxy) ; null si inaccessible */
   async function pdfImage(u) {
-    const cu = UIMG[uKey(u.wahapId, u.name)]; let url = cu && cu.u && okUrl(cu.u) ? cu.u : '';
-    if (!url) { const p = u.wahapId && window.UNIT_IMG && window.UNIT_IMG[u.wahapId]; if (!p) return null; url = 'https://wsrv.nl/?url=' + encodeURIComponent((window.UNIT_IMG_BASE || '') + p) + '&w=360&h=500&fit=inside&q=80&output=jpg'; }
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
-    try {
-      const r = await fetch(url, { signal: ctl.signal, referrerPolicy: 'no-referrer' }); if (!r.ok) return null;
-      const bmp = await createImageBitmap(await r.blob()); const k = Math.min(1, 420 / Math.max(bmp.width, bmp.height));
-      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
-      const buf = new Uint8Array(await (await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.82))).arrayBuffer());
-      let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
-      return { w: c.width, h: c.height, bin };
-    } catch (e) { return null; } finally { clearTimeout(to); }
+    const cu = UIMG[uKey(u.wahapId, u.name)]; const custom = cu && cu.u && okUrl(cu.u) ? cu.u : '';
+    const wsrv = (src) => 'https://wsrv.nl/?url=' + encodeURIComponent(src) + '&w=360&h=500&fit=inside&q=80&output=jpg';
+    const urls = [];
+    /* lien personnalisé : par le proxy d'images (en-têtes CORS), sinon en direct ; puis image de la fiche officielle */
+    if (custom) urls.push(wsrv(custom), custom);
+    const p = u.wahapId && window.UNIT_IMG && window.UNIT_IMG[u.wahapId]; if (p) urls.push(wsrv((window.UNIT_IMG_BASE || '') + p));
+    for (const url of urls) {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+      try {
+        const r = await fetch(url, { signal: ctl.signal, referrerPolicy: 'no-referrer' }); if (!r.ok) continue;
+        const bmp = await createImageBitmap(await r.blob()); const k = Math.min(1, 420 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+        const buf = new Uint8Array(await (await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.82))).arrayBuffer());
+        let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+        return { w: c.width, h: c.height, bin };
+      } catch (e) { /* source suivante */ } finally { clearTimeout(to); }
+    }
+    return null;
   }
   let uimgCur = null, uimgBusy = false;
   function uimgSet(url) {
