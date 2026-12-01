@@ -1104,6 +1104,42 @@
   const okUrl = (x) => /^https?:\/\/[^\s"'<>]+$/i.test(String(x || '').trim());
   const uKey = (wid, name) => (wid ? String(wid) : 'n:' + String(name || '').toLowerCase().slice(0, 100));
   const imgEditBtn = (wid, name) => ` <button class="imgedit" data-act="uimgEdit" data-key="${esc(uKey(wid, name))}" data-name="${esc(name || '')}" title="Image personnalisée">🖼</button>`;
+  /* export PDF : fenêtre unique (type « Une page » ou « Livret ») avec aperçu avant téléchargement */
+  let PDFX = null;
+  function pdfxDraw(msg) {
+    const box = document.getElementById('pdfxBox'); if (!box || !PDFX) return;
+    const k = PDFX.kind, seg = (v, lab) => `<button class="${k === v ? 'on' : ''}" data-act="pdfxKind" data-val="${v}">${lab}</button>`;
+    box.innerHTML = `<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">Exporter en PDF</h3><button class="btn small ghost" data-uclose="1">✕</button></div>
+      <div class="seg" style="margin-bottom:6px">${seg('page', '📄 Une page')}${seg('booklet', '📘 Livret')}</div>
+      <p class="muted" style="margin:4px 0 8px">${k === 'page' ? 'Toute la liste sur une page A4 paysage, façon tableur.' : 'A4 paysage à plier en deux pour un livret A5 : fiches d\'unités avec image, puis règles, stratagèmes par phase et aptitudes. Aucune fiche ne chevauche le pli.'}</p>
+      <div id="pdfxPrev" style="background:#555;border-radius:8px;padding:6px;min-height:80px;max-height:56vh;overflow:auto;text-align:center">${msg ? `<div class="muted" style="color:#ddd;padding:24px 0">${esc(msg)}</div>` : ''}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-act="pdfxDl" ${PDFX.bytes ? '' : 'disabled'}>⬇ Télécharger le PDF</button><button class="btn small ghost" data-uclose="1">Fermer</button></div>`;
+  }
+  async function pdfxBuild() {
+    const st = PDFX; if (!st) return; const my = ++st.seq; const a = S.armies.find((x) => x.id === st.aid); if (!a) return;
+    pdfxDraw('Préparation…');
+    try {
+      await lazy('ArmyPdf');
+      const rules = S.armyRules[a.id] || [], strats = S.customStrats.filter((x) => x.armyId === a.id);
+      let bytes;
+      if (st.kind === 'booklet') {
+        if (!st.imgs) { st.imgs = {}; await Promise.all((a.units || []).map(async (u) => { try { const im = await pdfImage(u); if (im) st.imgs[u.id] = im; } catch (e) { /* case grise */ } })); }
+        bytes = ArmyPdf.buildBooklet(a, rules, strats, { imgs: st.imgs, phases: PHASES, core: CORE_STRATS });
+      } else bytes = ArmyPdf.build(a, rules, strats);
+      if (PDFX !== st || st.seq !== my) return;
+      st.bytes = bytes; pdfxDraw('Génération de l\'aperçu…');
+      const pdfjs = await loadPdfJs(); const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+      if (PDFX !== st || st.seq !== my) return;
+      pdfxDraw(); const prev = document.getElementById('pdfxPrev'); if (!prev) return;
+      const wpx = Math.min(prev.clientWidth - 12, 680) || 320;
+      for (let i = 1; i <= doc.numPages; i++) {
+        const pg = await doc.getPage(i); const vp0 = pg.getViewport({ scale: 1 }); const sc = (wpx / vp0.width) * (window.devicePixelRatio || 1); const vp = pg.getViewport({ scale: sc });
+        const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.style.cssText = `width:${wpx}px;display:block;margin:0 auto 8px;background:#fff`;
+        await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        if (PDFX !== st || st.seq !== my) return; prev.appendChild(c);
+      }
+    } catch (e) { if (PDFX === st && st.seq === my) pdfxDraw('Export impossible : ' + e.message); }
+  }
   /* image d'une unité pour le PDF « Livret » : JPEG réduit (lien personnalisé, sinon image Lexicanum via proxy) ; null si inaccessible */
   async function pdfImage(u) {
     const cu = UIMG[uKey(u.wahapId, u.name)]; let url = cu && cu.u && okUrl(cu.u) ? cu.u : '';
@@ -1241,12 +1277,12 @@
     if (!lib.length) return h + '<div class="card"><p class="muted">Aucune liste pour l\'instant : crée-la avec le Creator ou l\'Assistant, ou importe-la (PDF, texte ALN, BBCode, JSON).</p></div>';
     if (oa) {
       const x = oa;
-      h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '📄', 'Exporter en PDF « Une page »') + ib('armyBooklet', x.id, '📘', 'Exporter en PDF « Livret »') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
+      h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '📄', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
       return sheet ? h + splitWrap(ttsNote(x) + armyDetail(x), sheet) : h + ttsNote(x) + armyDetail(x);
     }
     h += '<div class="armygrid">' + lib.map((x) => {
       const pts = x.total && x.total.points != null ? x.total.points : x.units.reduce((t, u) => t + (+u.pts || 0), 0);
-      let c = `<div class="card army-card" style="margin-bottom:8px"><div class="row sp" data-act="armyOpen" data-val="${x.id}" style="cursor:pointer;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.faction || '')}${x.chapter ? ' · ' + esc(x.chapter) : ''} · ${pts} pts · ${x.units.length} unité(s)</div></div><span class="row" style="flex-wrap:nowrap;gap:6px">${ib('armyEdit', x.id, '✏️', 'Modifier')}${ib('armyPdf', x.id, '📄', 'Exporter en PDF « Une page »') + ib('armyBooklet', x.id, '📘', 'Exporter en PDF « Livret »')}<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>${ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger')}<span class="muted" style="font-size:1.1rem">▸</span></span></div>`;
+      let c = `<div class="card army-card" style="margin-bottom:8px"><div class="row sp" data-act="armyOpen" data-val="${x.id}" style="cursor:pointer;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.faction || '')}${x.chapter ? ' · ' + esc(x.chapter) : ''} · ${pts} pts · ${x.units.length} unité(s)</div></div><span class="row" style="flex-wrap:nowrap;gap:6px">${ib('armyEdit', x.id, '✏️', 'Modifier')}${ib('armyPdf', x.id, '📄', 'Exporter en PDF')}<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>${ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger')}<span class="muted" style="font-size:1.1rem">▸</span></span></div>`;
       c += ttsNote(x);
       return c + '</div>';
     }).join('') + '</div>';
@@ -3531,28 +3567,18 @@
     bReopen() { const a = army(); if (!a || !a.build) return; const b = JSON.parse(JSON.stringify(a.build)); Object.assign(B, bdef(), b, { cm: 'build', editId: a.id, fold: { wl: true, set: true, ch: true, det: true, add: true }, open: null, q: '', msg: '' }); bsave(); },
     armyNew() { actions.bNew(); S.tab = 'build'; },
     impTab(v) { S.ui = Object.assign({}, S.ui, { impTab: v }); },
-    async armyPdf(id) {
+    armyPdf(id) {
       const a = S.armies.find((x) => x.id === id); if (!a) return;
-      try {
-        await lazy('ArmyPdf');
-        const bytes = ArmyPdf.build(a, S.armyRules[a.id] || [], S.customStrats.filter((s) => s.armyId === a.id)); const el = document.createElement('a');
-        el.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); el.download = (a.name || 'armee').replace(/[^\w\-À-ÿ ]+/g, '').trim().replace(/\s+/g, '_') + '.pdf';
-        document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
-      } catch (e) { alert('Export PDF impossible : ' + e.message); }
+      PDFX = { aid: id, kind: 'page', bytes: null, seq: 0, imgs: null };
+      Modal.open('zoomov', '<div class="rpop-box" id="pdfxBox" style="max-width:720px;margin:auto;max-height:92vh;cursor:default;border-radius:14px"></div>', { id: 'pdfxm', onClick: (e, close) => { if (e.target.classList.contains('zoomov') || e.target.closest('[data-uclose]')) { close(); PDFX = null; } return false; } });
+      pdfxDraw(); pdfxBuild();
     },
-    async armyBooklet(id) {
-      const a = S.armies.find((x) => x.id === id); if (!a) return;
-      const note = document.createElement('div'); note.className = 'toast'; note.textContent = 'Préparation du livret…'; note.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:10px;z-index:9999'; document.body.appendChild(note);
-      try {
-        await lazy('ArmyPdf');
-        const imgs = {};
-        await Promise.all((a.units || []).map(async (u) => { try { const im = await pdfImage(u); if (im) imgs[u.id] = im; } catch (e) { /* image absente : case grise */ } }));
-        const bytes = ArmyPdf.buildBooklet(a, S.armyRules[a.id] || [], S.customStrats.filter((s) => s.armyId === a.id), { imgs, phases: PHASES, core: CORE_STRATS });
-        const el = document.createElement('a');
-        el.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); el.download = (a.name || 'armee').replace(/[^\w\-À-ÿ ]+/g, '').trim().replace(/\s+/g, '_') + '_livret.pdf';
-        document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
-      } catch (e) { alert('Export PDF impossible : ' + e.message); }
-      note.remove();
+    pdfxKind(v) { if (PDFX && PDFX.kind !== v) { PDFX.kind = v; PDFX.bytes = null; pdfxDraw(); pdfxBuild(); } },
+    pdfxDl() {
+      const a = PDFX && S.armies.find((x) => x.id === PDFX.aid); if (!a || !PDFX.bytes) return;
+      const el = document.createElement('a');
+      el.href = URL.createObjectURL(new Blob([PDFX.bytes], { type: 'application/pdf' })); el.download = (a.name || 'armee').replace(/[^\w\-À-ÿ ]+/g, '').trim().replace(/\s+/g, '_') + (PDFX.kind === 'booklet' ? '_livret' : '') + '.pdf';
+      document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
     },
     bDsOpen(id) { if (isPC() && DSO && DSO.id === id) { DSO = null; return; } DSO = { id, y: window.scrollY }; if (isPC()) B.open = null; else setTimeout(() => window.scrollTo(0, 0), 0); },
     bDsClose() { const y = DSO ? DSO.y : 0; DSO = null; if (!isPC()) setTimeout(() => window.scrollTo(0, y), 0); },

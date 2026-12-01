@@ -204,7 +204,8 @@
   /* ===== Export « Livret » : page 1 = fiches d'unités (image à gauche, noms d'aptitudes seulement), page 2+ = règles, stratagèmes par phase, détail des aptitudes ===== */
   function buildBooklet(a, rules, strats, o) {
     o = o || {}; const imgs = o.imgs || {}; const PHS = o.phases || []; const core = o.core || [];
-    const PW = 595, PH = 842, M = 18, G = 5;
+    /* A4 paysage = deux pages A5 côte à côte : rien ne chevauche le pli central (x = PW/2) */
+    const PW = 842, PH = 595, M = 18, G = 5, HW = PW / 2, FM = 14, WH = HW - M - FM;
     const units = a.units || [];
     const pts = a.total && a.total.points != null ? a.total.points : units.reduce((t, u) => t + (+u.pts || 0), 0);
     const figs = units.reduce((t, u) => t + (+u.models || 0), 0);
@@ -234,7 +235,7 @@
       const u = r.u; const iw = Math.round(cw * 0.21), pad = 3, TW = cw - iw - pad * 2;
       const fn = 8.2 * sc, fb = 6.3 * sc, fs = 5.4 * sc, lhb = fb * 1.2;
       const right = [u.models ? u.models + ' fig.' : '', u.pts ? u.pts + ' pts' : ''].filter(Boolean).join('  -  ');
-      const head = wrapSegs([{ s: (r.host ? '+ ' : '') + u.name, b: true }], fn, TW - (right ? tw(clean(right), fb + 0.3, true) + 6 : 0));
+      const head = wrapSegs([{ s: (r.host ? '+ ' : '') + u.name, b: true }], fn, TW - (right ? tw(clean(right), fb + 0.3, true) + 12 : 0));
       const tagTxt = [r.host ? (u.role === 'support' ? 'Appui' : 'Chef') + ' > ' + r.host.name : '', u.warlord ? 'Seigneur de guerre' : '', u.enhancement ? '* ' + u.enhancement : ''].filter(Boolean).join('  /  ');
       const tags = tagTxt ? wrapSegs([{ s: tagTxt, g: 0.3 }], fs, TW) : [];
       const headH = head.length * fn * 1.2 + tags.length * fs * 1.2 + 1;
@@ -245,7 +246,7 @@
       let ws = rg.concat(ml);
       if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
       const rest = all.length - ws.length;
-      const cwid = 14.5 * sc + 1, rwid = 17 * sc + 3, nameW = Math.max(40, TW - rwid - cwid * 5);
+      const rwid = Math.min(17 * sc + 3, 0.13 * TW), cwid = Math.min(14.5 * sc + 1, (0.56 * TW - rwid) / 5), nameW = TW - rwid - cwid * 5;
       const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true }], fb, nameW - 3); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.3 }], fs, nameW - 3) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 1.6 }; });
       const thH = fs * 1.2 + 2;
       const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.3 : 0) : 0;
@@ -283,12 +284,13 @@
       };
       return { h, draw };
     }
-    function place(sc, cols, mode, availH) {
-      const cw = (PW - 2 * M - (cols - 1) * G) / cols; const cs = order.map((r) => card(r, cw, sc, mode));
+    function place(sc, k, mode, availH) {
+      const cols = 2 * k, cw = (WH - (k - 1) * G) / k; const cs = order.map((r) => card(r, cw, sc, mode));
+      const colX = []; for (let i = 0; i < cols; i++) colX.push((i < k ? M : HW + FM) + (i % k) * (cw + G));
       const colsH = Array(cols).fill(0), colsC = Array.from({ length: cols }, () => []);
       cs.forEach((c) => { let k = 0; for (let i = 1; i < cols; i++) if (colsH[i] < colsH[k]) k = i; colsC[k].push(c); colsH[k] += c.h + G; });
       const fit = Math.max.apply(null, colsH) - G <= availH;
-      return { fit, cs, colsC, cw, imgH: cs.length ? Math.min.apply(null, cs.map((c) => c.h)) : 0 };
+      return { fit, cs, colsC, cw, colX, imgH: cs.length ? Math.min.apply(null, cs.map((c) => c.h)) : 0 };
     }
     newPage();
     let y0 = PH - M;
@@ -301,14 +303,14 @@
     let chosen = null, fallback = null;
     [0, 2, 3, 4].some((mode) => {
       let bestM = null;
-      [2, 1, 3].forEach((cols) => { for (let sc = 1.8; sc >= 0.3; sc -= 0.02) { if (bestM && sc <= bestM.sc + 0.001) break; if (place(sc, cols, mode, availH).fit) { bestM = { sc, cols, mode }; break; } } });
+      [1, 2].forEach((cols) => { for (let sc = 1.4; sc >= 0.3; sc -= 0.02) { if (bestM && sc <= (cols === 2 ? bestM.sc / 0.92 : bestM.sc) + 0.001) break; if (place(sc, cols, mode, availH).fit) { bestM = { sc, cols, mode }; break; } } });
       if (bestM && (!fallback || bestM.sc > fallback.sc)) fallback = bestM;
       if (bestM && bestM.sc >= 0.7) { chosen = bestM; return true; }
       return false;
     });
     chosen = chosen || fallback || { sc: 0.3, cols: 2, mode: 4 };
     const pl = place(chosen.sc, chosen.cols, chosen.mode, availH);
-    pl.colsC.forEach((col, i) => { let yy = y0; const x = M + i * (pl.cw + G); col.forEach((c) => { c.draw(x, yy, pl.imgH); yy -= c.h + G; }); });
+    pl.colsC.forEach((col, i) => { let yy = y0; const x = pl.colX[i]; col.forEach((c) => { c.draw(x, yy, pl.imgH); yy -= c.h + G; }); });
 
     /* ---------- page 2+ : règles, stratagèmes par phase, aptitudes ---------- */
     const plain = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();
@@ -333,16 +335,16 @@
       return B;
     };
     const flow = (B, fs, draw) => {
-      const CW2 = (PW - 2 * M - 10) / 2; let pg = 0, col = 0, yy = PH - M; let np = 1;
+      const CW2 = WH, CX = (c) => (c ? HW + FM : M); let pg = 0, col = 0, yy = PH - M; let np = 1;
       const room = (need) => { if (yy - need >= M + 12) return; if (col === 0) { col = 1; yy = PH - M; } else { col = 0; yy = PH - M; pg++; np = Math.max(np, pg + 1); if (draw) newPage(); } };
       B.forEach((b) => {
         if (b.k === 'h1' || b.k === 'h2') {
           const sz = b.k === 'h1' ? fs + 2.2 : fs + 0.8; room(sz * 1.3 + 8 + fs * 1.2 * 3); yy -= (b.k === 'h1' ? 6 : 3);
-          if (draw) { const x = M + col * (CW2 + 10); if (b.k === 'h1') { fillRect(x, yy, CW2, sz * 1.5, 0.82); seg({ s: b.t, b: true }, x + 3, yy - sz * 1.5 + sz * 0.38, sz); } else { seg({ s: b.t, b: true, g: 0.2 }, x + 1, yy - sz * 1.1, sz); hline(x, x + CW2, yy - sz * 1.3, 0.4); } }
+          if (draw) { const x = CX(col); if (b.k === 'h1') { fillRect(x, yy, CW2, sz * 1.5, 0.82); seg({ s: b.t, b: true }, x + 3, yy - sz * 1.5 + sz * 0.38, sz); } else { seg({ s: b.t, b: true, g: 0.2 }, x + 1, yy - sz * 1.1, sz); hline(x, x + CW2, yy - sz * 1.3, 0.4); } }
           yy -= sz * 1.5 + 1; return;
         }
         const lines = wrapSegs(b.head.concat(b.body), fs, CW2 - 2); const lh = fs * 1.18;
-        lines.forEach((l, i) => { room(lh + (i === 0 ? 2 : 0)); if (i === 0) yy -= 2; yy -= lh; if (draw) lineOut(l, M + col * (CW2 + 10) + 1, yy + lh * 0.26, fs); });
+        lines.forEach((l, i) => { room(lh + (i === 0 ? 2 : 0)); if (i === 0) yy -= 2; yy -= lh; if (draw) lineOut(l, CX(col) + 1, yy + lh * 0.26, fs); });
       });
       return np;
     };
@@ -360,7 +362,7 @@
     const xo = imIds.length ? ` /XObject << ${imIds.map((id, k) => `/Im${k} ${id} 0 R`).join(' ')} >>` : '';
     const pids = [];
     pages.forEach((p, i) => {
-      const foot = `0.4 g BT /F1 6.5 Tf ${M} 10 Td (NoobHammer40k  -  livret  -  page ${i + 1}/${n}  -  ${clean(a.name || '')}) Tj ET 0 g`;
+      const foot = `0.4 g BT /F1 6.5 Tf ${M} 10 Td (NoobHammer40k  -  livret  -  page ${i + 1}/${n}  -  ${clean(a.name || '')}  -  plier au milieu) Tj ET 0 g 0.6 G 0.4 w ${HW} ${PH - 3} m ${HW} ${PH - 11} l S ${HW} 3 m ${HW} 11 l S 0 G`;
       const body = p.join('\n') + '\n' + foot; const cid = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
       pids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cid} 0 R >>`));
     });

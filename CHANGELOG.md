@@ -1,7 +1,7 @@
 # Historique des versions
 
-## 1.69.69 — 2026-12-01
-- Export PDF « Livret » (fiches avec image sur une page A4, puis règles / stratagèmes par phase / aptitudes) ; l'ancien export devient « Une page »
+## 1.69.70 — 2026-12-01
+- Export PDF : un seul bouton, choix Une page / Livret, aperçu avant téléchargement ; livret A4 paysage à plier en A5 sans couper de fiche (fiches avec image, règles, stratagèmes par phase, aptitudes)
 
 ## 1.69.68 — 2026-12-01
 - Image personnalisée d'une fiche par lien web (bouton 🖼), attachée à la fiche, stockée en base (table unit_images) et disponible sur tous les appareils
