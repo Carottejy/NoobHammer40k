@@ -30,6 +30,8 @@
   const shortAb = (s) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > 26 ? s.slice(0, 25) + '.' : s; };
 
   const RED = '0.78 0.08 0.08';
+  /* nom de base d'une aptitude : sans valeur variable « (D3) », « D6 », « 2 »… */
+  const baseName = (s) => String(s || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+(?:\d*d\d+(?:\s*\+\s*\d+)?|\d+|x)\s*\+?$/i, '').replace(/\s+/g, ' ').trim();
   const normN = (s) => String(s || '').toLowerCase().replace(/\(\d+\)/g, '').replace(/\s+/g, ' ').trim();
   /* aptitude d'un chef / appui qui agit sur l'unité qu'il dirige */
   const LEAD_FX = /dirige|rattach|accompagn|cette unit[ée]|de l'unit[ée]|l'unit[ée] (?:qu|à|a )|unit[ée] men[ée]e|unit[ée] dirig|unit[ée] qui (?:est )?(?:dirig|accompagn)|tant que cette figurine|figurines? de cette unit/i;
@@ -257,7 +259,7 @@
       let ws = rg.concat(ml);
       if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
       const rest = all.length - ws.length;
-      const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[x.name]) { seen[x.name] = 1; names.push(x.name); } });
+      const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(baseName(x.name) || x.name); } });
       const hasAb = names.length > 0; const TWt = hasAb ? Math.round(TW * 0.69) : TW, AW = TW - TWt - 5;
       const rwid = Math.min(20 * sc + 4, 0.1 * TWt), cwid = Math.min(16 * sc + 2, (0.46 * TWt - rwid) / 5), nameW = TWt - rwid - cwid * 5;
       const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
@@ -337,7 +339,7 @@
     const blocks = (clipN) => {
       const B = []; const cl = (t) => (clipN ? clip(t, clipN) : t);
       const rl = (rules || []).filter((r) => r && r.name);
-      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', head: [{ s: r.name, b: true, c: NAVY }], body: [{ s: ' ' }, { s: cl(plain(r.text)) }] })); }
+      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', stack: true, head: [{ s: r.name, b: true, c: NAVY }], body: [{ s: cl(plain(r.text)) }] })); }
       const all = (core || []).map((x) => Object.assign({}, x, { _core: true })).concat((strats || []).filter((x) => x && x.name));
       if (all.length) {
         B.push({ k: 'h1', t: 'Stratagèmes par phase' });
@@ -348,9 +350,9 @@
           l.forEach((x) => B.push({ k: 'item', head: [{ s: x.name, b: true, c: NAVY }, { s: ' (' + (x.cp || 1) + ' PC' + (x._core ? ', de base' : x.detachment ? ', ' + x.detachment : '') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: 'Quand : ', b: true }, { s: cl(plain(x.when)) + ' ' }].concat(x.target ? [{ s: 'Cible : ', b: true }, { s: cl(plain(x.target)) + ' ' }] : [], [{ s: 'Effet : ', b: true }, { s: cl(plain(x.effect)) }]) }));
         });
       }
-      const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(x.name); const e = ab[k] = ab[k] || { name: x.name, text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
+      const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: baseName(x.name) || x.name, text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
       const al = Object.keys(ab).map((k) => ab[k]).sort((p, q) => p.name.localeCompare(q.name));
-      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', head: [{ s: e.name, b: true, c: NAVY }, { s: ' (' + e.units.join(', ') + ')', g: 0.4 }], body: [{ s: ' ' }, { s: cl(effect(e.text, 99999)) }] })); }
+      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: e.name, b: true, c: NAVY }], sub: [{ s: e.units.join(', '), g: 0.4 }], body: [{ s: cl(effect(e.text, 99999)) }] })); }
       return B;
     };
     const flow = (B, fs, draw) => {
@@ -361,6 +363,14 @@
           const sz = b.k === 'h1' ? fs + 2.2 : fs + 0.8; room(sz * 1.3 + 8 + fs * 1.2 * 3); yy -= (b.k === 'h1' ? 6 : 3);
           if (draw) { const x = CX(col); if (b.k === 'h1') { fillRR(x, yy, CW2, sz * 1.6, 5, '0.80 0.88 0.97'); seg({ s: b.t, b: true, c: NAVY }, x + 6, yy - sz * 1.6 + sz * 0.42, sz); } else { const tw2 = tw(clean(b.t), sz, true) + 12; fillRR(x, yy, tw2, sz * 1.45, sz * 0.72, '0.88 0.93 0.99'); seg({ s: b.t, b: true, c: NAVY }, x + 6, yy - sz * 1.45 + sz * 0.38, sz); } }
           yy -= sz * (b.k === 'h1' ? 1.6 : 1.45) + 2; return;
+        }
+        if (b.stack) {
+          const hf = fs + 1.3, hl = wrapSegs(b.head, hf, CW2 - 10), ph = hf * 1.5; const lh0 = fs * 1.18;
+          room(ph + 2 + lh0 * 2); yy -= 3;
+          hl.forEach((l) => { room(ph); if (draw) { const x = CX(col); fillRR(x, yy, CW2, ph, 3.5, '0.88 0.93 0.99'); fillRect(x, yy, 2.2, ph, 0.36); lineOut(l, x + 6, yy - ph + hf * 0.42, hf); } yy -= ph + 1; });
+          const bl = (b.sub ? wrapSegs(b.sub, fs - 0.4, CW2 - 4).map((l) => ({ l, sz: fs - 0.4 })) : []).concat(wrapSegs(b.body, fs, CW2 - 4).map((l) => ({ l, sz: fs })));
+          bl.forEach((o) => { const lh1 = o.sz * 1.18; room(lh1); yy -= lh1; if (draw) lineOut(o.l, CX(col) + 2, yy + lh1 * 0.26, o.sz); });
+          yy -= 2; return;
         }
         const lines = wrapSegs(b.head.concat(b.body), fs, CW2 - 2); const lh = fs * 1.18;
         lines.forEach((l, i) => { room(lh + (i === 0 ? 2 : 0)); if (i === 0) yy -= 2; yy -= lh; if (draw) lineOut(l, CX(col) + 1, yy + lh * 0.26, fs); });

@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.73 — 2026-12-01
+- Livret PDF : noms de règles/aptitudes en évidence, texte à la ligne ; aptitudes à valeur variable dédoublonnées
+
 ## 1.69.72 — 2026-12-01
 - Export PDF : bouton PDF, aperçu seulement sur PC ; livret : images sans cadre, palette bleue, E/Sv/PV en couleur chaude, équipement et aptitudes (à droite des armes)
 
