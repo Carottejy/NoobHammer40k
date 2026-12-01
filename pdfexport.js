@@ -249,12 +249,12 @@
       const headH = Math.max(head.length * fn * 1.2, pillH) + tags.length * fs * 1.2 + 1;
       const st = [['M', u.M ? (/^\d+$/.test(u.M) ? u.M + '"' : u.M) : '', 'b1'], ['E', u.T, 'w'], ['Sv', u.sv, 'w'], ['PV', u.W, 'w'], ['CD', u.Ld, 'b2'], ['CO', u.OC, 'b3']];
       if (u.inv) st.push(['Inv', u.inv + '++', 'b4']); if (u.fnp) st.push(['FNP', u.fnp + '+', 'b4']);
-      const stats = st.filter((x) => x[1] !== '' && x[1] != null); const bw = Math.min(TW / Math.max(stats.length, 1), 44), bh = fs * 1.15 + fb * 1.35 + 3;
+      const stats = st.filter((x) => x[1] !== '' && x[1] != null); const bw = Math.min(TW / Math.max(stats.length, 1), 44), bh = fb * 1.12 * 1.3 + 4;
       const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: WARM };
       /* équipement en petit, sous les caractéristiques */
       const eqTxt = (u.subModels || []).filter((m) => m && (m.name || m.equipment)).length ? (u.subModels || []).filter((m) => m && (m.name || m.equipment)).map((m) => (m.name ? m.name + ' : ' : '') + (m.equipment || '')).join('  |  ') : String(u.equipment || '').replace(/^Cette figurine est équipée de\s*:?\s*/i, '').replace(/^Chaque figurine est équipée de\s*:?\s*/i, '');
-      const eq = eqTxt.trim() ? wrapSegs([{ s: 'Équipement : ', b: true, c: '0.3 0.4 0.58' }, { s: clip(eqTxt, 320), c: '0.35 0.4 0.5' }], fs - 0.3, TW) : [];
-      const eqH = eq.length ? eq.length * (fs - 0.3) * 1.18 + 3 : 0;
+      const eq = eqTxt.trim() ? wrapSegs([{ s: 'Équipement : ', b: true, c: '0.3 0.4 0.58' }, { s: clip(eqTxt, 320), c: '0.35 0.4 0.5' }], fs + 0.5, TW) : [];
+      const eqH = eq.length ? eq.length * (fs + 0.5) * 1.18 + 3 : 0;
       const all = (u.weapons || []).slice(); const rg = all.filter((w) => !isMelee(w)), ml = all.filter(isMelee);
       let ws = rg.concat(ml);
       if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
@@ -265,8 +265,8 @@
       const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
       const thH = fs * 1.25 + 3;
       const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.4 : 0) : 0;
-      const cf = fs + 0.3; const chips = names.map((nm) => { const ls = wrapSegs([{ s: nm, c: NAVY }], cf, AW - 8); return { ls, h: ls.length * cf * 1.2 + 4 }; });
-      const abH = hasAb ? thH + 2 + chips.reduce((t, c) => t + c.h + 3, 0) : 0;
+      const cf = fs + 0.3; const chips = names.map((nm) => { const ls = wrapSegs([{ s: nm, c: NAVY }], cf, AW - 8); return { ls, h: ls.length * cf * 1.2 + 2 }; });
+      const abH = hasAb ? thH + 2 + chips.reduce((t, c) => t + c.h + 2, 0) : 0;
       const h = pad + headH + 3 + bh + 4 + eqH + Math.max(wH, abH) + pad;
       const draw = (x, top, imgH) => {
         fillStrokeRR(x, top, cw, h, 7, 0.8, '0.972 0.985 1', '0.58 0.70 0.86');
@@ -278,9 +278,9 @@
         tags.forEach((l) => { y -= fs * 1.2; lineOut(l, tx, y + fs * 0.25, fs); });
         y = top - pad - Math.max(head.length * fn * 1.2, pillH) - tags.length * fs * 1.2 - 1 - 3;
         const sx = tx + (TW - bw * stats.length) / 2;
-        stats.forEach((q, i) => { const bx = sx + i * bw; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[q[2]]); const lw2 = tw(q[0], fs, false); seg({ s: q[0], g: 0.4, c: q[2] === 'w' ? WARMT : undefined }, bx + (bw - lw2) / 2, y - fs * 1.05, fs); const val = clean(String(q[1])); const vs = fb * 1.12 * Math.min(1, (bw - 5) / Math.max(tw(val, fb * 1.12, true), 1)); seg({ s: val, b: true, c: q[2] === 'w' ? WARMT : NAVY }, bx + (bw - tw(val, vs, true)) / 2, y - bh + 2.6, vs); });
+        stats.forEach((q, i) => { const bx = sx + i * bw; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[q[2]]); const val = clean(String(q[1])), lw2 = tw(q[0], fs, false); const vs = fb * 1.12 * Math.min(1, (bw - 8 - lw2) / Math.max(tw(val, fb * 1.12, true), 1)); const tot = lw2 + 3 + tw(val, vs, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - vs * 0.32; seg({ s: q[0], g: 0.4, c: q[2] === 'w' ? WARMT : undefined }, x0, base, fs); seg({ s: val, b: true, c: q[2] === 'w' ? WARMT : NAVY }, x0 + lw2 + 3, base, vs); });
         y -= bh + 4;
-        eq.forEach((l) => { y -= (fs - 0.3) * 1.18; lineOut(l, tx, y + (fs - 0.3) * 0.25, fs - 0.3); }); if (eqH) y -= 3;
+        eq.forEach((l) => { y -= (fs + 0.5) * 1.18; lineOut(l, tx, y + (fs + 0.5) * 0.25, fs + 0.5); }); if (eqH) y -= 3;
         const y1 = y;
         if (ws.length) {
           fillRR(tx, y, TWt, thH, 3, '0.76 0.85 0.95');
@@ -300,7 +300,7 @@
         }
         if (hasAb) {
           const ax = tx + TWt + 5; let ya = y1; fillRR(ax, ya, AW, thH, 3, '0.76 0.85 0.95'); seg({ s: 'Aptitudes', b: true, c: NAVY }, ax + 3, ya - thH + 2.4, fs); ya -= thH + 2;
-          chips.forEach((c, ci) => { fillRR(ax, ya, AW, c.h, 3.5, ci % 2 ? '0.84 0.90 0.98' : '0.89 0.93 0.99'); let yy = ya - 2; c.ls.forEach((l) => { yy -= cf * 1.2; lineOut(l, ax + 4, yy + cf * 0.25, cf); }); ya -= c.h + 3; });
+          chips.forEach((c, ci) => { let yy = ya - 1; c.ls.forEach((l) => { yy -= cf * 1.2; lineOut(l, ax + 3, yy + cf * 0.25, cf); }); ya -= c.h + 2; });
         }
       };
       return { h, draw };

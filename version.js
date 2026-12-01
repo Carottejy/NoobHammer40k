@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.73';
+var APP_VERSION = '1.69.74';
 var APP_RELEASES = [
+  { v:'1.69.74', date:'2026-12-01', notes:['Livret PDF : aptitudes sans surlignage, caractéristiques avec libellé et valeur côte à côte, équipement un peu plus grand'] },
   { v:'1.69.73', date:'2026-12-01', notes:['Livret PDF : noms des règles et des aptitudes mis en évidence, texte à la ligne ; aptitudes à valeur variable (Destruction Néfaste D3/D6…) listées une seule fois'] },
   { v:'1.69.72', date:'2026-12-01', notes:['Export PDF : bouton « PDF », aperçu uniquement sur PC ; livret : images sans cadre centrées, palette bleue avec touches chaudes (E, Sv, PV), équipement sous les caractéristiques, aptitudes à droite du tableau d\'armes'] },
   { v:'1.69.71', date:'2026-12-01', notes:['Livret PDF : deux colonnes (deux A5) exploitées sur toute leur largeur, unités empilées, cadres arrondis et couleurs douces'] },

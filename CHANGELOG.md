@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.74 — 2026-12-01
+- Livret PDF : aptitudes sans surlignage, caractéristiques horizontales, équipement agrandi
+
 ## 1.69.73 — 2026-12-01
 - Livret PDF : noms de règles/aptitudes en évidence, texte à la ligne ; aptitudes à valeur variable dédoublonnées
 
