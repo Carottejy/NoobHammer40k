@@ -1901,13 +1901,13 @@
     h += `<div class="card">${fh('add', 'Ajouter une unité')}<div ${B.fold.add ? 'hidden' : ''}><div class="chips" style="margin-top:8px"><button class="chip ${B.grp ? '' : 'on'}" data-act="bGrp" data-val="">Toutes</button>${BGRPS.map((g) => `<button class="chip ${B.grp === g ? 'on' : ''}" data-act="bGrp" data-val="${g}">${g}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><input type="search" id="bq" placeholder="Nom ou mot-clé (français ou anglais)…" value="${esc(B.q)}" autocomplete="off" style="flex:1"><select data-bf="kw" style="width:42%"><option value="">Mot-clé…</option>${bKwOpts(f).map(([k, n]) => `<option value="${esc(k)}" ${B.kw === k ? 'selected' : ''}>${esc(k)} (${n})</option>`).join('')}</select></div><div id="bres" style="margin-top:6px">${bResults(f)}</div></div></div>`;
     h += '<!--U-->' + B.units.map((e, i) => bUnitCard(f, e, i)).join('') + '<!--S-->';
-    h += `<div class="card">${B.editId ? `<button class="btn" data-act="bUpdate" ${B.units.length ? '' : 'disabled'}>💾 Sauvegarder</button> <button class="btn small ghost" data-act="bCreate" ${B.units.length ? '' : 'disabled'}>Enregistrer comme copie</button>` : `<button class="btn" data-act="bCreate" ${B.units.length ? '' : 'disabled'}>💾 Sauvegarder</button>`} <button class="btn small danger" data-act="bReset">Vider</button><p class="muted">Points calculés d'après le Munitorum Field Manual (selon la taille et le rang de l'unité) ; tu peux les forcer dans « Points ». Les améliorations et équipements ajoutent leur coût.</p></div>`;
+    h += `<div class="card"><div style="display:flex;gap:8px">${B.editId ? `<button class="btn" style="flex:1" data-act="bUpdate" ${B.units.length ? '' : 'disabled'}>💾 Sauvegarder</button><button class="btn ghost" style="flex:1" data-act="bCreate" ${B.units.length ? '' : 'disabled'}>Enregistrer comme copie</button>` : `<button class="btn" style="flex:1" data-act="bCreate" ${B.units.length ? '' : 'disabled'}>💾 Sauvegarder</button>`}<button class="btn danger" style="flex:1" data-act="bReset">Vider</button></div></div>`;
     if (!isPC()) return h.replace(/<!--[TUS]-->/g, '');
     const [top, rest] = h.split('<!--T-->'); const [c1, r2] = rest.split('<!--U-->'); const [c2, sv] = r2.split('<!--S-->');
     let c3 = '';
     const d0 = DSO && f.units.find((x) => x.id === DSO.id);
-    if (d0) c3 = dsPage(f, d0, true);
-    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) c3 = `<div class="card"><h2>⚙️ ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>`; }
+    if (d0 && !B.open) c3 = dsPage(f, d0, true);
+    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) c3 = `<div class="card"><h2>⚙️ ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>` + (d0 ? dsPage(f, d0, true) : ''); }
     return top + `<div class="c3"><div>${c1}${sv}</div><div>${c2}</div><div>${c3}</div></div>`;
   }
   function bKwOpts(f) {
@@ -3393,7 +3393,7 @@
     bGrp(v) { B.grp = v; bsave(); },
     bFold(id) { B.fold[id] = /^u/.test(id) && B.fold[id] === undefined ? false : !B.fold[id]; bsave(); },
     bAdd(id) { const f = bfac(); const d = f && bdef1(f, id); if (!d) return; const k = uid(); B.units.push({ k, id, models: ((d.pc && d.pc.t.length && d.pc.t[0][1].length) ? d.pc.t[0][1][0][0] : 1), pts: 0, wg: {}, to: '', enh: '', woff: [], aoff: [] }); B.open = null; B.msg = ''; bsave(); },
-    bOpen(k) { B.open = B.open === k ? null : k; if (isPC() && B.open) DSO = null; },
+    bOpen(k) { B.open = B.open === k ? null : k; if (isPC()) { const ue = B.open && B.units.find((x) => x.k === B.open); DSO = ue ? { id: ue.id, y: window.scrollY } : null; } },
     bMove(v) { const [k, d] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = i + (+d); if (i < 0 || j < 0 || j >= B.units.length) return; const t = B.units[i]; B.units[i] = B.units[j]; B.units[j] = t; bsave(); },
     bMoveTo(v) { const [k, t] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = B.units.findIndex((x) => x.k === t); if (i < 0 || j < 0 || i === j) return; const [u] = B.units.splice(i, 1); B.units.splice(j, 0, u); bsave(); },
     bDup(k) { const e = B.units.find((x) => x.k === k); if (!e) return; const c = JSON.parse(JSON.stringify(e)); c.k = uid(); c.enh = ''; c.to = ''; B.units.splice(B.units.indexOf(e) + 1, 0, c); bsave(); },
@@ -3752,7 +3752,7 @@
 
   document.addEventListener('click', (e) => {
     /* Creator (PC) : cliquer sur une autre unité referme le panneau d'options ouvert */
-    if (B.open && isPC()) { const uc = e.target.closest('[data-uk]'); const ac = e.target.closest('[data-act]'); if (uc && uc.dataset.uk !== B.open && !(ac && ac.dataset.act === 'bOpen')) { B.open = null; render(); } }
+    if (B.open && isPC()) { const uc = e.target.closest('[data-uk]'); const ac = e.target.closest('[data-act]'); if (uc && uc.dataset.uk !== B.open && !(ac && ac.dataset.act === 'bOpen')) { B.open = null; DSO = null; render(); } }
     const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     const fn = actions[el.dataset.act]; if (!fn) return;
     if (S.tab !== 'calc' || /^calc/.test(el.dataset.act)) fn(el.dataset.val, el); else CalcCtx.run(() => fn(el.dataset.val, el)); render();

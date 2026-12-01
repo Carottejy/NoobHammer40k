@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.84 — 2026-12-01
+- Creator PC : un clic sur une unité ouvre options + fiche, referme les autres ; sinon tout se ferme.
+- Creator : suppression du texte sur les points ; boutons Sauvegarder/Copie/Vider de même taille.
+
 ## 1.69.83 — 2026-12-01
 - Creator : améliorations « Figurine uniquement » réservées aux Personnages ; « Unité uniquement » masquées pour les Personnages.
 
