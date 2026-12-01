@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.95 — 2026-12-01
+- Creator : surcoût dans l'encart d'option (coût déduit du choix) ; tableau Équipement des options éditable (rouge si modifié).
+
 ## 1.69.94 — 2026-12-01
 - Mises à jour mobiles : vérification directe de version.js (bandeau + rechargement complet), précache du service worker tolérant aux échecs.
 
