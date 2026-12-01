@@ -1671,7 +1671,7 @@
      o.back : bouton retour · o.sub : ligne sous le nom · o.kw(d) : mots-clés · o.abType : afficher le type d'aptitude · o.abText(txt) : liens dans les textes · o.tail : cartes finales */
   function dsSheet(d, o) {
     const pl = ptsList(d), img = unitImg(d.id, d.name);
-    let h = (o.back || '') + `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(img)}${imgEditBtn(d.id, d.name)}</h2>${o.sub || ''}`;
+    let h = (o.back || '') + `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(img)}${imgEditBtn(d.id, d.name)}${OVE && ovN(OVE, 's') ? ovBtn(OVE, 's', '↺ Caractéristiques') : ''}</h2>${o.sub || ''}`;
     if (pl.length) h += `<div style="margin-top:${o.sub ? 6 : 4}px"><b>${pl.map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${pl.map((z) => figs(z[0])).join(' · ')})</span></div>`;
     h += unitHead(img, dsStats(d, !!img) + o.kw(d)) + '</div>';
     if (!o.noWeap) h += dsWeapons(d);
@@ -1827,7 +1827,7 @@
     const q = (d.pc ? d.pc.w : []).map((w, j) => +(e.wg || {})[j] || 0); const inR = q.map(() => false);
     if (!d.pc || !wrRules(d).length) return { q, inR };
     wrFix(d, e); const ch = Loadout.choices(wrRules(d), (ri) => wrSel(e, ri));
-    d.pc.w.forEach((w, j) => { const nm = wbn(w[0]); const is = (it) => wbn(it.n) === nm || wbn(it.e) === nm; if (!wrRules(d).some((r) => r.alts.some((alt) => alt.some(is)))) return; inR[j] = true; let t = 0; ch.picks.forEach(({ c, alt }) => alt.forEach((it) => { if (is(it)) t += c * (it.q || 1); })); q[j] = t; });
+    d.pc.w.forEach((w, j) => { const nm = wbn(w[0]); const is = (it) => wbn(it.n) === nm || wbn(it.e) === nm; if (!wrRules(d).some((r) => (r.alts || []).some((alt) => alt.some(is)))) return; inR[j] = true; let t = 0; ch.picks.forEach(({ c, alt }) => alt.forEach((it) => { if (is(it)) t += c * (it.q || 1); })); q[j] = t; });
     return { q, inR };
   };
   const bWg = (f, e) => { const d = bdef1(f, e.id); if (!d || !d.pc) return 0; const { q } = wgQty(d, e); return d.pc.w.reduce((s, w, j) => s + w[1] * q[j], 0); };
@@ -1901,7 +1901,7 @@
     if (!B.fac) return h + '<p class="muted">Choisis une faction pour commencer.</p>';
     if (chList()) h += `<div class="card">${fh('ch', 'Chapitre' + (B.ch ? ' · ' + esc(chLabel()) : ''))}<div ${B.fold.ch ? 'hidden' : ''}><label>Chapitre</label><select data-bf="ch"><option value="" ${B.ch ? '' : 'selected'}>— tous les chapitres —</option><option value="codex" ${B.ch === 'codex' ? 'selected' : ''}>Chapitre générique (Codex)</option>${chList().map((c) => `<option value="${c[0]}" ${B.ch === c[0] ? 'selected' : ''}>${esc(c[1])}</option>`).join('')}</select><p class="muted">Le chapitre filtre les détachements et les unités qui lui sont propres.</p></div></div>`;
     const f = bfac();
-    if (!f) { if (B.facErr === B.fac) return h + `<div class="card"><div class="warn">Faction introuvable (fichier data/wahapedia/${esc(B.fac)}.js manquant ?).</div><button class="btn small" data-act="bRetry">Réessayer</button></div>`; if (!B.facLoad) { B.facLoad = true; Wahap.faction(B.fac).then(() => { B.facLoad = false; if (!Wahap.cached(B.fac)) B.facErr = B.fac; render(); }).catch(() => { B.facLoad = false; B.facErr = B.fac; render(); }); } return h + '<div class="card"><p class="muted">Chargement de la faction…</p></div>'; }
+    if (!f) { if (B.facErr === B.fac) return h + `<div class="card"><div class="warn">Faction introuvable (fichier data/wahapedia/${esc(B.fac)}.js manquant ?).${B.facMsg ? '<br><small>' + esc(B.facMsg) + '</small>' : ''}</div><button class="btn small" data-act="bRetry">Réessayer</button></div>`; if (!B.facLoad) { B.facLoad = true; Wahap.faction(B.fac).then(() => { B.facLoad = false; B.facMsg = ''; if (!Wahap.cached(B.fac)) B.facErr = B.fac; try { render(); } catch (er) { B.facMsg = 'Erreur d\'affichage : ' + (er && er.message || er); try { console.error(er); } catch (x) { /* */ } B.facErr = B.fac; render(); } }).catch((er) => { try { console.error(er); } catch (x) { /* */ } B.facLoad = false; B.facMsg = 'Chargement : ' + (er && er.message || er); B.facErr = B.fac; render(); }); } return h + '<div class="card"><p class="muted">Chargement de la faction…</p></div>'; }
     const dp = f.detachments.filter((d) => B.dets.includes(d.id)).reduce((s, d) => s + (+d.dp || 0), 0);
     h += `<div class="card">${fh('det', 'Détachements' + (B.dets.length ? ' · ' + dp + ' pt(s)' : ''))}<div ${B.fold.det ? 'hidden' : ''}><div class="detlist" style="margin-top:8px">${f.detachments.filter((d) => chOkDet(d) || B.dets.includes(d.id)).map((d) => { const on = B.dets.includes(d.id), op = B.fold['x' + d.id] === true; return `<div class="detrow ${on ? 'on' : ''}"><button class="detsel" data-act="bDet" data-val="${d.id}" aria-pressed="${on}"><span class="detck">${on ? '✔' : ''}</span><span class="detnm">${esc(T0(d.name))}</span><span class="muted">${+d.dp ? esc(d.dp) + ' pt' + (+d.dp > 1 ? 's' : '') : 'abordage'}</span></button><button class="btn small ghost detinfo" data-act="bFold" data-val="x${d.id}" aria-label="Détail du détachement" title="Détail">${op ? '✖️' : '📖'}</button></div>${op ? `<div class="note">${detMissionHtml(d.name)}${(d.abilities || []).map((a) => `<div style="margin-top:6px"><b>${wt(a.name)}</b><div>${wt(a.text)}</div></div>`).join('') || '<div class="muted">Aucune règle de détachement.</div>'}</div>` : ''}`; }).join('')}</div>${chList() && B.ch ? `<p class="muted">${f.detachments.filter((d) => !chOkDet(d)).length} détachement(s) masqué(s) pour : ${esc(chLabel())}.</p>` : ''}
       </div></div>`;
@@ -1938,7 +1938,7 @@
     const rd = nd - B.dets.length, ru = nu - B.units.length;
     B.msg = rd || ru ? `Chapitre « ${chLabel() || 'tous'} » : ${rd} détachement(s) et ${ru} unité(s) retiré(s) car non permis.` : '';
   }
-  const dsStats = (d, compact) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m, i) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '', compact, i)}</div>`).join('') + (OVE && ovCount(OVE) ? `<button class="btn small danger" style="margin-top:8px" data-act="bOvReset" data-val="${OVE.k}">↺ Supprimer les personnalisations</button>` : ''); };
+  const dsStats = (d, compact) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m, i) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '', compact, i)}</div>`).join(''); };
   const dsWeapons = (d) => wCard((d.weapons || []).map((w, i) => Object.assign(wRow(w, T0(w.name)), { _i: i })), true);
   /* fiche d'une unité du Creator : bouton qui ouvre la même fiche pleine page que dans Mes listes */
   let DSO = null;
@@ -1964,6 +1964,8 @@
   /* personnalisation des caractéristiques / armes d'une unité du Creator : e.ov = { s: {'i.champ': val}, w: {'indexArme.champ': val} } — propre à cette liste */
   const OV_ST = [['M', 'M'], ['T', 'E'], ['sv', 'Sv'], ['inv', 'Inv'], ['W', 'PV'], ['Ld', 'CD'], ['OC', 'CO']];
   const OV_W = [['range', 'Port.'], ['A', 'A'], ['skill', 'CT'], ['S', 'F'], ['AP', 'PA'], ['D', 'D'], ['abilities', 'Aptitudes']];
+  const ovN = (e, k) => Object.keys((e.ov && e.ov[k]) || {}).length;
+  const ovBtn = (e, k, lb) => `<button class="btn small danger" style="margin-left:6px;padding:2px 8px;min-height:0" data-act="bOvReset" data-val="${e.k}|${k}">${lb}</button>`;
   const ovCount = (e) => Object.keys((e.ov && e.ov.s) || {}).length + Object.keys((e.ov && e.ov.w) || {}).length;
   /* applique e.ov à une unité « app » (toApp) ; renvoie les champs modifiés pour l'export (u.mod) */
   function ovApply(u, e, wIdx) {
@@ -1977,9 +1979,9 @@
     const base = Wahap.toApp(Object.assign({}, d, { weapons: wl }), () => 'x'); const ov = e.ov || { s: {}, w: {} };
     const inp = (kind, key, val, w) => { const cur = (ov[kind] || {})[key]; const ch = cur != null; return `<input type="text" data-ov="${kind}|${key}" value="${esc(ch ? cur : val)}" style="width:${w}px;text-align:center;padding:4px 2px;${ch ? 'color:#e5483b;font-weight:700' : ''}">`; };
     const profs = (base.profiles && base.profiles.length > 1) ? base.profiles : [base];
-    let h = `<details style="margin-top:8px"${ovCount(e) ? ' open' : ''}><summary><b>✏️ ${wOnly ? 'Profils des armes' : 'Caractéristiques &amp; armes'}</b>${ovCount(e) ? ' <span style="color:#e5483b">(modifiées)</span>' : ''}</summary><div class="muted">Modifications propres à cette liste (rouge = modifié).</div>`;
+    let h = `<details style="margin-top:8px"${ovN(e, 's') ? ' open' : ''}><summary><b>✏️ ${wOnly ? 'Profils des armes' : 'Caractéristiques &amp; armes'}</b>${ovN(e, 's') ? ' <span style="color:#e5483b">(modifiées)</span>' : ''}</summary><div class="muted">Modifications propres à cette liste (rouge = modifié).</div>`;
     if (!wOnly) profs.forEach((p, i) => { h += `<div style="margin-top:6px">${profs.length > 1 ? `<div class="muted">${esc(p.name || '')}</div>` : ''}<div class="row" style="gap:4px;flex-wrap:wrap">${OV_ST.map(([fl, lb]) => `<div style="text-align:center"><div class="muted" style="font-size:.7rem">${lb}</div>${inp('s', i + '.' + fl, p[fl] == null ? '' : p[fl], 46)}</div>`).join('')}</div></div>`; });
-    if (ovCount(e)) h += `<button class="btn small danger" style="margin-top:8px" data-act="bOvReset" data-val="${e.k}">↺ Supprimer les personnalisations</button>`;
+    if (ovN(e, 's')) h += ovBtn(e, 's', '↺ Supprimer les personnalisations');
     return h + '</details>';
   }
   function bUnitOptions(f, e, d) {
@@ -2013,6 +2015,7 @@
       } else if ((d.weapons || []).length) h += `<label style="margin-top:8px">${L('Équipement', 'Wargear')}</label>${wbt()}`;
       if (!wrRules(d).length && (d.wo || []).length) h += `<label style="margin-top:8px">${L('Options d\'armement', 'Wargear options')}</label><ul class="fxlist">${d.wo.map((x) => `<li>${wt(x)}</li>`).join('')}</ul>`;
     if (!isPC()) h += bOvHtml(f, e, d);
+    if (ovN(e, 'w')) h += `<div style="margin-top:8px">${ovBtn(e, 'w', '↺ Supprimer les personnalisations des armes').replace('margin-left:6px;', '')}</div>`;
     return h;
   }
   function bUnitCard(f, e, i) {
@@ -3433,7 +3436,7 @@
     bOpen(k) { B.open = B.open === k ? null : k; if (isPC()) { const ue = B.open && B.units.find((x) => x.k === B.open); DSO = ue ? { id: ue.id, y: window.scrollY } : null; } },
     bMove(v) { const [k, d] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = i + (+d); if (i < 0 || j < 0 || j >= B.units.length) return; const t = B.units[i]; B.units[i] = B.units[j]; B.units[j] = t; bsave(); },
     bMoveTo(v) { const [k, t] = String(v).split('|'); const i = B.units.findIndex((x) => x.k === k), j = B.units.findIndex((x) => x.k === t); if (i < 0 || j < 0 || i === j) return; const [u] = B.units.splice(i, 1); B.units.splice(j, 0, u); bsave(); },
-    bOvReset(k) { const e = B.units.find((x) => x.k === k); if (e) { delete e.ov; bsave(); } },
+    bOvReset(v) { const [k, kind] = String(v).split('|'); const e = B.units.find((x) => x.k === k); if (e && e.ov) { if (kind) delete e.ov[kind]; else delete e.ov; if (e.ov && !ovCount(e)) delete e.ov; bsave(); } },
     bDup(k) { const e = B.units.find((x) => x.k === k); if (!e) return; const c = JSON.parse(JSON.stringify(e)); c.k = uid(); c.enh = ''; c.to = ''; B.units.splice(B.units.indexOf(e) + 1, 0, c); bsave(); },
     bDel(k) { B.units = B.units.filter((x) => x.k !== k); B.units.forEach((x) => { if (x.to === k) x.to = ''; }); bsave(); },
     bReset() { if (confirm('Vider la liste en cours ?')) { B.units = []; B.dets = []; B.open = null; bsave(); } },

@@ -62,7 +62,7 @@ const Wahap = (() => {
     kwT(k) { k = T(k); if (lang === 'en') return k; return (index && index.kwfr && index.kwfr[k]) || k; },
     ready() { return index ? Promise.resolve(index) : (indexWait = indexWait || load(base + 'index.js?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')).then(() => { if (!index) throw new Error('Base illisible'); return index; }).catch((e) => { indexWait = null; throw e; })); },
     index() { return index; },
-    async faction(id) { if (facs[id]) return facs[id]; await load(base + id + '.js?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')); return facs[id]; },
+    async faction(id) { if (facs[id]) return facs[id]; const v = typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''; try { await load(base + id + '.js?v=' + v); } catch (e) { await new Promise((r) => setTimeout(r, 800)); await load(base + id + '.js?v=' + v + '&t=' + Date.now()); } return facs[id]; },
     cached(id) { return facs[id] || null; },
     search(q, fac, limit) {
       if (!index) return [];

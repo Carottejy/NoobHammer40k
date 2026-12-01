@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.96 — 2026-12-01
+- Creator : deux boutons de réinitialisation indépendants (caractéristiques / armes).
+- Creator : chargement de faction avec nouvel essai automatique, erreur d'affichage distinguée de l'erreur de chargement et détaillée.
+
 ## 1.69.95 — 2026-12-01
 - Creator : surcoût dans l'encart d'option (coût déduit du choix) ; tableau Équipement des options éditable (rouge si modifié).
 
