@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.79';
+var APP_VERSION = '1.69.80';
 var APP_RELEASES = [
+  { v:'1.69.80', date:'2026-12-01', notes:['Livret PDF : encart « nb fig - nb pts » à droite sur la ligne du nom, « + » remplacé par (leader : …) / (appui : …), noms en majuscules passés en casse normale, titres de stratagèmes en gras et soulignés, largeur du gras corrigée (mots collés)'] },
   { v:'1.69.79', date:'2026-12-01', notes:['Creator (PC) : cliquer sur une autre unité referme automatiquement le panneau d\'options ouvert'] },
   { v:'1.69.78', date:'2026-12-01', notes:['Livret PDF : Sv et invulnérable dans la même case (3+/5++), plusieurs profils affichés l\'un sous l\'autre, mots-clés sous les armes, fiches identiques fusionnées avec un encart « nb fig - nb pts » (et amélioration) par exemplaire, images des liens personnalisés prises en compte (via proxy), plus de 4 colonnes : repli sur plusieurs pages'] },
   { v:'1.69.77', date:'2026-12-01', notes:['Livret PDF, page 2 : unités concernées entre parenthèses à droite du titre de l\'aptitude','Résumés (moins de 300 caractères) écrits pour les 604 textes d\'aptitudes et de règles de détachement de plus de 300 caractères des codex, enregistrés dans l\'application (data/abilsum.js) et utilisés dans l\'export PDF'] },

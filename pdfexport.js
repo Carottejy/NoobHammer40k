@@ -7,7 +7,12 @@
   for (let d = 48; d <= 57; d++) W[d] = 556;
   const MAP = { '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...', '✦': '*', '👑': '', '→': '>', '↳': '>', '≥': '>=', '≤': '<=', '−': '-', ' ': ' ', ' ': ' ', '•': '\x95', '€': '\x80', 'œ': '\x9c', 'Œ': '\x8c' };
   const clean = (s) => String(s == null ? '' : s).replace(/[^\x00-\xff]|[’‘“”–—…✦→↳≥≤−•€œŒ  ]/g, (c) => (c in MAP ? MAP[c] : '?')).replace(/[\r\t\n\u00a0\u202f\u2009]/g, ' ');
-  const cw = (c, bold) => ((W[c.charCodeAt(0)] || 556) * (bold ? 1.06 : 1)) / 1000;
+  /* largeurs Helvetica-Bold (ASCII 32-126), pour que les segments gras ne se collent pas */
+  const WB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  const cw = (c, bold) => {
+    if (bold) { let k = c.charCodeAt(0); if (k > 126) { const b = c.normalize('NFD').charCodeAt(0); if (b >= 32 && b <= 126) k = b; } if (k >= 32 && k <= 126) return WB[k - 32] / 1000; return ((W[c.charCodeAt(0)] || 556) * 1.06) / 1000; }
+    return (W[c.charCodeAt(0)] || 556) / 1000;
+  };
   const tw = (s, size, bold) => { let w = 0; for (let i = 0; i < s.length; i++) w += cw(s[i], bold); return w * size; };
   const esc = (s) => s.replace(/[\\()]/g, '\\$&');
   const num = (x) => { const m = String(x == null ? '' : x).match(/^(\d*)D(\d+)(?:\+(\d+))?$/i); if (m) return (+(m[1] || 1)) * ((+m[2] + 1) / 2) + (+(m[3] || 0)); const n = parseFloat(String(x).replace(/[^\d.\-]/g, '')); return isNaN(n) ? 0 : n; };
@@ -21,7 +26,7 @@
         const ww = tw(word, size, sg.b), sp = tw(' ', size, sg.b) * (line.length ? 1 : 0);
         if (line.length && x + sp + ww > width) { lines.push(line); line = []; x = 0; }
         const lead = line.length ? ' ' : '';
-        line.push({ s: lead + word, b: sg.b, g: sg.g, c: sg.c }); x += (lead ? tw(' ', size, sg.b) : 0) + ww;
+        line.push({ s: lead + word, b: sg.b, g: sg.g, c: sg.c, u: sg.u }); x += (lead ? tw(' ', size, sg.b) : 0) + ww;
       });
     });
     if (line.length) lines.push(line);
@@ -31,6 +36,8 @@
 
   const RED = '0.78 0.08 0.08';
   /* nom de base d'une aptitude : sans valeur variable « (D3) », « D6 », « 2 »… */
+  /* texte tout en majuscules -> casse normale (« FRAPPE EN PROFONDEUR » -> « Frappe en Profondeur ») */
+  const nice = (t) => { t = String(t || ''); const L = t.replace(/[^A-Za-zÀ-ÿ]/g, ''); if (L.length < 3 || L !== L.toUpperCase()) return t; const small = /^(?:de|du|des|la|le|les|en|et|à|au|aux|un|une|sur|sous|par|pour|ou|d|l)$/; let i = 0; return t.toLowerCase().replace(/[a-zà-ÿ]+/g, (w) => { const first = i++ === 0; return !first && small.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1); }); };
   const baseName = (s) => String(s || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+(?:\d*d\d+(?:\s*\+\s*\d+)?|\d+|x)\s*\+?$/i, '').replace(/\s+/g, ' ').trim();
   const normN = (s) => String(s || '').toLowerCase().replace(/\(\d+\)/g, '').replace(/\s+/g, ' ').trim();
   /* aptitude d'un chef / appui qui agit sur l'unité qu'il dirige */
@@ -244,7 +251,7 @@
     const fillRect = (x, top, w, h, g) => emit(`${g} g ${x.toFixed(1)} ${(top - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f 0 g`);
     const strokeRect = (x, top, w, h, lw) => emit(`${lw} w ${x.toFixed(1)} ${(top - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`);
     const hline = (x1, x2, yy, lw) => emit(`${lw} w ${x1.toFixed(1)} ${yy.toFixed(1)} m ${x2.toFixed(1)} ${yy.toFixed(1)} l S`);
-    const seg = (sg, x, base, size) => { const t = clean(sg.s); const col = sg.c ? sg.c + ' rg ' : (sg.g != null ? sg.g + ' g ' : ''); emit(`${col}BT /${sg.b ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${base.toFixed(1)} Td (${esc(t)}) Tj ET${col ? ' 0 g' : ''}`); return tw(t, size, sg.b); };
+    const seg = (sg, x, base, size) => { const t = clean(sg.s); const col = sg.c ? sg.c + ' rg ' : (sg.g != null ? sg.g + ' g ' : ''); const w = tw(t, size, sg.b); emit(`${col}BT /${sg.b ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${base.toFixed(1)} Td (${esc(t)}) Tj ET${col ? ' 0 g' : ''}`); if (sg.u && t.trim()) emit(`${sg.c ? sg.c.replace(/ /g, ' ') + ' RG ' : ''}0.5 w ${x.toFixed(1)} ${(base - size * 0.14).toFixed(1)} m ${(x + w - (/\s$/.test(t) ? tw(' ', size, sg.b) : 0)).toFixed(1)} ${(base - size * 0.14).toFixed(1)} l S 0 G`); return w; };
     const lineOut = (segs, x, base, size) => { let cx = x; segs.forEach((sg) => { cx += seg(sg, cx, base, size); }); };
     const usedImgs = [];
     const drawImg = (u, x, top, w, h) => {
@@ -267,12 +274,13 @@
       const vs = r.variants && r.variants.length ? r.variants : [{ models: u.models, pts: u.pts, enh: u.enhancement || '' }];
       const pillH = fb * 1.6, ENH = '0.3 0.4 0.58';
       const chipsD = vs.map((v) => { const t = clean([v.models ? v.models + ' fig.' : '', v.pts ? v.pts + ' pts' : ''].filter(Boolean).join('  -  ')); if (!t && !v.enh) return null; const w0 = t ? tw(t, fb, true) + 10 : 0; const el = v.enh ? wrapSegs([{ s: '* ' + v.enh, c: ENH }], fs, Math.max(w0, 60)) : []; const ew = el.reduce((m, l) => Math.max(m, l.reduce((q, sg) => q + tw(clean(sg.s), fs, sg.b), 0)), 0); return { t, w0, el, cw2: Math.max(w0, ew) + 4 }; }).filter(Boolean);
-      const chipRows = []; { let rw = null, cx0 = 0; chipsD.forEach((c) => { if (!rw || cx0 + c.cw2 > TW + 0.5) { rw = { items: [], h: 0 }; chipRows.push(rw); cx0 = 0; } rw.items.push({ c, x: cx0 }); cx0 += c.cw2; rw.h = Math.max(rw.h, (c.t ? pillH : 0) + c.el.length * fs * 1.2 + 1.5); }); }
-      const chipsH = chipRows.reduce((q, rw) => q + rw.h, 0);
-      const head = wrapSegs([{ s: (r.host ? '+ ' : '') + u.name, b: true, c: NAVY }], fn, TW);
-      const tagTxt = [r.host ? (u.role === 'support' ? 'Appui' : 'Chef') + ' > ' + r.host.name : '', u.warlord ? 'Seigneur de guerre' : ''].filter(Boolean).join('  /  ');
+      const chipRows = []; { let rw = null, cx0 = 0; chipsD.forEach((c) => { if (!rw || cx0 + c.cw2 > TW * 0.6 + 0.5) { rw = { items: [], h: 0, w: 0 }; chipRows.push(rw); cx0 = 0; } rw.items.push({ c, x: cx0 }); cx0 += c.cw2; rw.w = cx0; rw.h = Math.max(rw.h, (c.t ? pillH : 0) + c.el.length * fs * 1.2 + 1.5); }); }
+      const chipsW = chipRows.reduce((m, rw) => Math.max(m, rw.w), 0), chipsH = chipRows.reduce((q, rw) => q + rw.h, 0);
+      const role = r.host ? (u.role === 'support' ? 'appui' : 'leader') : '';
+      const head = wrapSegs([{ s: u.name, b: true, c: NAVY }].concat(r.host ? [{ s: ' (' + role + ' : ' + r.host.name + ')', c: '0.3 0.4 0.58' }] : []), fn, TW - (chipsW ? chipsW + 6 : 0));
+      const tagTxt = [u.warlord ? 'Seigneur de guerre' : ''].filter(Boolean).join('  /  ');
       const tags = tagTxt ? wrapSegs([{ s: tagTxt, c: '0.3 0.4 0.58' }], fs, TW) : [];
-      const headH = chipsH + head.length * fn * 1.2 + tags.length * fs * 1.2 + 1;
+      const headH = Math.max(head.length * fn * 1.2, chipsH) + tags.length * fs * 1.2 + 1;
       const invT = (v) => String(v || '').replace(/\+*$/, '') + '++';
       const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
       const mkStats = (p) => { const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1], ['E', p.T, 'w', 1], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7], ['PV', p.W, 'w', 1], ['CD', p.Ld, 'b2', 1], ['CO', p.OC, 'b3', 1]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
@@ -291,7 +299,7 @@
       let ws = rg.concat(ml);
       if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
       const rest = all.length - ws.length;
-      const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(baseName(x.name) || x.name); } });
+      const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(nice(baseName(x.name) || x.name)); } });
       const rwid = Math.min(20 * sc + 4, 0.1 * TWt), cwid = Math.min(16 * sc + 2, (0.46 * TWt - rwid) / 5), nameW = TWt - rwid - cwid * 5;
       const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
       const thH = fs * 1.25 + 3;
@@ -307,8 +315,9 @@
         /* image : sans cadre, centrée en hauteur sur la fiche */
         const ih = Math.min(imgH, h - 6), iww = iw - 3, ix = x + 3, iy = top - (h - ih) / 2; drawImg(u, ix, iy, iww, ih);
         const tx = x + iw + pad; let y = top - pad;
-        chipRows.forEach((rw) => { rw.items.forEach((it) => { let cy2 = y; if (it.c.t) { fillRR(tx + it.x, cy2, it.c.w0, pillH, pillH / 2, '0.80 0.88 0.97'); seg({ s: it.c.t, b: true, c: NAVY }, tx + it.x + 5, cy2 - pillH + fb * 0.42, fb); cy2 -= pillH; } it.c.el.forEach((l) => { cy2 -= fs * 1.2; lineOut(l, tx + it.x, cy2 + fs * 0.25, fs); }); }); y -= rw.h; });
+        { let cyy = y; chipRows.forEach((rw) => { rw.items.forEach((it) => { let cy2 = cyy; const px0 = tx + TW - rw.w + it.x; if (it.c.t) { fillRR(px0, cy2, it.c.w0, pillH, pillH / 2, '0.80 0.88 0.97'); seg({ s: it.c.t, b: true, c: NAVY }, px0 + 5, cy2 - pillH + fb * 0.42, fb); cy2 -= pillH; } it.c.el.forEach((l) => { cy2 -= fs * 1.2; lineOut(l, px0, cy2 + fs * 0.25, fs); }); }); cyy -= rw.h; }); }
         head.forEach((l) => { y -= fn * 1.2; lineOut(l, tx, y + fn * 0.25, fn); });
+        y = top - pad - Math.max(head.length * fn * 1.2, chipsH);
         tags.forEach((l) => { y -= fs * 1.2; lineOut(l, tx, y + fs * 0.25, fs); });
         y = top - pad - headH - 3;
         const yTop = y;
@@ -380,7 +389,7 @@
     const blocks = (cond) => {
       const B = []; const cl = (t) => (cond ? summarize(t) : fullTxt(t));
       const rl = (rules || []).filter((r) => r && r.name);
-      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', stack: true, head: [{ s: r.name, b: true, c: NAVY }], body: [{ s: cond ? summarize(r.text) : SUM(r.text, r.name) }] })); }
+      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', stack: true, head: [{ s: nice(r.name), b: true, c: NAVY }], body: [{ s: cond ? summarize(r.text) : SUM(r.text, r.name) }] })); }
       const all = (core || []).map((x) => Object.assign({}, x, { _core: true })).concat((strats || []).filter((x) => x && x.name));
       if (all.length) {
         B.push({ k: 'h1', t: 'Stratagèmes par phase' });
@@ -388,10 +397,10 @@
         PHS.map((p) => p.id).concat(['_all']).forEach((key) => {
           const l = grp[key]; if (!l) return;
           B.push({ k: 'h2', t: key === '_all' ? 'Plusieurs phases' : phLabel(key) });
-          l.forEach((x) => B.push({ k: 'item', head: [{ s: x.name, b: true, c: NAVY }, { s: ' (' + (x.cp || 1) + ' PC' + (x._core ? ', de base' : x.detachment ? ', ' + x.detachment : '') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: 'Quand : ', b: true }, { s: cl(x.when) + ' ' }].concat(x.target ? [{ s: 'Cible : ', b: true }, { s: cl(x.target) + ' ' }] : [], [{ s: 'Effet : ', b: true }, { s: cl(x.effect) }]) }));
+          l.forEach((x) => B.push({ k: 'item', head: [{ s: nice(x.name), b: true, c: NAVY, u: true }, { s: ' (' + (x.cp || 1) + ' PC' + (x._core ? ', de base' : x.detachment ? ', ' + x.detachment : '') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: 'Quand : ', b: true }, { s: cl(x.when) + ' ' }].concat(x.target ? [{ s: 'Cible : ', b: true }, { s: cl(x.target) + ' ' }] : [], [{ s: 'Effet : ', b: true }, { s: cl(x.effect) }]) }));
         });
       }
-      const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: baseName(x.name) || x.name, text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
+      const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: nice(baseName(x.name) || x.name), text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
       const al = Object.keys(ab).map((k) => ab[k]).sort((p, q) => p.name.localeCompare(q.name));
       if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: e.name + '  ', b: true, c: NAVY }, { s: '(' + e.units.join(', ') + ')', g: 0.4 }], body: [{ s: SUM(e.text, e.name) }] })); }
       return B;

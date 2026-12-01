@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.80 — 2026-12-01
+- Livret PDF : encart nb fig - nb pts à droite sur la ligne du nom ; (leader : X) à la place de « + » ; majuscules normalisées ; titres de stratagèmes gras et soulignés ; largeur du texte gras corrigée
+
 ## 1.69.79 — 2026-12-01
 - Creator (PC) : un clic sur une autre unité referme le panneau d'options ouvert
 
