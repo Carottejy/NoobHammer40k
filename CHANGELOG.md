@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.92 — 2026-12-01
+- Creator PC : édition des caractéristiques/armes directement dans la fiche (plus dans les options) ; mobile : bloc dans les options.
+
 ## 1.69.91 — 2026-12-01
 - Creator : caractéristiques et armes éditables par unité (rouge si modifié, bouton « Supprimer les personnalisations »), propres à la liste ; en rouge dans les exports PDF (livret et classique).
 - Livret : la ligne d'arme d'une amélioration-arme est bien ajoutée.

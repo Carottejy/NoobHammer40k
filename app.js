@@ -1201,7 +1201,11 @@
   };
   const camBtn = (img) => { const m = img && img.match(/data-big="([^"]*)"/); return m ? ` <button class="camb" data-act="imgZoom" data-big="${m[1]}" title="Voir l'image">📷</button>` : ''; };
   const unitHead = (img, main) => (img ? `<div class="uhd">${img}<div class="umain">${main}</div></div>` : main);
-  const statBoxes = (p, fnp, compact) => {
+  /* Creator PC : la fiche affichée est éditable (caractéristiques / armes de l'unité ouverte) */
+  let OVE = null;
+  const ovIn = (kind, key, base, st) => { const cur = OVE && OVE.ov && OVE.ov[kind] ? OVE.ov[kind][key] : undefined; const ch = cur != null; return `<input type="text" data-ov="${kind}|${key}" value="${esc(ch ? cur : (base == null ? '' : base))}" style="${st || ''};background:transparent;border:0;border-bottom:1px dashed var(--line);text-align:center;font:inherit;font-weight:700;padding:1px 0;${ch ? 'color:#e5483b' : 'color:inherit'}">`; };
+  const statBoxes = (p, fnp, compact, pi) => {
+    if (OVE) { const f = (k, lb, v) => `<div class="stc"><span>${lb}</span>${ovIn('s', (pi || 0) + '.' + k, v, 'width:100%;min-width:32px')}</div>`; return `<div class="stb${compact ? ' c3' : ''}">${f('M', 'M', p.M)}${f('T', 'E', p.T)}${f('sv', 'Sv', p.sv)}${f('W', 'PV', p.W)}${f('Ld', 'CD', p.Ld)}${f('OC', 'CO', p.OC)}</div><div class="muted" style="margin-top:2px">Invulnérable ${ovIn('s', (pi || 0) + '.inv', p.inv, 'width:44px')}</div>`; }
     const q = (v) => (v !== '' && v != null && /^\d+$/.test(String(v)) ? v + '"' : v);
     const c = [['M', q(p.M)], ['E', p.T], ['Sv', p.sv], ['PV', p.W], ['CD', p.Ld], ['CO', p.OC]];
     if (fnp) c.push(['FNP', fnp + '+']);
@@ -1215,7 +1219,8 @@
     const [rg, ml] = wSplit(ws), lb = (fr, en) => (loc ? L(fr, en) : fr);
     return `<div class="card"><h2>${lb('Armes', 'Weapons')} (${ws.length})</h2>${rg.length ? `<div style="font-weight:600;margin:4px 0">${lb('Tir', 'Ranged')}</div>` + wTable(rg, false) : ''}${ml.length ? `<div style="font-weight:600;margin:8px 0 4px">${lb('Mêlée', 'Melee')}</div>` + wTable(ml, true) : ''}</div>`;
   };
-  const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : ''}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${esc(w.range || '')}</td>`}<td>${esc(w.A)}</td><td>${esc(w.skill)}</td><td>${esc(w.S)}</td><td>${esc(w.AP)}</td><td>${esc(w.D)}</td></tr>`).join('')}</tbody></table>`;
+  const wc = (w, fl, v) => (OVE && w._i != null ? ovIn('w', w._i + '.' + fl, v, 'width:44px') : esc(v));
+  const wTable = (ws, melee, qf) => `<table class="wtb"><thead><tr><th>Arme</th>${melee ? '' : '<th>Portée</th>'}<th>A</th><th>${melee ? 'CC' : 'CT'}</th><th>F</th><th>PA</th><th>D</th></tr></thead><tbody>${ws.map((w) => `<tr${qf && qf(w) ? ' class="wq' + (w._q > 0 ? ' on' : '') + '"' : ''}><td class="wn">${esc(w.name)}${OVE && w._i != null ? `<div class="muted">${ovIn('w', w._i + '.abilities', w.abilities, 'width:100%;font-weight:400;text-align:left')}</div>` : (w.abilities ? `<div class="muted">${esc(w.abilities)}</div>` : '')}${qf ? qf(w) : ''}</td>${melee ? '' : `<td>${wc(w, 'range', w.range || '')}</td>`}<td>${wc(w, 'A', w.A)}</td><td>${wc(w, 'skill', w.skill)}</td><td>${wc(w, 'S', w.S)}</td><td>${wc(w, 'AP', w.AP)}</td><td>${wc(w, 'D', w.D)}</td></tr>`).join('')}</tbody></table>`;
   /* fiche d'unité en pleine page */
   function unitPage(a, u, act, extra, noBack) {
     act = act || 'unitOpen';
@@ -1908,7 +1913,7 @@
     let c3 = '';
     const d0 = DSO && f.units.find((x) => x.id === DSO.id);
     if (d0 && !B.open) c3 = dsPage(f, d0, true);
-    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) c3 = `<div class="card"><h2>⚙️ Options — ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>` + (d0 ? dsPage(f, d0, true) : ''); }
+    else if (B.open) { const oe = B.units.find((x) => x.k === B.open); const od = oe && bdef1(f, oe.id); if (od) { let fs0 = ''; if (d0) { OVE = oe; try { fs0 = dsPage(f, d0, true); } finally { OVE = null; } } c3 = `<div class="card"><h2>⚙️ Options — ${esc(oe.nm || T0(od.name))}</h2>${bUnitOptions(f, oe, od)}</div>` + fs0; } }
     return top + `<div class="c3"><div>${c1}${sv}</div><div>${c2}</div><div>${c3}</div></div>`;
   }
   function bKwOpts(f) {
@@ -1925,8 +1930,8 @@
     const rd = nd - B.dets.length, ru = nu - B.units.length;
     B.msg = rd || ru ? `Chapitre « ${chLabel() || 'tous'} » : ${rd} détachement(s) et ${ru} unité(s) retiré(s) car non permis.` : '';
   }
-  const dsStats = (d, compact) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '', compact)}</div>`).join(''); };
-  const dsWeapons = (d) => wCard((d.weapons || []).map((w) => wRow(w, T0(w.name))), true);
+  const dsStats = (d, compact) => { const ms = d.models || []; const prof = (m) => ({ M: String(m.M || '').replace(/"/g, ''), T: m.T, sv: m.Sv, inv: m.inv, W: m.W, Ld: m.Ld, OC: m.OC }); return ms.map((m, i) => `<div style="margin-top:10px">${ms.length > 1 ? `<div style="font-weight:600;margin-bottom:4px">${wt(m.name)}</div>` : ''}${statBoxes(prof(m), '', compact, i)}</div>`).join('') + (OVE && ovCount(OVE) ? `<button class="btn small danger" style="margin-top:8px" data-act="bOvReset" data-val="${OVE.k}">↺ Supprimer les personnalisations</button>` : ''); };
+  const dsWeapons = (d) => wCard((d.weapons || []).map((w, i) => Object.assign(wRow(w, T0(w.name)), { _i: i })), true);
   /* fiche d'une unité du Creator : bouton qui ouvre la même fiche pleine page que dans Mes listes */
   let DSO = null;
   function dsInline(f, d0) {
@@ -1971,7 +1976,7 @@
     return h + '</details>';
   }
   function bUnitOptions(f, e, d) {
-    let h = bOvHtml(f, e, d);
+    let h = isPC() ? '' : bOvHtml(f, e, d);
       const hosts = (d.leads || []).length ? B.units.filter((x) => x.k !== e.k && d.leads.includes(x.id)) : [];
       if ((d.leads || []).length) h += `<label style="margin-top:8px">Rejoint (meneur / appui)</label><select data-bu="${e.k}" data-bk="to"><option value="">— aucune —</option>${abc(hosts, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${x.k === e.to ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>${hosts.length ? '' : '<div class="muted">Ajoute d\'abord une unité compatible : ' + d.leads.map((id) => { const u = bdef1(f, id); return u ? esc(T0(u.name)) : ''; }).filter(Boolean).slice(0, 6).join(', ') + '</div>'}`;
       if (canEnh(d)) { const used = new Set(B.units.filter((x) => x.k !== e.k).map((x) => x.enh)); h += `<label style="margin-top:8px">Amélioration</label><select data-bu="${e.k}" data-bk="enh"><option value="">— aucune —</option>${bEnhs(f).filter((x) => !used.has(x.key) && (x.key === e.enh || (enhType(x, d) && (B.allEnh || enhOk(x, d))))).map((x) => `<option value="${esc(x.key)}" ${x.key === e.enh ? 'selected' : ''}>${esc(x.name)} (${x.cost} pts)</option>`).join('')}</select>${(() => { const av = bEnhs(f).filter((x) => !used.has(x.key) && (x.key === e.enh || (enhType(x, d) && (B.allEnh || enhOk(x, d))))); const cur = av.find((x) => x.key === e.enh); return (cur ? `<div class="note" style="margin-top:6px"><b>${esc(cur.name)}</b> <span class="muted">(${cur.cost} pts)</span><div>${wt(cur.text)}</div></div>` : '') + (av.length ? `<details style="margin-top:6px"><summary class="muted">Voir le descriptif des améliorations (${av.length})</summary>${av.map((x) => `<div class="note" style="margin-top:4px"><b>${esc(x.name)}</b> <span class="muted">(${x.cost} pts)</span><div>${wt(x.text)}</div></div>`).join('')}</details>` : ''); })()}${B.dets.length ? `<label class="chk"><input type="checkbox" data-bf="allEnh" ${B.allEnh ? 'checked' : ''}> Afficher aussi les améliorations non compatibles avec les mots-clés (${bEnhs(f).filter((x) => !used.has(x.key) && !enhOk(x, d)).length})</label>` : '<div class="muted">Choisis un détachement pour voir ses améliorations.</div>'}`; }
@@ -3798,7 +3803,7 @@
     const t0 = e.target, ds = t0.dataset || {};
     if (ds.gmdraw) { if (t0.value) { actions.gmDraw(t0.value); save(); render(); } return; }
     if (ds.bf) { const v = t0.value; if (ds.bf === 'fac') { B.facErr = ''; B.fac = v; B.dets = []; B.units = []; B.open = null; B.ch = ''; B.kw = ''; } else if (ds.bf === 'ch') bChapter(v); else if (ds.bf === 'kw') B.kw = v; else if (ds.bf === 'warlord') B.warlord = v; else if (ds.bf === 'allEnh') B.allEnh = !!t0.checked; else if (ds.bf === 'fmt') { B.fmt = v; if (+v) B.limit = +v; } else if (ds.bf === 'limit') B.limit = +v || 0; else B.name = v; bsave(); render(); return; }
-    if (ds.ov) { const en = B.units.find((x) => x.k === (t0.closest('[data-uk]') || {}).dataset?.uk) || B.units.find((x) => x.k === B.open); if (en) { const [kind, key] = ds.ov.split('|'); const d0 = bdef1(bfac(), en.id); const wl = bFinal(d0, en).weapons; const base = Wahap.toApp(Object.assign({}, d0, { weapons: wl }), () => 'x'); const fl = key.split('.')[1], ix = key.split('.')[0]; let bv; if (kind === 's') { const pr = (base.profiles && base.profiles.length > 1) ? base.profiles[+ix] : base; bv = pr[fl]; } else { const j = wl.findIndex((w) => (d0.weapons || []).indexOf(w) === +ix); bv = j >= 0 ? base.weapons[j][fl] : ''; } en.ov = en.ov || { s: {}, w: {} }; en.ov[kind] = en.ov[kind] || {}; const v = t0.value.trim(); if (v === '' || v === String(bv == null ? '' : bv)) delete en.ov[kind][key]; else en.ov[kind][key] = v; if (!ovCount(en)) delete en.ov; bsave(); render(); } return; }
+    if (ds.ov) { const en = B.units.find((x) => x.k === (t0.closest('[data-uk]') || {}).dataset?.uk) || B.units.find((x) => x.k === B.open); if (en) { const [kind, key] = ds.ov.split('|'); const d0 = bdef1(bfac(), en.id); const base = Wahap.toApp(d0, () => 'x'); const fl = key.split('.')[1], ix = key.split('.')[0]; let bv; if (kind === 's') { const pr = (base.profiles && base.profiles.length > 1) ? base.profiles[+ix] : base; bv = pr[fl]; } else { bv = base.weapons[+ix] ? base.weapons[+ix][fl] : ''; } en.ov = en.ov || { s: {}, w: {} }; en.ov[kind] = en.ov[kind] || {}; const v = t0.value.trim(); if (v === '' || v === String(bv == null ? '' : bv)) delete en.ov[kind][key]; else en.ov[kind][key] = v; if (!ovCount(en)) delete en.ov; bsave(); render(); } return; }
     if (ds.bu) { const en = B.units.find((x) => x.k === ds.bu); if (en) { if (ds.bs != null) { const [ri, ai] = String(ds.bs).split(':').map(Number); en.sel = en.sel || {}; en.sel[ri] = en.sel[ri] || []; en.sel[ri][ai] = Math.max(0, +t0.value || 0); } else if (ds.bw != null) { const j = +ds.bw; en.woff = (en.woff || []).filter((x) => x !== j); if (!t0.checked) en.woff.push(j); } else if (ds.bg != null) { en.wg = en.wg || {}; en.wg[ds.bg] = Math.max(0, +t0.value || 0); } else if (ds.ba != null) { const j = +ds.ba; en.aoff = (en.aoff || []).filter((x) => x !== j); if (!t0.checked) en.aoff.push(j); } else en[ds.bk] = ['models', 'pts'].includes(ds.bk) ? Math.max(0, +t0.value || 0) : t0.value; bsave(); render(); } return; }
     if (ds.af) { const v = t0.value; if (ds.af === 'fac') { AS.fac = v; AS.ch = ''; AS.det = ''; AS.kws = {}; AS.q = ''; AS.err = ''; } else if (ds.af === 'ch') { AS.ch = v; AS.det = ''; AS.kws = {}; } else if (ds.af === 'fmt') { AS.fmt = v; if (+v) AS.limit = +v; } else if (ds.af === 'limit') AS.limit = +v || 0; else AS[ds.af] = v; AS.res = []; asave(); render(); return; }
     const el = e.target;
