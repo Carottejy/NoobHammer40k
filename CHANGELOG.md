@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.103 — 2026-12-01
+- Export livret : blocs de caractéristiques à deux sections avec bordures, contenu centré ; E/Sv/PV en bleu plus soutenu (plus de violet).
+
 ## 1.69.102 — 2026-12-01
 - Creator : caractéristiques éditables affichées sur fond clair (comme la liste), rouge si modifié.
 

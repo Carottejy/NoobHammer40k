@@ -289,7 +289,7 @@
       const mdS = (u.mod && u.mod.s) || {}, mdW = (u.mod && u.mod.w) || {}; const MODRED = '0.88 0.12 0.10';
       const mkStats = (p, pi) => { const m = (f) => !!mdS[(pi || 0) + '.' + f]; const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1, m('M')], ['E', p.T, 'w', 1, m('T')], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7, m('sv') || m('inv')], ['PV', p.W, 'w', 1, m('W')], ['CD', p.Ld, 'b2', 1, m('Ld')], ['CO', p.OC, 'b3', 1, m('OC')]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
       const statRows = profs.map((p) => ({ name: profs.length > 1 ? clean(p.name || '') : '', stats: mkStats(p, Math.max(0, (u.profiles || []).indexOf(p))) })).filter((q) => q.stats.length);
-      const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: '0.91 0.86 0.97' };
+      const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: '0.62 0.76 0.92' };
       const hasAb = (u.abilities || []).some((x) => x && x.name && !ENHAB.test(x.name) && !SKIP_AB.test(x.name)) || vs.some((v) => v.en); const TWt = TW;
       const bh = fb * 1.12 * 1.3 + 4, capH = fs * 1.2;
       const unitW = Math.min.apply(null, statRows.map((q) => TWt / q.stats.reduce((t, x) => t + x[3], 0)).concat([62]));
@@ -333,7 +333,7 @@
         tags.forEach((l) => { y -= fs * 1.2; lineOut(l, tx, y + fs * 0.25, fs); });
         y = top - pad - headH - 3;
         const yTop = y;
-        statRows.forEach((q) => { if (q.name) { seg({ s: q.name, b: true, c: '0.3 0.4 0.58' }, tx, y - fs * 0.95, fs); y -= capH; } const tot0 = q.stats.reduce((t, x) => t + x[3], 0) * unitW; let bx = tx + (TWt - tot0) / 2; q.stats.forEach((x) => { const bw = unitW * x[3]; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[x[2]]); const val = clean(String(x[1])), fz = statF, lw2 = tw(x[0], fz, true); const tot = lw2 + 6 + tw(val, fz, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - fz * 0.32, col = x[4] ? MODRED : x[2] === 'w' ? '0.40 0.16 0.60' : NAVY; seg({ s: x[0], b: true, c: col }, x0, base, fz); emit(`${col} RG 0.6 w ${(x0 + lw2 + 3).toFixed(1)} ${(y - 2.5).toFixed(1)} m ${(x0 + lw2 + 3).toFixed(1)} ${(y - bh + 2.5).toFixed(1)} l S 0 G`); seg({ s: val, b: true, c: col }, x0 + lw2 + 6, base, fz); bx += bw; }); y -= bh + 4; });
+        statRows.forEach((q) => { if (q.name) { seg({ s: q.name, b: true, c: '0.3 0.4 0.58' }, tx, y - fs * 0.95, fs); y -= capH; } const tot0 = q.stats.reduce((t, x) => t + x[3], 0) * unitW; let bx = tx + (TWt - tot0) / 2; q.stats.forEach((x) => { const bw = unitW * x[3]; const bx0 = bx + 1.2, w0 = bw - 2.4, lwS = unitW * 0.42; fillRR(bx0, y, w0, bh, 3.5, TINT[x[2]]); strokeRR(bx0, y, w0, bh, 3.5, 0.8, NAVY); emit(`${NAVY} RG 0.8 w ${(bx0 + lwS).toFixed(1)} ${(y - 0.4).toFixed(1)} m ${(bx0 + lwS).toFixed(1)} ${(y - bh + 0.4).toFixed(1)} l S 0 G`); const val = clean(String(x[1])), fz = statF, base = y - bh / 2 - fz * 0.32, col = x[4] ? MODRED : NAVY; seg({ s: x[0], b: true, c: col }, bx0 + (lwS - tw(x[0], fz, true)) / 2, base, fz); seg({ s: val, b: true, c: col }, bx0 + lwS + (w0 - lwS - tw(val, fz, true)) / 2, base, fz); bx += bw; }); y -= bh + 4; });
         eq.forEach((l) => { y -= (fs + 0.5) * 1.18; lineOut(l, tx, y + (fs + 0.5) * 0.25, fs + 0.5); }); if (eqH) y -= 3;
         const y1 = y;
         if (ws.length) {
