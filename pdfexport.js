@@ -120,9 +120,7 @@
         const all = (u.weapons || []).slice(); const rg = all.filter((w) => !isMelee(w)), ml = all.filter(isMelee);
         let ws = rg.concat(ml);
         if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; const sr = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr), sm = ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm); ws = sr.concat(sm); }
-        const enW = vs.filter((v) => v.en && v.en.text && /arme suivante/i.test(v.en.text) && !all.some((w) => normN(w.name) === normN(v.en.name))).map((v) => ({ name: v.en.name, range: '—', A: '—', skill: '—', S: '—', AP: '—', D: '—', abilities: 'amélioration (profil : voir Wahapedia)' }));
-      ws = ws.concat(enW);
-      const rest = all.length - (ws.length - enW.length);
+        const rest = all.length - ws.length;
         const wrows = ws.map((w) => { const red = u.subModels && u.subModels.length && isSerg(w); const kl = wrapSegs([{ s: w.abilities || '', g: 0.25 }], sz.body - 0.4, COLS[17][1] - 5); const nl = wrapSegs([{ s: w.name, b: true, c: red ? RED : undefined }], sz.body, COLS[10][1] - 5); return { w, nl, kl, red, h: Math.max(nl.length, kl.length, 1) * lh + 1.2 * Math.min(1, s) }; });
         if (rest > 0) wrows.push({ more: ` +${rest} autre(s) arme(s)`, nl: [], kl: [], h: lh + 1.2 * Math.min(1, s) });
         const wh = wrows.reduce((t, o) => t + o.h, 0);
@@ -149,7 +147,7 @@
           const mid = top - mainH / 2 - sz.body * 0.3;
           const st = [u.pts || '', u.models || '1', u.M || '', u.T || '', u.sv ? (u.sv + (u.inv ? '/' + u.inv + '++' : '')) : '', u.W || '', u.Ld || '', u.OC || ''];
           const stI = [0, 2, 3, 4, 5, 6, 7, 8];
-          st.forEach((v, k) => { const i = stI[k]; const tx = clean(String(v)); if (!tx) return; const s2 = sz.body + 0.3; const fit = Math.min(1, (COLS[i][1] - 1.5) / Math.max(tw(tx, s2, k === 0), 1)); ctr(tx, i, mid, s2 * fit, k === 0); });
+          st.forEach((v, k) => { const i = stI[k]; const tx = clean(String(v)); if (!tx) return; const s2 = sz.body + 0.3; const fit = Math.min(1, (COLS[i][1] - 1.5) / Math.max(tw(tx, s2, k === 0), 1)); const fl = [null, null, 'M', 'T', 'sv', 'W', 'Ld', 'OC'][k]; const mdd = (u.mod && u.mod.s) || {}; const rd = fl && (mdd['0.' + fl] || (fl === 'sv' && mdd['0.inv'])); ctr(tx, i, mid, s2 * fit, k === 0, rd ? RED : undefined); });
           let cy = top - pad - Math.max(0, (mainH - pad * 2 - nameL.reduce((t, o) => t + o.lh, 0)) / 2);
           nameL.forEach((o) => { cy -= o.lh; lineOut(o.l, xs[1] + 3, cy + o.lh * 0.28, o.size); });
           cy = top - pad; abL.forEach((o) => { cy -= o.lh; lineOut(o.l, xs[9] + 3, cy + o.lh * 0.28, o.size); });
@@ -160,7 +158,7 @@
             if (o.more) seg({ s: o.more, g: 0.45 }, xs[NU] + 3, base, sz.body);
             else {
               const w = o.w; let yy = cy; o.nl.forEach((l) => { yy -= lh; lineOut(l, xs[10] + 3, yy + lh * 0.28 - 0.4, sz.body); });
-              [isMelee(w) ? 'CC' : (w.range || ''), w.A, w.skill, w.S, w.AP, w.D].forEach((v, j) => { const tx = clean(String(v == null ? '' : v)); const i = 11 + j; const f = Math.min(1, (COLS[i][1] - 1.5) / Math.max(tw(tx, sz.body), 1)); ctr(tx, i, base, sz.body * f, false, o.red ? RED : undefined); });
+              [isMelee(w) ? 'CC' : (w.range || ''), w.A, w.skill, w.S, w.AP, w.D].forEach((v, j) => { const tx = clean(String(v == null ? '' : v)); const i = 11 + j; const f = Math.min(1, (COLS[i][1] - 1.5) / Math.max(tw(tx, sz.body), 1)); const mw = ((u.mod && u.mod.w) || {})[Math.max(0, (u.weapons || []).indexOf(w)) + '.' + ['range', 'A', 'skill', 'S', 'AP', 'D'][j]]; ctr(tx, i, base, sz.body * f, !!mw, (o.red || mw) ? RED : undefined); });
               yy = cy; o.kl.forEach((l) => { yy -= lh; lineOut(l, xs[17] + 3, yy + lh * 0.28 - 0.4, sz.body - 0.4); });
             }
             cy -= o.h;
@@ -246,7 +244,7 @@
     const order = units.map((u) => ({ u, host: (u.attachedTo && u.attachedTo !== u.id && byId[u.attachedTo]) || null })); /* ordre du Creator */
     /* fiches identiques : une seule fiche, avec un encart « nb fig - nb pts » (et l'amélioration) par exemplaire */
     const enhOf = (u) => { const x = (u.abilities || []).find((q) => q && ENHAB.test(q.name || '')); return x ? { name: u.enhancement || String(x.name).replace(ENHAB, ''), text: x.text || '' } : (u.enhancement ? { name: u.enhancement, text: '' } : null); };
-    const cardKey = (r) => { const u = r.u; return JSON.stringify([u.name, r.host && r.host.name, u.M, u.T, u.sv, u.inv, u.fnp, u.W, u.Ld, u.OC, u.profiles, (u.weapons || []).map((w) => [w.name, w.range, w.A, w.skill, w.S, w.AP, w.D, w.abilities]), (u.abilities || []).filter((x) => x && !ENHAB.test(x.name)).map((x) => x && x.name), u.equipment, u.subModels, !!u.warlord, u.role]); };
+    const cardKey = (r) => { const u = r.u; return JSON.stringify([u.name, r.host && r.host.name, u.M, u.T, u.sv, u.inv, u.fnp, u.W, u.Ld, u.OC, u.profiles, u.mod, (u.weapons || []).map((w) => [w.name, w.range, w.A, w.skill, w.S, w.AP, w.D, w.abilities]), (u.abilities || []).filter((x) => x && !ENHAB.test(x.name)).map((x) => x && x.name), u.equipment, u.subModels, !!u.warlord, u.role]); };
     const cards = []; const byKey = {};
     order.forEach((r) => { const k = cardKey(r), v = { models: r.u.models, pts: r.u.pts, enh: r.u.enhancement || '', en: enhOf(r.u) }; if (byKey[k]) byKey[k].variants.push(v); else { r.variants = [v]; byKey[k] = r; cards.push(r); } });
     const pages = []; let cur = null;
@@ -288,8 +286,9 @@
       const invT = (v) => String(v || '').replace(/\+*$/, '') + '++';
       const pSig = (p) => JSON.stringify([p.M, p.T, p.sv, p.inv, p.fnp, p.W, p.Ld, p.OC]); const uProf = (u.profiles || []).filter((p, i, A) => A.findIndex((q) => pSig(q) === pSig(p)) === i);
       const profs = uProf.length > 1 ? uProf : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
-      const mkStats = (p) => { const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1], ['E', p.T, 'w', 1], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7], ['PV', p.W, 'w', 1], ['CD', p.Ld, 'b2', 1], ['CO', p.OC, 'b3', 1]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
-      const statRows = profs.map((p) => ({ name: profs.length > 1 ? clean(p.name || '') : '', stats: mkStats(p) })).filter((q) => q.stats.length);
+      const mdS = (u.mod && u.mod.s) || {}, mdW = (u.mod && u.mod.w) || {}; const MODRED = '0.88 0.12 0.10';
+      const mkStats = (p, pi) => { const m = (f) => !!mdS[(pi || 0) + '.' + f]; const l = [['M', p.M ? (/^\d+$/.test(p.M) ? p.M + '"' : p.M) : '', 'b1', 1, m('M')], ['E', p.T, 'w', 1, m('T')], ['Sv', (p.sv || '') + (p.sv && p.inv ? '/' + invT(p.inv) : (p.inv ? invT(p.inv) : '')), 'w', 1.7, m('sv') || m('inv')], ['PV', p.W, 'w', 1, m('W')], ['CD', p.Ld, 'b2', 1, m('Ld')], ['CO', p.OC, 'b3', 1, m('OC')]]; if (u.fnp) l.push(['FNP', u.fnp + '+', 'b4', 1]); return l.filter((x) => x[1] !== '' && x[1] != null); };
+      const statRows = profs.map((p) => ({ name: profs.length > 1 ? clean(p.name || '') : '', stats: mkStats(p, Math.max(0, (u.profiles || []).indexOf(p))) })).filter((q) => q.stats.length);
       const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: '0.91 0.86 0.97' };
       const hasAb = (u.abilities || []).some((x) => x && x.name && !ENHAB.test(x.name) && !SKIP_AB.test(x.name)) || vs.some((v) => v.en); const TWt = TW;
       const bh = fb * 1.12 * 1.3 + 4, capH = fs * 1.2;
@@ -306,11 +305,13 @@
       const all = (u.weapons || []).slice(); const rg = all.filter((w) => !isMelee(w)), ml = all.filter(isMelee);
       let ws = rg.concat(ml);
       if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
-      const rest = all.length - ws.length;
+      const enW = vs.filter((v) => v.en && v.en.text && /arme suivante/i.test(v.en.text) && !all.some((w) => normN(w.name) === normN(v.en.name))).map((v) => ({ name: v.en.name, range: '—', A: '—', skill: '—', S: '—', AP: '—', D: '—', abilities: 'amélioration (profil : voir Wahapedia)' }));
+      ws = ws.concat(enW);
+      const rest = all.length - (ws.length - enW.length);
       const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !ENHAB.test(x.name) && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(nice(baseName(x.name) || x.name)); } });
       vs.forEach((v) => { if (v.en && v.en.name && !seen['e:' + normN(v.en.name)]) { seen['e:' + normN(v.en.name)] = 1; names.push('* ' + v.en.name + ' (amélioration)'); } });
       const rwid = Math.min(20 * sc + 4, 0.1 * TWt), cwid = Math.min(16 * sc + 2, (0.46 * TWt - rwid) / 5), nameW = TWt - rwid - cwid * 5;
-      const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const ab = clean(w.abilities || ''); const inl = !!ab && nl.length === 1 && tw(clean(w.name), fb, true) + 5 + tw(ab, fs) <= nameW - 5; const kl = ab && !inl ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, inl, ab, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
+      const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const ab = clean(w.abilities || ''); const inl = !!ab && nl.length === 1 && tw(clean(w.name), fb, true) + 5 + tw(ab, fs) <= nameW - 5; const kl = ab && !inl ? wrapSegs([{ s: w.abilities, g: 0.38, c: mdW[(u.weapons || []).indexOf(w) + '.abilities'] ? MODRED : undefined }], fs, nameW - 5) : []; return { w, nl, kl, inl, ab, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
       const thH = fs * 1.25 + 3;
       const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.4 : 0) : 0;
       const wNote = eqMods.length && ws.length ? wrapSegs([{ s: '* Armes modifiées par : ' + eqMods.map((v) => v.en.name).join(', '), b: true, c: WARMT }], fs - 0.3, TWt) : [];
@@ -332,7 +333,7 @@
         tags.forEach((l) => { y -= fs * 1.2; lineOut(l, tx, y + fs * 0.25, fs); });
         y = top - pad - headH - 3;
         const yTop = y;
-        statRows.forEach((q) => { if (q.name) { seg({ s: q.name, b: true, c: '0.3 0.4 0.58' }, tx, y - fs * 0.95, fs); y -= capH; } const tot0 = q.stats.reduce((t, x) => t + x[3], 0) * unitW; let bx = tx + (TWt - tot0) / 2; q.stats.forEach((x) => { const bw = unitW * x[3]; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[x[2]]); const val = clean(String(x[1])), fz = statF, lw2 = tw(x[0], fz, true); const tot = lw2 + 6 + tw(val, fz, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - fz * 0.32, col = x[2] === 'w' ? '0.40 0.16 0.60' : NAVY; seg({ s: x[0], b: true, c: col }, x0, base, fz); emit(`${col} RG 0.6 w ${(x0 + lw2 + 3).toFixed(1)} ${(y - 2.5).toFixed(1)} m ${(x0 + lw2 + 3).toFixed(1)} ${(y - bh + 2.5).toFixed(1)} l S 0 G`); seg({ s: val, b: true, c: col }, x0 + lw2 + 6, base, fz); bx += bw; }); y -= bh + 4; });
+        statRows.forEach((q) => { if (q.name) { seg({ s: q.name, b: true, c: '0.3 0.4 0.58' }, tx, y - fs * 0.95, fs); y -= capH; } const tot0 = q.stats.reduce((t, x) => t + x[3], 0) * unitW; let bx = tx + (TWt - tot0) / 2; q.stats.forEach((x) => { const bw = unitW * x[3]; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[x[2]]); const val = clean(String(x[1])), fz = statF, lw2 = tw(x[0], fz, true); const tot = lw2 + 6 + tw(val, fz, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - fz * 0.32, col = x[4] ? MODRED : x[2] === 'w' ? '0.40 0.16 0.60' : NAVY; seg({ s: x[0], b: true, c: col }, x0, base, fz); emit(`${col} RG 0.6 w ${(x0 + lw2 + 3).toFixed(1)} ${(y - 2.5).toFixed(1)} m ${(x0 + lw2 + 3).toFixed(1)} ${(y - bh + 2.5).toFixed(1)} l S 0 G`); seg({ s: val, b: true, c: col }, x0 + lw2 + 6, base, fz); bx += bw; }); y -= bh + 4; });
         eq.forEach((l) => { y -= (fs + 0.5) * 1.18; lineOut(l, tx, y + (fs + 0.5) * 0.25, fs + 0.5); }); if (eqH) y -= 3;
         const y1 = y;
         if (ws.length) {
@@ -344,10 +345,10 @@
           rows.forEach((rw, ri) => {
             const mel = isMelee(rw.w); fillRR(tx, y, TWt, rw.h, 2.5, mel ? '0.87 0.92 0.98' : (ri % 2 ? '0.93 0.96 1' : '0.96 0.98 1'));
             let yy = y - 1.2; rw.nl.forEach((l) => { yy -= lhb; lineOut(l, tx + 3, yy + lhb * 0.25, fb); });
-            if (rw.inl) seg({ s: rw.ab, g: 0.38 }, tx + 3 + tw(clean(rw.w.name), fb, true) + 5, yy + lhb * 0.25, fs);
+            if (rw.inl) seg({ s: rw.ab, g: 0.38, c: mdW[(u.weapons || []).indexOf(rw.w) + '.abilities'] ? MODRED : undefined }, tx + 3 + tw(clean(rw.w.name), fb, true) + 5, yy + lhb * 0.25, fs);
             rw.kl.forEach((l) => { yy -= fs * 1.18; lineOut(l, tx + 3, yy + fs * 0.25, fs); });
             const w = rw.w; const base = y - 1.2 - lhb + lhb * 0.25;
-            [mel ? 'CC' : (w.range || ''), w.A, w.skill, w.S, w.AP, w.D].forEach((v, i) => { const t = clean(String(v == null ? '' : v)); const x0 = i === 0 ? tx + nameW : cx[i]; const w0 = i === 0 ? rwid : cwid; const bold = i === 5 || i === 3; const f = Math.min(1, (w0 - 1.5) / Math.max(tw(t, fb, bold), 1)); seg({ s: t, b: bold, c: bold ? NAVY : undefined }, x0 + (w0 - tw(t, fb * f, bold)) / 2, base, fb * f); });
+            [mel ? 'CC' : (w.range || ''), w.A, w.skill, w.S, w.AP, w.D].forEach((v, i) => { const t = clean(String(v == null ? '' : v)); const x0 = i === 0 ? tx + nameW : cx[i]; const w0 = i === 0 ? rwid : cwid; const bold = i === 5 || i === 3; const md = !!mdW[Math.max(0, (u.weapons || []).indexOf(w)) + '.' + ['range', 'A', 'skill', 'S', 'AP', 'D'][i]]; const f = Math.min(1, (w0 - 1.5) / Math.max(tw(t, fb, bold), 1)); seg({ s: t, b: bold || md, c: md ? MODRED : bold ? NAVY : undefined }, x0 + (w0 - tw(t, fb * f, bold)) / 2, base, fb * f); });
             y -= rw.h;
           });
           if (rest > 0) { seg({ s: ' +' + rest + ' autre(s) arme(s)', g: 0.45 }, tx, y - fs * 1.1, fs); y -= fs * 1.4; }
