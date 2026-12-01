@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.71 — 2026-12-01
+- Livret PDF : deux colonnes pleine largeur, cadres arrondis, couleurs douces
+
 ## 1.69.70 — 2026-12-01
 - Export PDF : un seul bouton, choix Une page / Livret, aperçu avant téléchargement ; livret A4 paysage à plier en A5 sans couper de fiche (fiches avec image, règles, stratagèmes par phase, aptitudes)
 
