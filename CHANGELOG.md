@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.75 — 2026-12-01
+- Livret PDF : cadre épaissi, caractéristiques alignées sur les armes, aptitudes en colonne droite, résumés d'aptitudes sans troncature, nom de fichier sans _livret
+
 ## 1.69.74 — 2026-12-01
 - Livret PDF : aptitudes sans surlignage, caractéristiques horizontales, équipement agrandi
 

@@ -3578,7 +3578,7 @@
     pdfxDl() {
       const a = PDFX && S.armies.find((x) => x.id === PDFX.aid); if (!a || !PDFX.bytes) return;
       const el = document.createElement('a');
-      el.href = URL.createObjectURL(new Blob([PDFX.bytes], { type: 'application/pdf' })); el.download = (a.name || 'armee').replace(/[^\w\-À-ÿ ]+/g, '').trim().replace(/\s+/g, '_') + (PDFX.kind === 'booklet' ? '_livret' : '') + '.pdf';
+      el.href = URL.createObjectURL(new Blob([PDFX.bytes], { type: 'application/pdf' })); el.download = (a.name || 'armee').replace(/[^\w\-À-ÿ ]+/g, '').trim().replace(/\s+/g, '_') + '.pdf';
       document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1500);
     },
     bDsOpen(id) { if (isPC() && DSO && DSO.id === id) { DSO = null; return; } DSO = { id, y: window.scrollY }; if (isPC()) B.open = null; else setTimeout(() => window.scrollTo(0, 0), 0); },

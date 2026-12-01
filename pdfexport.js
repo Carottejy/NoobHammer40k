@@ -6,7 +6,7 @@
   'abcdefghijklmnopqrstuvwxyz'.split('').forEach((c, i) => { W[97 + i] = [556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500][i]; });
   for (let d = 48; d <= 57; d++) W[d] = 556;
   const MAP = { '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...', '✦': '*', '👑': '', '→': '>', '↳': '>', '≥': '>=', '≤': '<=', '−': '-', ' ': ' ', ' ': ' ', '•': '\x95', '€': '\x80', 'œ': '\x9c', 'Œ': '\x8c' };
-  const clean = (s) => String(s == null ? '' : s).replace(/[^\x00-\xff]|[’‘“”–—…✦→↳≥≤−•€œŒ  ]/g, (c) => (c in MAP ? MAP[c] : '?')).replace(/[\r\t\n]/g, ' ');
+  const clean = (s) => String(s == null ? '' : s).replace(/[^\x00-\xff]|[’‘“”–—…✦→↳≥≤−•€œŒ  ]/g, (c) => (c in MAP ? MAP[c] : '?')).replace(/[\r\t\n\u00a0\u202f\u2009]/g, ' ');
   const cw = (c, bold) => ((W[c.charCodeAt(0)] || 556) * (bold ? 1.06 : 1)) / 1000;
   const tw = (s, size, bold) => { let w = 0; for (let i = 0; i < s.length; i++) w += cw(s[i], bold); return w * size; };
   const esc = (s) => s.replace(/[\\()]/g, '\\$&');
@@ -38,6 +38,16 @@
   const leadFx = (x) => x && x.name && !/^(meneur|leader|appui|support|chef)\b/i.test(x.name) && !/^Amélioration/.test(x.name) && LEAD_FX.test(String(x.text || ''));
   const SKIP_AB = /^(meneur|leader|appui|support|chef|doctrines?\b|am[ée]lioration|d[ée]ploiement|r[ée]serves? strat|discipline du codex|capacit[ée] de transport|transport|t[ée]l[ée]port|frappe|[ée]claireur|infiltrat|pouvoirs? psychique|psyker|ennemi juré|attaque de flanc)/i;
   const effect = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').replace(/^[^A-Za-zÀ-ÿ0-9+\-]+/, '').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).replace(/\bfigurines?\b/gi, 'fig.').replace(/\bTant que\b/g, 'Si').replace(/\b(?:cette|cet) (?:unit[ée]|fig\.)\b/gi, 'elle').trim(); s = s.split(/(?<=[.!?])\s+/).filter((q) => !/^(exemple|note du concepteur|note\s*:)/i.test(q)).join(' '); if (s.length > 520) { let o = ''; s.split(/(?<=[.!?])\s+/).some((q) => { if (o && (o + ' ' + q).length > 520) return true; o += (o ? ' ' : '') + q; return false; }); s = o; } return s; };
+  /* résumé d'une aptitude : texte complet condensé (exemples et rappels retirés, formules abrégées) — rien n'est tronqué */
+  const ABBR = [[/\bjets? de touche\b/gi, (m) => (/s$/i.test(m.split(' ')[0]) ? 'JT' : 'JT')], [/\bjets? de blessure\b/gi, 'JB'], [/\bjets? de sauvegarde\b/gi, 'JS'], [/\bjets? de sauvegarde invuln[ée]rable\b/gi, 'JS invul.'], [/\bpoints? de vie\b/gi, 'PV'], [/\bblessures? mortelles?\b/gi, 'BM'], [/\bcaract[ée]ristiques?\b/gi, 'carac.'], [/\bfigurines?\b/gi, 'fig.'], [/\s*\bpouces?\b/gi, '"'], [/\bunit[ée]s? ennemies?\b/gi, (m) => (/s$/i.test(m) ? 'unités ennemies' : 'unité ennemie')], [/\bjusqu'à la fin de (?:la|votre|l'adversaire) phase\b/gi, "jusqu'à la fin de la phase"], [/\bà chaque fois (?:que|qu')/gi, 'quand '], [/\bCette unité peut\b/g, 'Peut'], [/\bCette fig\. peut\b/g, 'Peut'], [/\bpoints? de commandement\b/gi, 'PC'], [/\bcommandement\b(?= de)/gi, 'cmd.'], [/\bTant que\b/g, 'Si']];
+  const summarize = (t) => {
+    let x = String(t || '').replace(/\s+/g, ' ').replace(/^[^A-Za-zÀ-ÿ0-9+\-]+/, '').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();
+    x = x.replace(/\s*\([^)]*(?:exemple|voir |cf\.|rappel)[^)]*\)/gi, '');
+    x = x.split(/(?<=[.!?])\s+/).filter((q) => !/^(?:par exemple|exemple|note|remarque|rappel|attention)\b/i.test(q)).join(' ');
+    ABBR.forEach((r) => { x = x.replace(r[0], r[1]); });
+    return x.replace(/\s+([.,;:])/g, '$1').replace(/\s+/g, ' ').trim();
+  };
+  const fullTxt = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();
   const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; let c = s.slice(0, n); const sp = c.lastIndexOf(' '); if (sp > n * 0.5) c = c.slice(0, sp); return c.replace(/[\s,;:.\-]+$/, '').replace(/\s+(?:de|du|des|la|le|les|à|au|aux|si|un|une|qu'|d'|l'|et|ou|en)$/i, '') + '...'; };
 
   function build(a, rules, strats) {
@@ -249,27 +259,29 @@
       const headH = Math.max(head.length * fn * 1.2, pillH) + tags.length * fs * 1.2 + 1;
       const st = [['M', u.M ? (/^\d+$/.test(u.M) ? u.M + '"' : u.M) : '', 'b1'], ['E', u.T, 'w'], ['Sv', u.sv, 'w'], ['PV', u.W, 'w'], ['CD', u.Ld, 'b2'], ['CO', u.OC, 'b3']];
       if (u.inv) st.push(['Inv', u.inv + '++', 'b4']); if (u.fnp) st.push(['FNP', u.fnp + '+', 'b4']);
-      const stats = st.filter((x) => x[1] !== '' && x[1] != null); const bw = Math.min(TW / Math.max(stats.length, 1), 44), bh = fb * 1.12 * 1.3 + 4;
+      const stats = st.filter((x) => x[1] !== '' && x[1] != null);
       const TINT = { b1: '0.88 0.93 0.99', b2: '0.82 0.89 0.98', b3: '0.76 0.85 0.96', b4: '0.70 0.81 0.94', w: WARM };
+      const hasAb = (u.abilities || []).some((x) => x && x.name && !SKIP_AB.test(x.name)); const TWt = hasAb ? Math.round(TW * 0.69) : TW, AW = TW - TWt - 5;
+      const bw = Math.min(TWt / Math.max(stats.length, 1), 62), bh = fb * 1.12 * 1.3 + 4;
+      const statF = Math.min.apply(null, stats.map((q) => fb * 1.12 * (bw - 5) / Math.max(tw(q[0], fb * 1.12, true) + 6 + tw(clean(String(q[1])), fb * 1.12, true), 1)).concat([fb * 1.12]));
       /* équipement en petit, sous les caractéristiques */
       const eqTxt = (u.subModels || []).filter((m) => m && (m.name || m.equipment)).length ? (u.subModels || []).filter((m) => m && (m.name || m.equipment)).map((m) => (m.name ? m.name + ' : ' : '') + (m.equipment || '')).join('  |  ') : String(u.equipment || '').replace(/^Cette figurine est équipée de\s*:?\s*/i, '').replace(/^Chaque figurine est équipée de\s*:?\s*/i, '');
-      const eq = eqTxt.trim() ? wrapSegs([{ s: 'Équipement : ', b: true, c: '0.3 0.4 0.58' }, { s: clip(eqTxt, 320), c: '0.35 0.4 0.5' }], fs + 0.5, TW) : [];
+      const eq = eqTxt.trim() ? wrapSegs([{ s: 'Équipement : ', b: true, c: '0.3 0.4 0.58' }, { s: clip(eqTxt, 320), c: '0.35 0.4 0.5' }], fs + 0.5, TWt) : [];
       const eqH = eq.length ? eq.length * (fs + 0.5) * 1.18 + 3 : 0;
       const all = (u.weapons || []).slice(); const rg = all.filter((w) => !isMelee(w)), ml = all.filter(isMelee);
       let ws = rg.concat(ml);
       if (mode >= 2) { const nr = mode >= 4 ? 2 : mode >= 3 ? 3 : 4, nm = mode >= 3 ? 1 : 2; ws = rg.slice().sort((p, q) => score(q) - score(p)).slice(0, nr).concat(ml.slice().sort((p, q) => score(q) - score(p)).slice(0, nm)); }
       const rest = all.length - ws.length;
       const names = []; const seen = {}; (u.abilities || []).forEach((x) => { if (x && x.name && !SKIP_AB.test(x.name) && !seen[normN(baseName(x.name))]) { seen[normN(baseName(x.name))] = 1; names.push(baseName(x.name) || x.name); } });
-      const hasAb = names.length > 0; const TWt = hasAb ? Math.round(TW * 0.69) : TW, AW = TW - TWt - 5;
       const rwid = Math.min(20 * sc + 4, 0.1 * TWt), cwid = Math.min(16 * sc + 2, (0.46 * TWt - rwid) / 5), nameW = TWt - rwid - cwid * 5;
       const rows = ws.map((w) => { const nl = wrapSegs([{ s: w.name, b: true, c: INK }], fb, nameW - 5); const kl = w.abilities ? wrapSegs([{ s: w.abilities, g: 0.38 }], fs, nameW - 5) : []; return { w, nl, kl, h: nl.length * lhb + kl.length * fs * 1.18 + 2.4 }; });
       const thH = fs * 1.25 + 3;
       const wH = ws.length ? thH + rows.reduce((t, x) => t + x.h, 0) + (rest > 0 ? fs * 1.4 : 0) : 0;
       const cf = fs + 0.3; const chips = names.map((nm) => { const ls = wrapSegs([{ s: nm, c: NAVY }], cf, AW - 8); return { ls, h: ls.length * cf * 1.2 + 2 }; });
-      const abH = hasAb ? thH + 2 + chips.reduce((t, c) => t + c.h + 2, 0) : 0;
-      const h = pad + headH + 3 + bh + 4 + eqH + Math.max(wH, abH) + pad;
+      const abH = names.length ? thH + 2 + chips.reduce((t, c) => t + c.h + 2, 0) : 0;
+      const h = pad + headH + 3 + Math.max(bh + 4 + eqH + wH, abH) + pad;
       const draw = (x, top, imgH) => {
-        fillStrokeRR(x, top, cw, h, 7, 0.8, '0.972 0.985 1', '0.58 0.70 0.86');
+        fillStrokeRR(x, top, cw, h, 7, 1.7, '0.972 0.985 1', '0.34 0.50 0.74');
         /* image : sans cadre, centrée en hauteur sur la fiche */
         const ih = Math.min(imgH, h - 6), iww = iw - 3, ix = x + 3, iy = top - (h - ih) / 2; drawImg(u, ix, iy, iww, ih);
         const tx = x + iw + pad; let y = top - pad;
@@ -277,8 +289,8 @@
         if (right) { const px = tx + TW - pillW; fillRR(px, top - pad + 1, pillW, pillH, pillH / 2, '0.80 0.88 0.97'); seg({ s: right, b: true, c: NAVY }, px + 5, top - pad + 1 - pillH + fb * 0.42, fb); }
         tags.forEach((l) => { y -= fs * 1.2; lineOut(l, tx, y + fs * 0.25, fs); });
         y = top - pad - Math.max(head.length * fn * 1.2, pillH) - tags.length * fs * 1.2 - 1 - 3;
-        const sx = tx + (TW - bw * stats.length) / 2;
-        stats.forEach((q, i) => { const bx = sx + i * bw; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[q[2]]); const val = clean(String(q[1])), lw2 = tw(q[0], fs, false); const vs = fb * 1.12 * Math.min(1, (bw - 8 - lw2) / Math.max(tw(val, fb * 1.12, true), 1)); const tot = lw2 + 3 + tw(val, vs, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - vs * 0.32; seg({ s: q[0], g: 0.4, c: q[2] === 'w' ? WARMT : undefined }, x0, base, fs); seg({ s: val, b: true, c: q[2] === 'w' ? WARMT : NAVY }, x0 + lw2 + 3, base, vs); });
+        const yTop = y, sx = tx + (TWt - bw * stats.length) / 2;
+        stats.forEach((q, i) => { const bx = sx + i * bw; fillRR(bx + 1.2, y, bw - 2.4, bh, 3.5, TINT[q[2]]); const val = clean(String(q[1])), fz = statF, lw2 = tw(q[0], fz, true); const tot = lw2 + 6 + tw(val, fz, true), x0 = bx + (bw - tot) / 2, base = y - bh / 2 - fz * 0.32, col = q[2] === 'w' ? WARMT : NAVY; seg({ s: q[0], b: true, c: col }, x0, base, fz); emit(`${col} RG 0.6 w ${(x0 + lw2 + 3).toFixed(1)} ${(y - 2.5).toFixed(1)} m ${(x0 + lw2 + 3).toFixed(1)} ${(y - bh + 2.5).toFixed(1)} l S 0 G`); seg({ s: val, b: true, c: col }, x0 + lw2 + 6, base, fz); });
         y -= bh + 4;
         eq.forEach((l) => { y -= (fs + 0.5) * 1.18; lineOut(l, tx, y + (fs + 0.5) * 0.25, fs + 0.5); }); if (eqH) y -= 3;
         const y1 = y;
@@ -299,7 +311,7 @@
           if (rest > 0) { seg({ s: ' +' + rest + ' autre(s) arme(s)', g: 0.45 }, tx, y - fs * 1.1, fs); y -= fs * 1.4; }
         }
         if (hasAb) {
-          const ax = tx + TWt + 5; let ya = y1; fillRR(ax, ya, AW, thH, 3, '0.76 0.85 0.95'); seg({ s: 'Aptitudes', b: true, c: NAVY }, ax + 3, ya - thH + 2.4, fs); ya -= thH + 2;
+          const ax = tx + TWt + 5; let ya = yTop; fillRR(ax, ya, AW, thH, 3, '0.76 0.85 0.95'); seg({ s: 'Aptitudes', b: true, c: NAVY }, ax + 3, ya - thH + 2.4, fs); ya -= thH + 2;
           chips.forEach((c, ci) => { let yy = ya - 1; c.ls.forEach((l) => { yy -= cf * 1.2; lineOut(l, ax + 3, yy + cf * 0.25, cf); }); ya -= c.h + 2; });
         }
       };
@@ -336,10 +348,10 @@
     /* ---------- page 2+ : règles, stratagèmes par phase, aptitudes ---------- */
     const plain = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\[[^\]]*\]/g, (m) => m.replace(/\[|\]/g, '')).trim();
     const phLabel = (id) => (PHS.find((p) => p.id === id) || {}).label || id;
-    const blocks = (clipN) => {
-      const B = []; const cl = (t) => (clipN ? clip(t, clipN) : t);
+    const blocks = (cond) => {
+      const B = []; const cl = (t) => (cond ? summarize(t) : fullTxt(t));
       const rl = (rules || []).filter((r) => r && r.name);
-      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', stack: true, head: [{ s: r.name, b: true, c: NAVY }], body: [{ s: cl(plain(r.text)) }] })); }
+      if (rl.length) { B.push({ k: 'h1', t: "Règles d'armée et de détachement" }); rl.forEach((r) => B.push({ k: 'item', stack: true, head: [{ s: r.name, b: true, c: NAVY }], body: [{ s: cl(r.text) }] })); }
       const all = (core || []).map((x) => Object.assign({}, x, { _core: true })).concat((strats || []).filter((x) => x && x.name));
       if (all.length) {
         B.push({ k: 'h1', t: 'Stratagèmes par phase' });
@@ -347,12 +359,12 @@
         PHS.map((p) => p.id).concat(['_all']).forEach((key) => {
           const l = grp[key]; if (!l) return;
           B.push({ k: 'h2', t: key === '_all' ? 'Plusieurs phases' : phLabel(key) });
-          l.forEach((x) => B.push({ k: 'item', head: [{ s: x.name, b: true, c: NAVY }, { s: ' (' + (x.cp || 1) + ' PC' + (x._core ? ', de base' : x.detachment ? ', ' + x.detachment : '') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: 'Quand : ', b: true }, { s: cl(plain(x.when)) + ' ' }].concat(x.target ? [{ s: 'Cible : ', b: true }, { s: cl(plain(x.target)) + ' ' }] : [], [{ s: 'Effet : ', b: true }, { s: cl(plain(x.effect)) }]) }));
+          l.forEach((x) => B.push({ k: 'item', head: [{ s: x.name, b: true, c: NAVY }, { s: ' (' + (x.cp || 1) + ' PC' + (x._core ? ', de base' : x.detachment ? ', ' + x.detachment : '') + ')', g: 0.35 }], body: [{ s: ' ' }, { s: 'Quand : ', b: true }, { s: cl(x.when) + ' ' }].concat(x.target ? [{ s: 'Cible : ', b: true }, { s: cl(x.target) + ' ' }] : [], [{ s: 'Effet : ', b: true }, { s: cl(x.effect) }]) }));
         });
       }
       const ab = {}; units.forEach((u) => (u.abilities || []).forEach((x) => { if (!x || !x.name || SKIP_AB.test(x.name) || !x.text) return; const k = normN(baseName(x.name)); const e = ab[k] = ab[k] || { name: baseName(x.name) || x.name, text: x.text, units: [] }; if (!e.units.includes(u.name)) e.units.push(u.name); }));
       const al = Object.keys(ab).map((k) => ab[k]).sort((p, q) => p.name.localeCompare(q.name));
-      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: e.name, b: true, c: NAVY }], sub: [{ s: e.units.join(', '), g: 0.4 }], body: [{ s: cl(effect(e.text, 99999)) }] })); }
+      if (al.length) { B.push({ k: 'h1', t: 'Aptitudes des unités' }); al.forEach((e) => B.push({ k: 'item', stack: true, head: [{ s: e.name, b: true, c: NAVY }], sub: [{ s: e.units.join(', '), g: 0.4 }], body: [{ s: summarize(e.text) }] })); }
       return B;
     };
     const flow = (B, fs, draw) => {
@@ -367,7 +379,7 @@
         if (b.stack) {
           const hf = fs + 1.3, hl = wrapSegs(b.head, hf, CW2 - 10), ph = hf * 1.5; const lh0 = fs * 1.18;
           room(ph + 2 + lh0 * 2); yy -= 3;
-          hl.forEach((l) => { room(ph); if (draw) { const x = CX(col); fillRR(x, yy, CW2, ph, 3.5, '0.88 0.93 0.99'); fillRect(x, yy, 2.2, ph, 0.36); lineOut(l, x + 6, yy - ph + hf * 0.42, hf); } yy -= ph + 1; });
+          hl.forEach((l) => { room(ph); if (draw) { const x = CX(col); fillRR(x, yy, CW2, ph, 3.5, '0.88 0.93 0.99'); lineOut(l, x + 6, yy - ph + hf * 0.42, hf); } yy -= ph + 1; });
           const bl = (b.sub ? wrapSegs(b.sub, fs - 0.4, CW2 - 4).map((l) => ({ l, sz: fs - 0.4 })) : []).concat(wrapSegs(b.body, fs, CW2 - 4).map((l) => ({ l, sz: fs })));
           bl.forEach((o) => { const lh1 = o.sz * 1.18; room(lh1); yy -= lh1; if (draw) lineOut(o.l, CX(col) + 2, yy + lh1 * 0.26, o.sz); });
           yy -= 2; return;
@@ -378,7 +390,7 @@
       return np;
     };
     let plan = null;
-    [0, 260].some((cn) => { const B = blocks(cn); for (let fs = 7.4; fs >= (cn ? 4.6 : 5.2); fs -= 0.1) { if (flow(B, fs, false) === 1) { plan = { B, fs }; return true; } } return false; });
+    [0, 1].some((cn) => { const B = blocks(cn); for (let fs = 7.4; fs >= (cn ? 4.6 : 5.2); fs -= 0.1) { if (flow(B, fs, false) === 1) { plan = { B, fs }; return true; } } return false; });
     if (!plan) plan = { B: blocks(0), fs: 5.8 };
     if (plan.B.length) { newPage(); flow(plan.B, plan.fs, true); }
 
