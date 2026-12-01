@@ -1097,16 +1097,18 @@
   }
   /* cases de caractéristiques (M, E, Sv, PV, CD, CO) : une rangée par profil */
   /* image de l'unité (Lexicanum, lien direct) : miniature, repli sur l'original, masquée si introuvable */
-  /* images personnalisées (import ou photo) : réduites en JPEG et gardées sur l'appareil, par fiche technique (ou par nom pour une unité sans fiche) */
-  const UIMG_KEY = 'noobammer.uimg.v1';
-  let UIMG = {}; try { UIMG = JSON.parse(localStorage.getItem(UIMG_KEY) || '{}') || {}; } catch (e) { UIMG = {}; }
-  const uimgSave = () => { try { localStorage.setItem(UIMG_KEY, JSON.stringify(UIMG)); return true; } catch (e) { return false; } };
-  const uKey = (wid, name) => (wid ? String(wid) : 'n:' + String(name || '').toLowerCase());
+  /* image personnalisée d'une unité de liste : simple lien web (u.img), synchronisé avec la liste */
+  const okUrl = (x) => /^https?:\/\/[^\s"'<>]+$/i.test(String(x || '').trim());
+  const imgEditBtn = (aid, uid2) => ` <button class="imgedit" data-act="uimgEdit" data-aid="${esc(aid)}" data-uid="${esc(uid2)}" title="Image personnalisée">🖼</button>`;
   let uimgCur = null;
-  const imgEditBtn = (wid, name) => ` <button class="imgedit" data-act="uimgEdit" data-key="${esc(uKey(wid, name))}" data-name="${esc(name || '')}" title="Image personnalisée">🖼</button>`;
-  const unitImg = (wid, name) => {
-    const cu = UIMG[uKey(wid, name)];
-    if (cu) return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${cu}" alt="${esc(name || '')}" data-big="${cu}">`;
+  function uimgSet(url) {
+    const ar = uimgCur && S.armies.find((x) => x.id === uimgCur.aid), u = ar && ar.units.find((x) => x.id === uimgCur.uid);
+    if (u) { if (url) u.img = url; else delete u.img; }
+    const m = document.getElementById('uimgm'); if (m) m.remove();
+  }
+  const customImg = (url, name) => { const q = esc(url); return `<img class="uimg" data-act="imgZoom" data-val="1" title="Agrandir" src="${q}" alt="${esc(name || '')}" referrerpolicy="no-referrer" data-big="${q}">`; };
+  const unitImg = (wid, name, custom) => {
+    if (custom && okUrl(custom)) return customImg(custom, name);
     const p = wid && window.UNIT_IMG && window.UNIT_IMG[wid]; if (!p) return '';
     const base = window.UNIT_IMG_BASE || ''; const file = p.slice(p.lastIndexOf('/') + 1);
     const full = base + p, px = (w) => base + 'thumb/' + p + '/' + w + 'px-' + file;
@@ -1135,13 +1137,14 @@
   /* fiche d'unité en pleine page */
   function unitPage(a, u, act, extra, noBack) {
     act = act || 'unitOpen';
+    const mine = a !== S.enemy; /* le lien d'image d'un adversaire n'est jamais affiché */
     const ws = u.weapons || [], ab = (u.abilities || []).filter((x) => x && x.name);
     const profs = (u.profiles && u.profiles.length > 1) ? u.profiles : [{ name: '', M: u.M, T: u.T, sv: u.sv, inv: u.inv, W: u.W, Ld: u.Ld, OC: u.OC }];
     const hasStat = profs.some((p) => p.T || p.sv || p.W);
     let h = noBack ? '' : `<button class="btn small ghost" style="margin:0 0 8px" data-act="${act}" data-val="">← ${esc(a.name)}</button>`;
-    h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}${camBtn(unitImg(u.wahapId, u.name))}${imgEditBtn(u.wahapId, u.name)}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
+    h += `<div class="card"><div class="row sp" style="flex-wrap:nowrap"><h2 style="margin:0">${u.warlord ? '👑 ' : ''}${esc(u.name)}${camBtn(unitImg(u.wahapId, u.name, mine ? u.img : ''))}${mine ? imgEditBtn(a.id, u.id) : ''}</h2><span class="muted" style="white-space:nowrap">${u.models ? esc(u.models) + ' fig. · ' : ''}${u.pts ? esc(u.pts) + ' pts' : ''}</span></div>`;
     if (u.enhancement) h += `<div style="margin-top:4px"><span class="tag">✦ ${esc(u.enhancement)}</span></div>`;
-    const img = unitImg(u.wahapId, u.name);
+    const img = unitImg(u.wahapId, u.name, mine ? u.img : '');
     let main = '';
     if (hasStat) main += profs.map((p, i) => `<div style="margin-top:${i || !img ? 10 : 0}px">${profs.length > 1 && p.name ? `<div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>` : ''}${statBoxes(p, u.fnp, !!img)}</div>`).join('');
     if ((u.keywords || []).length) main += `<div class="kws" style="margin-top:10px">${u.keywords.concat(u.factionKw || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div>`;
@@ -1582,7 +1585,7 @@
      o.back : bouton retour · o.sub : ligne sous le nom · o.kw(d) : mots-clés · o.abType : afficher le type d'aptitude · o.abText(txt) : liens dans les textes · o.tail : cartes finales */
   function dsSheet(d, o) {
     const pl = ptsList(d), img = unitImg(d.id, d.name);
-    let h = (o.back || '') + `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(img)}${imgEditBtn(d.id, d.name)}</h2>${o.sub || ''}`;
+    let h = (o.back || '') + `<div class="card"><h2 style="margin:0">${wt(d.name)}${camBtn(img)}</h2>${o.sub || ''}`;
     if (pl.length) h += `<div style="margin-top:${o.sub ? 6 : 4}px"><b>${pl.map((z) => z[1] + ' pts').join(' · ')}</b> <span class="muted">(${pl.map((z) => figs(z[0])).join(' · ')})</span></div>`;
     h += unitHead(img, dsStats(d, !!img) + o.kw(d)) + '</div>';
     h += dsWeapons(d);
@@ -3315,16 +3318,20 @@
     bDel(k) { B.units = B.units.filter((x) => x.k !== k); B.units.forEach((x) => { if (x.to === k) x.to = ''; }); bsave(); },
     bReset() { if (confirm('Vider la liste en cours ?')) { B.units = []; B.dets = []; B.open = null; bsave(); } },
     uimgEdit(v, el) {
-      uimgCur = { key: el.dataset.key, name: el.dataset.name };
-      const has = !!UIMG[uimgCur.key];
-      Modal.open('zoomov', `<div class="rpop-box" style="max-width:420px;margin:auto;position:relative;cursor:default"><h3 style="margin-top:0">Image — ${esc(uimgCur.name)}</h3>
-        <p class="muted">Remplace l'image de cette unité, sur cet appareil uniquement.</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn" style="margin:0;cursor:pointer">🖼 Importer une image<input type="file" id="uimgFile" accept="image/*" hidden></label>
-        <label class="btn" style="margin:0;cursor:pointer">📷 Prendre une photo<input type="file" id="uimgCam" accept="image/*" capture="environment" hidden></label></div>
-        ${has ? '<button class="btn small ghost" style="margin-top:10px" data-act="uimgReset">↺ Remettre l\'image d\'origine</button>' : ''}<div id="uimgMsg" class="muted" style="margin-top:8px"></div>
-        <button class="btn small ghost" style="margin-top:10px" data-uclose="1">Fermer</button></div>`, { id: 'uimgm', onClick: (e, close) => { if (e.target.classList.contains('zoomov') || e.target.closest('[data-uclose]')) close(); return false; } });
+      const ar = S.armies.find((x) => x.id === el.dataset.aid), u = ar && ar.units.find((x) => x.id === el.dataset.uid); if (!u) return;
+      uimgCur = { aid: ar.id, uid: u.id };
+      Modal.open('zoomov', `<div class="rpop-box" style="max-width:440px;margin:auto;position:relative;cursor:default"><h3 style="margin-top:0">Image — ${esc(u.name)}</h3>
+        <p class="muted">Colle le lien web d'une image (clic droit → « Copier l'adresse de l'image »). Le lien est enregistré avec ta liste et suit ton compte sur tous tes appareils.</p>
+        <input id="uimgUrl" type="url" inputmode="url" placeholder="https://…" value="${esc(u.img || '')}" autocomplete="off">
+        <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-act="uimgSave">Enregistrer</button>${u.img ? '<button class="btn small ghost" data-act="uimgReset">↺ Image d\'origine</button>' : ''}<button class="btn small ghost" data-uclose="1">Fermer</button></div>
+        <div id="uimgMsg" class="warn" style="margin-top:8px;display:none"></div></div>`, { id: 'uimgm', onClick: (e, close) => { if (e.target.classList.contains('zoomov') || e.target.closest('[data-uclose]')) close(); return false; } });
     },
-    uimgReset() { if (uimgCur) { delete UIMG[uimgCur.key]; uimgSave(); const m = document.getElementById('uimgm'); if (m) m.remove(); render(); } },
+    uimgSave() {
+      const inp = document.getElementById('uimgUrl'); const url = ((inp && inp.value) || '').trim();
+      if (!okUrl(url)) { const m = document.getElementById('uimgMsg'); if (m) { m.style.display = 'block'; m.textContent = 'Lien invalide : il doit commencer par http:// ou https://'; } return; }
+      uimgSet(url);
+    },
+    uimgReset() { uimgSet(''); },
     imgZoom(v, el) {
       const list = String((el && el.dataset.big) || '').split('|').filter(Boolean); if (!list.length) return;
       const m = Modal.open('zoomov', '<img alt="" referrerpolicy="no-referrer"><span class="zoomx">✕</span>');
@@ -3668,21 +3675,6 @@
     RS.open[d.dataset.rid] = d.open;
     if (d.open && d.dataset.ci != null && !d.querySelector('.rsec')) { const c = rulesSrc()[+d.dataset.ci]; if (c) { d.insertAdjacentHTML('beforeend', rchBody(c)); try { linkRules(d); } catch (err) { /* facultatif */ } } }
   }, true);
-  document.addEventListener('change', (e) => {
-    if (!uimgCur || (e.target.id !== 'uimgFile' && e.target.id !== 'uimgCam')) return;
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    const msg = (t) => { const m = document.getElementById('uimgMsg'); if (m) m.textContent = t; };
-    const url = URL.createObjectURL(f), im = new Image();
-    im.onload = () => {
-      const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      const old = UIMG[uimgCur.key]; UIMG[uimgCur.key] = c.toDataURL('image/jpeg', 0.8);
-      if (!uimgSave()) { if (old) UIMG[uimgCur.key] = old; else delete UIMG[uimgCur.key]; msg('Espace de stockage insuffisant : supprime d\'autres images personnalisées.'); return; }
-      const m = document.getElementById('uimgm'); if (m) m.remove(); render();
-    };
-    im.onerror = () => { URL.revokeObjectURL(url); msg('Image illisible.'); };
-    im.src = url;
-  });
   document.addEventListener('change', (e) => { if (e.target.id === 'fbContact') FB.contact = e.target.value; if (e.target.id === 'fbMsg') FB.msg = e.target.value; });
   document.addEventListener('toggle', (e) => { const t = e.target; if (t && t.dataset && t.dataset.tu) { CALC.tgtOpen = CALC.tgtOpen || {}; CALC.tgtOpen[t.dataset.tu] = t.open; } }, true);
   document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.calctq) { CALC.tgtQ = t.value; const sel = t.parentNode.querySelector('select[data-calctu]'); if (sel) sel.innerHTML = calcTuOptions(); } });

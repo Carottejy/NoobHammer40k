@@ -1,7 +1,7 @@
 # Historique des versions
 
-## 1.69.66 — 2026-12-01
-- Image personnalisée d'unité (import ou photo), par fiche, stockée sur l'appareil, rétablissable
+## 1.69.67 — 2026-12-01
+- Image personnalisée d'unité par lien web (bouton 🖼 sur la fiche d'une unité de liste), enregistrée dans la liste et synchronisée
 
 ## 1.69.65 — 2026-11-30
 - Bataille : début de tour épuré ; marquage : « Réaliser » à côté de « Défausser », PV primaires/secondaires plus visibles
