@@ -43,7 +43,7 @@ with sync_playwright() as p:
     check(pg2.evaluate("!!document.querySelector('.split .splitR .card')"), 'PC : codex, fiche à droite')
     check(not pg2.evaluate("document.body.innerText.includes('← Liste')"), 'PC : pas de bouton Liste')
     tab(pg2, 'army'); click(pg2, '[data-act=armyNew]'); pg2.select_option('select[data-bf=fac]', 'SM'); pg2.wait_for_timeout(1500)
-    pg2.fill('#bq', 'eradicator'); pg2.wait_for_timeout(700); click(pg2, '#bres [data-act=bAdd]'); click(pg2, '[data-act=bOpen]')
+    pg2.fill('#bq', 'eradicator'); pg2.wait_for_timeout(700); click(pg2, '#bres [data-act=bAdd]'); click(pg2, '[data-act=bFold]')
     check(pg2.evaluate("!!document.querySelector('.c3')") and pg2.evaluate("document.querySelectorAll('.c3 > div').length") == 3, 'PC : creator en 3 colonnes')
     check(not errs2, 'aucune erreur JS (PC) ' + str(errs2))
     ids = pg2.evaluate("(async()=>{await Wahap.ready();return Wahap.index().units.filter(x=>x.f==='SM'&&/Captain/i.test(x.e)).slice(0,2).map(x=>[x.id,x.n])})()")
