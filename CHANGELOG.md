@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.90 — 2026-12-01
+- Export livret : fiches dans l'ordre du Creator, colonnes remplies l'une après l'autre.
+
 ## 1.69.89 — 2026-12-01
 - Export livret : E/Sv/PV en violet ; en-tête de la page 1 sur une seule ligne ; taille des fiches adaptée pour tout faire tenir sur la 1re page (pagination seulement en dernier recours).
 

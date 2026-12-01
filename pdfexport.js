@@ -243,7 +243,7 @@
     const byId = {}; units.forEach((u) => { byId[u.id] = u; });
     const att = {}; units.forEach((u) => { if (u.attachedTo && byId[u.attachedTo] && u.attachedTo !== u.id) (att[u.attachedTo] = att[u.attachedTo] || []).push(u); });
     const attached = new Set(); Object.keys(att).forEach((k) => att[k].forEach((u) => attached.add(u.id)));
-    const order = []; units.filter((u) => !attached.has(u.id)).forEach((u) => { order.push({ u, host: null }); (att[u.id] || []).forEach((e) => order.push({ u: e, host: u })); });
+    const order = units.map((u) => ({ u, host: (u.attachedTo && u.attachedTo !== u.id && byId[u.attachedTo]) || null })); /* ordre du Creator */
     /* fiches identiques : une seule fiche, avec un encart « nb fig - nb pts » (et l'amélioration) par exemplaire */
     const enhOf = (u) => { const x = (u.abilities || []).find((q) => q && ENHAB.test(q.name || '')); return x ? { name: u.enhancement || String(x.name).replace(ENHAB, ''), text: x.text || '' } : (u.enhancement ? { name: u.enhancement, text: '' } : null); };
     const cardKey = (r) => { const u = r.u; return JSON.stringify([u.name, r.host && r.host.name, u.M, u.T, u.sv, u.inv, u.fnp, u.W, u.Ld, u.OC, u.profiles, (u.weapons || []).map((w) => [w.name, w.range, w.A, w.skill, w.S, w.AP, w.D, w.abilities]), (u.abilities || []).filter((x) => x && !ENHAB.test(x.name)).map((x) => x && x.name), u.equipment, u.subModels, !!u.warlord, u.role]); };
@@ -362,7 +362,10 @@
       const cols = 2 * k, cw = (WH - (k - 1) * G) / k; const cs = (list || cards).map((r) => card(r, cw, sc, mode));
       const colX = []; for (let i = 0; i < cols; i++) colX.push((i < k ? M : HW + FM) + (i % k) * (cw + G));
       const colsH = Array(cols).fill(0), colsC = Array.from({ length: cols }, () => []);
-      cs.forEach((c) => { let k = 0; for (let i = 1; i < cols; i++) if (colsH[i] < colsH[k]) k = i; colsC[k].push(c); colsH[k] += c.h + G; });
+      /* ordre conservé : colonnes remplies l'une après l'autre (partition contiguë, hauteur max minimale) */
+      const part = (cap) => { const out = [[]]; let h = 0; for (const c of cs) { const ch = c.h + G; if (h + ch > cap && out[out.length - 1].length) { out.push([]); h = 0; } out[out.length - 1].push(c); h += ch; } return out; };
+      let lo = 0, hi = cs.reduce((t, c) => t + c.h + G, 0); for (let it = 0; it < 40; it++) { const mid = (lo + hi) / 2; if (part(mid).length <= cols) hi = mid; else lo = mid; }
+      part(hi + 0.01).forEach((g, i) => { if (i < cols) { colsC[i] = g; colsH[i] = g.reduce((t, c) => t + c.h + G, 0); } });
       const fit = Math.max.apply(null, colsH) - G <= availH;
       return { fit, cs, colsC, cw, colX, imgH: cs.length ? Math.min.apply(null, cs.map((c) => c.h)) : 0 };
     }
