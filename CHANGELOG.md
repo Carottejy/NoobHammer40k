@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.106 — 2026-12-01
+- Livret : thèmes pastel (fonds pâles) avec textes foncés bien lisibles.
+
 ## 1.69.105 — 2026-12-01
 - Livret : thèmes vert/violet pastel, orange pastel à la place du rouge.
 
