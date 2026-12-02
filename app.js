@@ -2635,7 +2635,7 @@
     try {
       let j;
       if (mode === 'signup') {
-        j = await syReq('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password: pw, data: { pseudo } }) });
+        j = await syReq('/auth/v1/signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname.replace(/[^/]*$/, '')), { method: 'POST', body: JSON.stringify({ email, password: pw, data: { pseudo } }) });
         if (!j.access_token) { SY.busy = false; SY.msg = 'Compte créé. Confirme ton email (lien reçu par mail), puis connecte-toi.'; SY.mode = 'login'; render(); return; }
       } else j = await syReq('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pw }) });
       sySet({ s: sySession(j), base: { armies: {}, games: {} }, last: 0 }); SY.busy = false; SY.msg = ''; await syncRun(true); frLoad(true);

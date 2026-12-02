@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.110 — 2026-12-02
+- Compte : le lien de confirmation e-mail renvoie vers l'appli (redirect_to).
+
 ## 1.69.109 — 2026-12-02
 - Creator : la quantité présente s'affiche à gauche du bouton +.
 
