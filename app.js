@@ -1263,7 +1263,7 @@
     return out.join('');
   }
   const armyRuleCard = (r) => r ? `<div class="card"><h2>Règle d'armée</h2>${r.rules.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>` : '';
-  const armyRulesAll = (a) => { const r = window.armyRulesFor && window.armyRulesFor(a); const mine = (S.armyRules[a.id] || []).filter((x) => x && x.name); const have = new Set(mine.map((x) => String(x.name).toLowerCase())); return (r ? r.rules.filter((x) => !have.has(x.name.toLowerCase())) : []).concat(mine); };
+  const armyRulesAll = (a) => { const r = window.armyRulesFor && window.armyRulesFor(a); const mine = (S.armyRules[a.id] || []).filter((x) => x && x.name); const have = new Set(mine.map((x) => String(x.name).toLowerCase())); return (r ? r.rules.filter((x) => x.pdf !== false && !have.has(x.name.toLowerCase())) : []).concat(mine); };
   function armyDetail(a, parts) {
     let h = '';
     h += `<div class="card"><h2>Détachements</h2>${(a.detachments || []).length ? detRecap(a) : '<p class="muted" style="margin:0">Aucun détachement.</p>'}${a.total ? `<p class="muted" style="margin-bottom:0">Total : ${a.total.points} pts${a.total.models ? ' · ' + a.total.models + ' figurines' : ''}${a.total.units ? ' · ' + a.total.units + ' unités' : ''}</p>` : ''}</div>`;

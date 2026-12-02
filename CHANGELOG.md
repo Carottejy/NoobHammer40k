@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.111 — 2026-12-02
+- Export PDF : seule la règle principale de la faction est ajoutée (sans règles annexes).
+
 ## 1.69.110 — 2026-12-02
 - Compte : le lien de confirmation e-mail renvoie vers l'appli (redirect_to).
 

@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.110';
+var APP_VERSION = '1.69.111';
 var APP_RELEASES = [
+  { v:'1.69.111', date:'2026-12-02', notes:['Export PDF : seule la règle principale de la faction est ajoutée (plus de Librarius, Chapitres, mouvements spéciaux, restrictions de constitution)'] },
   { v:'1.69.110', date:'2026-12-02', notes:['Compte : le lien de confirmation par e-mail renvoie vers l’appli (et non vers une page 404)'] },
   { v:'1.69.109', date:'2026-12-02', notes:['Creator : quantité présente affichée à gauche du bouton + (et non dans le bouton)'] },
   { v:'1.69.108', date:'2026-12-02', notes:['Creator : quantité déjà présente dans la liste affichée à côté du bouton + de « Ajouter une unité »'] },
