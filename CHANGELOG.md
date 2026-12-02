@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.109 — 2026-12-02
+- Creator : la quantité présente s'affiche à gauche du bouton +.
+
 ## 1.69.108 — 2026-12-02
 - Creator : quantité déjà présente affichée à côté du bouton + dans « Ajouter une unité ».
 
