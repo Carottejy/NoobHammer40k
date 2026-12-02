@@ -1122,7 +1122,7 @@
     pdfxDraw('Préparation…');
     try {
       await lazy('ArmyPdf'); try { await lazy('ABILSUM'); } catch (e) { /* repli : condenseur */ }
-      const rules = S.armyRules[a.id] || [], strats = S.customStrats.filter((x) => x.armyId === a.id);
+      const rules = armyRulesAll(a), strats = S.customStrats.filter((x) => x.armyId === a.id);
       let bytes;
       if (st.kind === 'booklet') {
         if (!st.imgs && PDFX_OPT.imgs) { st.imgs = {}; await Promise.all((a.units || []).map(async (u) => { try { const im = await pdfImage(u); if (im) st.imgs[u.id] = im; } catch (e) { /* case grise */ } })); }
@@ -1262,11 +1262,14 @@
     });
     return out.join('');
   }
+  const armyRuleCard = (r) => r ? `<div class="card"><h2>Règle d'armée</h2>${r.rules.map((x) => `<details class="note"><summary><b>${esc(x.name)}</b></summary><div>${esc(x.text || '').replace(/\n/g, '<br>')}</div></details>`).join('')}</div>` : '';
+  const armyRulesAll = (a) => { const r = window.armyRulesFor && window.armyRulesFor(a); const mine = (S.armyRules[a.id] || []).filter((x) => x && x.name); const have = new Set(mine.map((x) => String(x.name).toLowerCase())); return (r ? r.rules.filter((x) => !have.has(x.name.toLowerCase())) : []).concat(mine); };
   function armyDetail(a, parts) {
     let h = '';
     h += `<div class="card"><h2>Détachements</h2>${(a.detachments || []).length ? detRecap(a) : '<p class="muted" style="margin:0">Aucun détachement.</p>'}${a.total ? `<p class="muted" style="margin-bottom:0">Total : ${a.total.points} pts${a.total.models ? ' · ' + a.total.models + ' figurines' : ''}${a.total.units ? ' · ' + a.total.units + ' unités' : ''}</p>` : ''}</div>`;
     const rules = (S.armyRules[a.id] || []).filter((r) => r && r.name);
-    h += `<div class="card"><h2>Règles d'armée et de détachement</h2>${rules.length ? rules.map((r) => `<details class="note"><summary><b>${esc(r.name)}</b></summary><div>${esc(r.text || '').replace(/\n/g, '<br>')}</div></details>`).join('') : '<p class="muted" style="margin:0">Aucune règle enregistrée pour cette armée.</p>'}</div>`;
+    h += armyRuleCard(window.armyRulesFor && window.armyRulesFor(a));
+    h += `<div class="card"><h2>Règles de détachement et autres</h2>${rules.length ? rules.map((r) => `<details class="note"><summary><b>${esc(r.name)}</b></summary><div>${esc(r.text || '').replace(/\n/g, '<br>')}</div></details>`).join('') : '<p class="muted" style="margin:0">Aucune règle enregistrée pour cette armée.</p>'}</div>`;
     const un = `<div class="card"><h2>Unités (${a.units.length})</h2>${armyUnitsHtml(a) || '<p class="muted">Aucune unité.</p>'}</div>`;
     if (parts) return [h, un];
     return h + un;
@@ -1919,6 +1922,7 @@
     const ptsCard = `<div class="card"><div class="row sp"><b style="${over ? 'color:#e5484d' : ''}">${pts}${B.limit ? ' / ' + B.limit : ''} pts</b><span class="muted">${B.units.length} unité(s) · ${B.units.reduce((s, e) => s + (+e.models || 0), 0)} fig.</span></div>${over ? '<div class="warn">Au-dessus de la limite du format.</div>' : ''}</div>`;
     h = h.replace('<!--P-->', ptsCard);
     const wsel = wlc.find((x) => x.k === B.warlord);
+    h += armyRuleCard(window.armyRulesFor && window.armyRulesFor({ build: { fac: B.fac }, faction: Wahap.factionName ? Wahap.factionName(B.fac) : '' }));
     h += `<div class="card">${fh('wl', 'Seigneur de bataille' + (wsel ? ' · ' + esc(wsel.nm || T0(bdef1(f, wsel.id).name)) : ''))}<div ${B.fold.wl ? 'hidden' : ''}>${wlc.length ? `<select data-bf="warlord" style="margin-top:8px"><option value="">— non choisi —</option>${abc(wlc, (x) => x.nm || T0(bdef1(f, x.id).name)).map((x) => `<option value="${x.k}" ${B.warlord === x.k ? 'selected' : ''}>${esc(x.nm || T0(bdef1(f, x.id).name))} #${B.units.indexOf(x) + 1}</option>`).join('')}</select>` : '<p class="muted" style="margin:8px 0 0">Ajoute un personnage pour choisir ton seigneur de bataille.</p>'}</div></div>`;
     h += `<div class="card">${fh('add', 'Ajouter une unité')}<div ${B.fold.add ? 'hidden' : ''}><div class="chips" style="margin-top:8px"><button class="chip ${B.grp ? '' : 'on'}" data-act="bGrp" data-val="">Toutes</button>${BGRPS.map((g) => `<button class="chip ${B.grp === g ? 'on' : ''}" data-act="bGrp" data-val="${g}">${g}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><input type="search" id="bq" placeholder="Nom ou mot-clé (français ou anglais)…" value="${esc(B.q)}" autocomplete="off" style="flex:1"><select data-bf="kw" style="width:42%"><option value="">Mot-clé…</option>${bKwOpts(f).map(([k, n]) => `<option value="${esc(k)}" ${B.kw === k ? 'selected' : ''}>${esc(k)} (${n})</option>`).join('')}</select></div><div id="bres" style="margin-top:6px">${bResults(f)}</div></div></div>`;

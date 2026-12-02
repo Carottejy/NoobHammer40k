@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.107 — 2026-12-02
+- Règle d'armée de la faction visible dans le Creator, la vue des listes et les exports PDF (SM, LoV, EC, TS).
+
 ## 1.69.106 — 2026-12-01
 - Livret : thèmes pastel (fonds pâles) avec textes foncés bien lisibles.
 
