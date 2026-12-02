@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.108 — 2026-12-02
+- Creator : quantité déjà présente affichée à côté du bouton + dans « Ajouter une unité ».
+
 ## 1.69.107 — 2026-12-02
 - Règle d'armée de la faction visible dans le Creator, la vue des listes et les exports PDF (SM, LoV, EC, TS).
 

@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.107';
+var APP_VERSION = '1.69.108';
 var APP_RELEASES = [
+  { v:'1.69.108', date:'2026-12-02', notes:['Creator : quantité déjà présente dans la liste affichée à côté du bouton + de « Ajouter une unité »'] },
   { v:'1.69.107', date:'2026-12-02', notes:['Règle d’armée de la faction affichée dans le Creator, dans la vue des listes et dans les exports PDF (Space Marines, Leagues of Votann, Emperor’s Children, Thousand Sons)'] },
   { v:'1.69.106', date:'2026-12-01', notes:['Livret : thèmes vert/violet/orange aux fonds plus pâles, textes et traits foncés pour une meilleure lisibilité'] },
   { v:'1.69.105', date:'2026-12-01', notes:['Livret : thèmes vert et violet plus pastel, rouge remplacé par orange pastel'] },
