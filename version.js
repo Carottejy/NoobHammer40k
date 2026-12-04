@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.111';
+var APP_VERSION = '1.69.112';
 var APP_RELEASES = [
+  { v:'1.69.112', date:'2026-12-04', notes:['Adeptus Custodes : fiches du nouveau codex (11e) d’après Wahapedia — caractéristiques, armes, aptitudes, options et points de l’Inventaire du Munitorum v1.6','Nouvelles unités Custodes : Sodalité de la Garde Sentinelle, Sodalité de Motos à Réaction Gyrfalcon, Char Grav Caladius Annihilator, Terminators Aquilon avec Serres, Venatari avec Destructeurs Cinétiques, Sodalité avec Lances de Pyrithite','Unités Custodes renommées (ex. Garde Custodian → Sodalité de la Garde Custodienne) : les listes existantes restent liées','Points corrigés : Exorcist (Adepta Sororitas) 175/215, Rhino Anathema Psykana 70/80'] },
   { v:'1.69.111', date:'2026-12-02', notes:['Export PDF : seule la règle principale de la faction est ajoutée (plus de Librarius, Chapitres, mouvements spéciaux, restrictions de constitution)'] },
   { v:'1.69.110', date:'2026-12-02', notes:['Compte : le lien de confirmation par e-mail renvoie vers l’appli (et non vers une page 404)'] },
   { v:'1.69.109', date:'2026-12-02', notes:['Creator : quantité présente affichée à gauche du bouton + (et non dans le bouton)'] },

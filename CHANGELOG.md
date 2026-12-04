@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 1.69.112 — 2026-12-04
+- Adeptus Custodes : toutes les fiches mises à jour au codex 11e (Wahapedia du 2026-12-01) : profils, armes, aptitudes, règles d'armée (Égide de l'Empereur, Ka'tah Martial, Commandeur Aquila, Filles de l'Abîme), options, meneurs et points (Inventaire du Munitorum v1.6).
+- Nouvelles unités : Sodalité de la Garde Sentinelle, Sodalité de Motos Gyrfalcon, Char Grav Caladius Annihilator, Terminators Aquilon avec Serres Énergétiques Solarites, Venatari avec Destructeurs Cinétiques, Sodalité de la Garde Custodienne avec Lances de Pyrithite.
+- Unités renommées en gardant leur identifiant (listes existantes conservées) : Garde Custodian, Custodiens Aquilon, Custodiens Venatari, Custodiens Sagittarum, Garde avec lances Adrasite/Pyrithite, Prosecutors, Vigilators, Chercheuses de Sorcières.
+- Custodiens Agamatus (absents du codex 11e) laissés tels quels ; détachements Custodes non encore mis à jour.
+- Points : Exorcist 175/215 (Adepta Sororitas), Rhino Anathema Psykana 70/80.
+
 ## 1.69.111 — 2026-12-02
 - Export PDF : seule la règle principale de la faction est ajoutée (sans règles annexes).
 
