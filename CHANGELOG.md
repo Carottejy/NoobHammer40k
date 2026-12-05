@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.69.113 — 2026-12-05
+- Creator : plafond par choix pour les options « sans doublons ». Avec plusieurs choix par figurine (ex. Crisis Sunforge, Fireknife, Starscythe : 2 drones parmi 3), un même type est limité au nombre de figurines ; avec un seul choix par figurine, chaque option est limitée à 1 dans l'unité.
+- Données : « sans doublons » ajouté aux Crisis Sunforge/Fireknife/Starscythe, aux missiles autoguidés des Broadsides et au Nemesis Dreadknight (et Grand Maître) ; Strike/Breacher Teams : seul le drone gardien est sans doublon.
+- Le calcul de la configuration idéale (onglet Calculs) applique les mêmes plafonds.
+
 ## 1.69.112 — 2026-12-04
 - Adeptus Custodes : toutes les fiches mises à jour au codex 11e (Wahapedia du 2026-12-01) : profils, armes, aptitudes, règles d'armée (Égide de l'Empereur, Ka'tah Martial, Commandeur Aquila, Filles de l'Abîme), options, meneurs et points (Inventaire du Munitorum v1.6).
 - Nouvelles unités : Sodalité de la Garde Sentinelle, Sodalité de Motos Gyrfalcon, Char Grav Caladius Annihilator, Terminators Aquilon avec Serres Énergétiques Solarites, Venatari avec Destructeurs Cinétiques, Sodalité de la Garde Custodienne avec Lances de Pyrithite.

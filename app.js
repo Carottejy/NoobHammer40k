@@ -1771,6 +1771,15 @@
     let c = r.max < 0 ? n : r.max; if (r.per) c = Math.floor(n / r.per) * (r.max < 0 ? 1 : r.max);
     return Math.max(0, c) * (r.x > 1 ? r.x : 1);
   };
+  /* plafond d'un choix précis : « sans doublons » = au plus 1 par figurine éligible (choix multiples par figurine)
+     ou au plus 1 dans l'unité (un seul choix par figurine) ; doublon interdit sur un seul élément = 1 par figurine */
+  const wrAltCap = (r, n, ai) => {
+    const cap = wrCap(r, n), per = r.x > 1 ? Math.floor(cap / r.x) : cap;
+    const alt = (r.alts || [])[ai] || [];
+    if (alt.some((it) => it.nd)) return Math.min(cap, per);
+    if (r.nd) return r.x > 1 ? per : Math.min(cap, 1);
+    return cap;
+  };
   const wrBase = (d) => { const w = d.weapons || []; return w.some((x) => x.b) ? w.filter((x) => x.b) : w; };
   const wrSel = (e, ri) => ((e.sel || {})[ri] || []);
   const wrSum = (e, ri) => wrSel(e, ri).reduce((a, b) => a + (+b || 0), 0);
@@ -1798,7 +1807,7 @@
     if (!e.sel) return;
     for (let pass = 0; pass < 3; pass++) wrRules(d).forEach((r, ri) => {
       if (r.k === 't' || !e.sel[ri]) return;
-      e.sel[ri] = e.sel[ri].map((c) => Math.max(0, +c || 0));
+      e.sel[ri] = e.sel[ri].map((c, ai) => Math.min(Math.max(0, +c || 0), wrAltCap(r, wrNum(e), ai)));
       let over = wrSum(e, ri) - Math.max(0, wrRoom(d, e, ri) + wrSum(e, ri));
       for (let ai = e.sel[ri].length - 1; ai >= 0 && over > 0; ai--) { const t = Math.min(over, e.sel[ri][ai]); e.sel[ri][ai] -= t; over -= t; }
     });
@@ -2016,9 +2025,9 @@
           if (cap === 0) h += `<div class="muted">${L('Non disponible avec ' + n + ' figurine(s).', 'Not available with ' + n + ' model(s).')}</div>`;
           else if (off) h += `<div class="muted">${L('Indisponible (condition ou arme déjà remplacée).', 'Unavailable (condition or weapon already replaced).')}</div>`;
           else {
-            h += `<div class="muted" style="font-size:.8rem">${L('Choisi', 'Chosen')} ${sum} / ${cap}${r.nd ? ' · ' + L('sans doublons', 'no duplicates') : ''}</div>`;
+            h += `<div class="muted" style="font-size:.8rem">${L('Choisi', 'Chosen')} ${sum} / ${cap}${r.nd ? ' · ' + L(r.x > 1 ? 'pas de doublon sur une même figurine' : 'sans doublons', r.x > 1 ? 'no duplicates per model' : 'no duplicates') : ''}</div>`;
             r.alts.forEach((alt, ai) => {
-              const cur = +(wrSel(e, ri)[ai]) || 0; const m = Math.min(cur + room, r.nd ? Math.min(cap, n) : cap);
+              const cur = +(wrSel(e, ri)[ai]) || 0; const m = Math.min(cur + room, wrAltCap(r, n, ai));
               h += `<div class="row" style="margin-top:4px;flex-wrap:nowrap;align-items:flex-start;gap:8px"><select style="width:64px;flex:none" data-bu="${e.k}" data-bs="${ri}:${ai}">${Array.from({ length: m + 1 }, (_, v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('')}</select><span style="flex:1;min-width:0;padding-top:6px">${alt.map((it) => wrItemTxt(it, Wahap.lang === 'en')).join(' + ')}${(() => { const inf = alt.map((it) => wrItemInfo(d, it)); const pts = inf.reduce((a, x) => a + x.pts, 0); return pts ? ` <span class="muted">+${pts} pts</span>` : ''; })()}</span></div>${wTables(alt.reduce((t, it) => t.concat(wrItemInfo(d, it).ws), []))}`;
             });
           }
@@ -2990,7 +2999,7 @@
       const srcVal = srcs.reduce((x, sv) => x + val1(sv), 0);
       const alts = r.alts.map((alt) => ({ alt, gain: alt.reduce((x, it) => x + (it.w ? val1(it.w) * (it.q || 1) : 0), 0) - srcVal })).filter((x) => x.gain > 1e-9).sort((x, y) => y.gain - x.gain);
       alts.forEach((x) => {
-        if (room <= 0) return; const take = r.nd ? Math.min(1, room) : room;
+        if (room <= 0) return; const take = Math.min(room, wrAltCap(r, n, r.alts.indexOf(x.alt)));
         srcs.forEach((sv) => { fams.get(sv).cnt -= take; });
         x.alt.forEach((it) => { if (it.w && fams.get(it.w)) fams.get(it.w).cnt += take * (it.q || 1); });
         room -= take;
