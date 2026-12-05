@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.114';
+var APP_VERSION = '1.69.115';
 var APP_RELEASES = [
+  { v:'1.69.115', date:'2026-12-05', notes:['Livret PDF : marge de gauche 8 mm ; haut, bas et droite revenus à 6,3 mm'] },
   { v:'1.69.114', date:'2026-12-05', notes:['Livret PDF : marges extérieures portées à 10 mm (au lieu de 6,3 mm) pour que rien ne soit coupé à l’impression'] },
   { v:'1.69.113', date:'2026-12-05', notes:['Creator : options « sans doublons » respectées — ex. Crisis Sunforge/Fireknife/Starscythe : 2 drones différents par figurine (3 figurines → au plus 3 d’un même type, 6 au total)','Drone gardien des Strike/Breacher Teams limité à 1 ; missiles autoguidés des Broadsides et armes du Nemesis Dreadknight sans doublons'] },
   { v:'1.69.112', date:'2026-12-04', notes:['Adeptus Custodes : fiches du nouveau codex (11e) d’après Wahapedia — caractéristiques, armes, aptitudes, options et points de l’Inventaire du Munitorum v1.6','Nouvelles unités Custodes : Sodalité de la Garde Sentinelle, Sodalité de Motos à Réaction Gyrfalcon, Char Grav Caladius Annihilator, Terminators Aquilon avec Serres, Venatari avec Destructeurs Cinétiques, Sodalité avec Lances de Pyrithite','Unités Custodes renommées (ex. Garde Custodian → Sodalité de la Garde Custodienne) : les listes existantes restent liées','Points corrigés : Exorcist (Adepta Sororitas) 175/215, Rhino Anathema Psykana 70/80'] },

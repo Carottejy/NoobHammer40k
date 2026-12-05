@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.115 — 2026-12-05
+- Livret PDF : marge de gauche 8 mm ; haut, bas et droite revenus à 6,3 mm (remplace les 10 mm de la 1.69.114). La moitié droite est calée sur la marge de droite.
+
 ## 1.69.114 — 2026-12-05
 - Livret PDF : marges extérieures (gauche, droite, haut, bas) portées de 6,3 mm à 10 mm, hors de la zone non imprimable des imprimantes ; pied de page remonté à 6 mm du bord. Les fiches se réduisent légèrement si besoin pour tenir.
 

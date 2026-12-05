@@ -234,7 +234,7 @@
   function buildBooklet(a, rules, strats, o) {
     o = o || {}; const imgs = o.imgs || {}; const PHS = o.phases || []; const core = o.core || [];
     /* A4 paysage = deux pages A5 côte à côte : rien ne chevauche le pli central (x = PW/2) */
-    const PW = 842, PH = 595, M = 28, G = 5, HW = PW / 2, FM = 14, WH = HW - M - FM; /* M ≈ 10 mm : hors de la zone non imprimable des imprimantes */
+    const PW = 842, PH = 595, M = 18, ML = 8 * 72 / 25.4, G = 5, HW = PW / 2, FM = 14, WH = HW - ML - FM, XR = PW - M - WH; /* marges 6,3 mm, 8 mm à gauche ; XR = début de la moitié droite */
     const units = a.units || [];
     const pts = a.total && a.total.points != null ? a.total.points : units.reduce((t, u) => t + (+u.pts || 0), 0);
     const figs = units.reduce((t, u) => t + (+u.models || 0), 0);
@@ -364,8 +364,8 @@
       return { h, draw };
     }
     function place(sc, k, mode, availH, list) {
-      const c3 = !!(o && o.cols3); const cols = c3 ? 3 : 2 * k, cw = c3 ? (PW - 2 * M - 2 * G) / 3 : (WH - (k - 1) * G) / k; const cs = (list || cards).map((r) => card(r, cw, sc, mode));
-      const colX = []; for (let i = 0; i < cols; i++) colX.push(c3 ? M + i * (cw + G) : (i < k ? M : HW + FM) + (i % k) * (cw + G));
+      const c3 = !!(o && o.cols3); const cols = c3 ? 3 : 2 * k, cw = c3 ? (PW - ML - M - 2 * G) / 3 : (WH - (k - 1) * G) / k; const cs = (list || cards).map((r) => card(r, cw, sc, mode));
+      const colX = []; for (let i = 0; i < cols; i++) colX.push(c3 ? ML + i * (cw + G) : (i < k ? ML : XR) + (i % k) * (cw + G));
       const colsH = Array(cols).fill(0), colsC = Array.from({ length: cols }, () => []);
       /* ordre conservé : colonnes remplies l'une après l'autre (partition contiguë, hauteur max minimale) */
       const part = (cap) => { const out = [[]]; let h = 0; for (const c of cs) { const ch = c.h + G; if (h + ch > cap && out[out.length - 1].length) { out.push([]); h = 0; } out[out.length - 1].push(c); h += ch; } return out; };
@@ -376,8 +376,8 @@
     }
     newPage();
     let y0 = PH - M;
-    const title = (t, size, bold, g) => { y0 -= size * 1.25; seg({ s: t, b: bold, g }, M, y0 + size * 0.22, size); };
-    y0 -= 15 * 1.25; { let hx = M; const nm = a.name || 'Armée'; seg({ s: nm, b: true, c: NAVY }, hx, y0 + 3.3, 15); hx += tw(clean(nm), 15, true) + 12;
+    const title = (t, size, bold, g) => { y0 -= size * 1.25; seg({ s: t, b: bold, g }, ML, y0 + size * 0.22, size); };
+    y0 -= 15 * 1.25; { let hx = ML; const nm = a.name || 'Armée'; seg({ s: nm, b: true, c: NAVY }, hx, y0 + 3.3, 15); hx += tw(clean(nm), 15, true) + 12;
       const sub = [a.faction, a.chapter, pts + ' pts', units.length + ' unités', figs ? figs + ' figurines' : ''].filter(Boolean).join('  -  '); seg({ s: sub, g: 0.25 }, hx, y0 + 3.3, 8.5); hx += tw(clean(sub), 8.5) + 12;
       if ((a.detachments || []).length) seg({ s: 'Détachement : ' + a.detachments.join('  |  '), b: true }, hx, y0 + 3.3, 8); }
     y0 -= 4;
@@ -424,7 +424,7 @@
       return B;
     };
     const flow = (B, fs, draw) => {
-      const CW2 = WH, CX = (c) => (c ? HW + FM : M); let pg = 0, col = 0, yy = PH - M; let np = 1;
+      const CW2 = WH, CX = (c) => (c ? XR : ML); let pg = 0, col = 0, yy = PH - M; let np = 1;
       const room = (need) => { if (yy - need >= M + 12) return; if (col === 0) { col = 1; yy = PH - M; } else { col = 0; yy = PH - M; pg++; np = Math.max(np, pg + 1); if (draw) newPage(); } };
       B.forEach((b) => {
         if (b.k === 'h1' || b.k === 'h2') {
@@ -459,7 +459,7 @@
     const xo = imIds.length ? ` /XObject << ${imIds.map((id, k) => `/Im${k} ${id} 0 R`).join(' ')} >>` : '';
     const pids = [];
     pages.forEach((p, i) => {
-      const foot = `0.4 g BT /F1 6.5 Tf ${M} ${M - 10} Td (NoobHammer40k  -  livret  -  page ${i + 1}/${n}  -  ${clean(a.name || '')}  -  plier au milieu) Tj ET 0 g 0.6 G 0.4 w ${HW} ${PH - 3} m ${HW} ${PH - 11} l S ${HW} 3 m ${HW} 11 l S 0 G`;
+      const foot = `0.4 g BT /F1 6.5 Tf ${ML} 10 Td (NoobHammer40k  -  livret  -  page ${i + 1}/${n}  -  ${clean(a.name || '')}  -  plier au milieu) Tj ET 0 g 0.6 G 0.4 w ${HW} ${PH - 3} m ${HW} ${PH - 11} l S ${HW} 3 m ${HW} 11 l S 0 G`;
       const body = p.join('\n') + '\n' + foot; const cid = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
       pids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cid} 0 R >>`));
     });
