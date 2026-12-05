@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.114 — 2026-12-05
+- Livret PDF : marges extérieures (gauche, droite, haut, bas) portées de 6,3 mm à 10 mm, hors de la zone non imprimable des imprimantes ; pied de page remonté à 6 mm du bord. Les fiches se réduisent légèrement si besoin pour tenir.
+
 ## 1.69.113 — 2026-12-05
 - Creator : plafond par choix pour les options « sans doublons ». Avec plusieurs choix par figurine (ex. Crisis Sunforge, Fireknife, Starscythe : 2 drones parmi 3), un même type est limité au nombre de figurines ; avec un seul choix par figurine, chaque option est limitée à 1 dans l'unité.
 - Données : « sans doublons » ajouté aux Crisis Sunforge/Fireknife/Starscythe, aux missiles autoguidés des Broadsides et au Nemesis Dreadknight (et Grand Maître) ; Strike/Breacher Teams : seul le drone gardien est sans doublon.

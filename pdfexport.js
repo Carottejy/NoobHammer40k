@@ -234,7 +234,7 @@
   function buildBooklet(a, rules, strats, o) {
     o = o || {}; const imgs = o.imgs || {}; const PHS = o.phases || []; const core = o.core || [];
     /* A4 paysage = deux pages A5 côte à côte : rien ne chevauche le pli central (x = PW/2) */
-    const PW = 842, PH = 595, M = 18, G = 5, HW = PW / 2, FM = 14, WH = HW - M - FM;
+    const PW = 842, PH = 595, M = 28, G = 5, HW = PW / 2, FM = 14, WH = HW - M - FM; /* M ≈ 10 mm : hors de la zone non imprimable des imprimantes */
     const units = a.units || [];
     const pts = a.total && a.total.points != null ? a.total.points : units.reduce((t, u) => t + (+u.pts || 0), 0);
     const figs = units.reduce((t, u) => t + (+u.models || 0), 0);
@@ -459,7 +459,7 @@
     const xo = imIds.length ? ` /XObject << ${imIds.map((id, k) => `/Im${k} ${id} 0 R`).join(' ')} >>` : '';
     const pids = [];
     pages.forEach((p, i) => {
-      const foot = `0.4 g BT /F1 6.5 Tf ${M} 10 Td (NoobHammer40k  -  livret  -  page ${i + 1}/${n}  -  ${clean(a.name || '')}  -  plier au milieu) Tj ET 0 g 0.6 G 0.4 w ${HW} ${PH - 3} m ${HW} ${PH - 11} l S ${HW} 3 m ${HW} 11 l S 0 G`;
+      const foot = `0.4 g BT /F1 6.5 Tf ${M} ${M - 10} Td (NoobHammer40k  -  livret  -  page ${i + 1}/${n}  -  ${clean(a.name || '')}  -  plier au milieu) Tj ET 0 g 0.6 G 0.4 w ${HW} ${PH - 3} m ${HW} ${PH - 11} l S ${HW} 3 m ${HW} 11 l S 0 G`;
       const body = p.join('\n') + '\n' + foot; const cid = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
       pids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cid} 0 R >>`));
     });
