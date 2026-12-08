@@ -1289,6 +1289,15 @@
   function viewArmy() {
     const a = army();
     const lib = libArmies();
+    const sendCard = (x) => {
+      let c = `<div class="card" style="margin-bottom:8px"><div class="row sp"><b>📤 Envoyer « ${esc(x.name || 'Armée')} » à…</b><button class="btn small ghost" data-act="armySend" data-val="${x.id}" aria-label="Fermer">✕</button></div>`;
+      if (!frOn()) c += '<p class="muted" style="margin:6px 0 0">Connecte-toi à ton compte (onglet Infos) pour envoyer une liste à un ami.</p>';
+      else if (!FR.loaded) c += '<p class="muted" style="margin:6px 0 0">Chargement de tes amis…</p>';
+      else if (!FR.friends.length) c += '<p class="muted" style="margin:6px 0 0">Tu n\'as pas encore d\'ami. Ajoute-en depuis l\'onglet Infos → Amis.</p>';
+      else c += '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + FR.friends.map((f) => `<button class="btn small" data-act="armySendTo" data-val="${f.uid}">${esc(f.pseudo)}</button>`).join('') + '</div>';
+      if (FR.sendMsg) c += `<p class="${FR.sendErr ? 'err' : 'muted'}" style="margin:6px 0 0">${esc(FR.sendMsg)}</p>`;
+      return c + '</div>';
+    };
     const ib = (act, val, ic, title, cls) => `<button class="btn small ${cls || 'ghost'}" data-act="${act}" data-val="${val}" title="${title}" aria-label="${title}" style="min-height:30px;padding:4px 8px">${ic}</button>`;
     const open0 = S.ui.openArmy; const oa = open0 && lib.find((x) => x.id === open0);
     let sheet = '';
@@ -1301,7 +1310,8 @@
     if (!lib.length) return h + '<div class="card"><p class="muted">Aucune liste pour l\'instant : crée-la avec le Creator ou l\'Assistant, ou importe-la (PDF, texte ALN, BBCode, JSON).</p></div>';
     if (oa) {
       const x = oa;
-      h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '<b>PDF</b>', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
+      h += '<div class="row sp army-actions" style="flex-wrap:nowrap;margin:0 0 8px"><button class="btn small ghost" data-act="armyOpen" data-val="' + x.id + '">← Mes listes</button><span class="row" style="flex-wrap:nowrap;gap:6px">' + ib('armyEdit', x.id, '✏️', 'Modifier') + ib('armyPdf', x.id, '<b>PDF</b>', 'Exporter en PDF') + `<button class="btn small ghost" data-act="armyTts" data-val="${x.id}" title="Exporter pour Tabletop Simulator" aria-label="Exporter pour Tabletop Simulator" style="min-height:30px;padding:4px 8px;font-weight:700">TTS</button>` + ib('armySend', x.id, '📤', 'Envoyer à un ami') + ib('armyDel', x.id, '🗑️', 'Supprimer', 'danger') + '</span></div>';
+      if (S.ui.sendFor === x.id) h += sendCard(x);
       if (isPC()) { const [c1, c2] = armyDetail(x, true); return h + ttsNote(x) + `<div class="c3"><div>${c1}</div><div>${c2}</div><div>${sheet || '<div class="card"><p class="muted" style="margin:0">Clique une unité pour afficher sa fiche.</p></div>'}</div></div>`; }
       return h + ttsNote(x) + armyDetail(x);
     }
@@ -2691,11 +2701,35 @@
       inv.filter((i) => !fresh.includes(i)).forEach((i) => { frReq('/rest/v1/game_invites?id=eq.' + i.id, { method: 'DELETE' }).catch(() => {}); });
       const fn = {}; FR.friends.forEach((f) => { fn[f.uid] = f.pseudo; });
       FR.invites = fresh.map((i) => ({ id: i.id, from: fn[i.from_user] || 'Un ami', code: i.code }));
+      await frRecvLists(uid);
       FR.err = ''; FR.loaded = true;
     } catch (e) { FR.err = e.message; }
     FR.busy = false;
     const sig = JSON.stringify([FR.friends, FR.incoming, FR.invites, FR.err]);
     if (sig !== FR.sig) { FR.sig = sig; if (!silent || !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) render(); }
+  }
+  /* listes envoyées par des amis : ajoutées aux listes de l'utilisateur sous « nom (ami) », puis retirées du serveur */
+  async function frRecvLists(me) {
+    const rows = await frReq('/rest/v1/shared_lists?select=id,from_user,army,created_at&to_user=eq.' + me + '&order=created_at.asc');
+    if (!rows || !rows.length) return;
+    const pseudos = {}; FR.friends.forEach((f) => { pseudos[f.uid] = f.pseudo; });
+    const miss = rows.map((r) => r.from_user).filter((u) => !pseudos[u]);
+    if (miss.length) { (await frReq('/rest/v1/profiles?select=id,pseudo&id=in.(' + Array.from(new Set(miss)).join(',') + ')') || []).forEach((p) => { pseudos[p.id] = p.pseudo; }); }
+    const got = [];
+    rows.forEach((r) => {
+      const d = r.army || {}; const a = d.army;
+      if (a && Array.isArray(a.units)) {
+        const who = pseudos[r.from_user] || 'un ami'; const map = {};
+        delete a.gameOf; delete a.fromId; a.id = uid(); a.name = `${a.name || 'Armée'} (${who})`;
+        a.units.forEach((u) => { const n = uid(); map[u.id] = n; u.id = n; });
+        a.units.forEach((u) => { if (u.attachedTo) u.attachedTo = map[u.attachedTo] || ''; });
+        S.armies.push(a); S.armyRules[a.id] = d.rules || [];
+        (d.strats || []).forEach((x) => S.customStrats.push(Object.assign({}, x, { id: 'c_' + uid(), armyId: a.id })));
+        got.push(`Armée « ${a.name} » reçue de ${who}.`);
+      }
+      frReq('/rest/v1/shared_lists?id=eq.' + r.id, { method: 'DELETE' }).catch(() => {});
+    });
+    if (got.length) { S.ui = Object.assign({}, S.ui, { importMsg: got.join('\n') }); save(); FR.sig = ''; }
   }
   const frDo = async (fn, ok) => { FR.err = ''; FR.msg = ''; while (FR.busy) await new Promise((r) => setTimeout(r, 100)); try { await fn(); FR.msg = ok || ''; } catch (e) { FR.err = e.message; } FR.sig = ''; await frLoad(); render(); };
   function frInvitesHtml() {
@@ -3689,6 +3723,18 @@
         const d = JSON.parse(document.getElementById('jsonBox').value); const a = d.army; if (!a || !Array.isArray(a.units)) throw new Error('format');
         a.id = uid(); a.units.forEach((u) => { u.id = uid(); }); S.armies.push(a); S.armyId = a.id; S.armyRules[a.id] = d.rules || [];
       } catch (e) { alert('JSON invalide.'); }
+    },
+    armySend(id) { S.ui.sendFor = S.ui.sendFor === id ? null : id; FR.sendMsg = ''; FR.sendErr = false; if (S.ui.sendFor && frOn() && !FR.loaded) frLoad(true); },
+    async armySendTo(to) {
+      const a = S.armies.find((x) => x.id === S.ui.sendFor); const f = FR.friends.find((x) => x.uid === to); if (!a || !f || FR.sending) return;
+      FR.sending = true; FR.sendMsg = 'Envoi…'; FR.sendErr = false; render();
+      try {
+        const c = JSON.parse(JSON.stringify(a)); delete c.gameOf; delete c.fromId;
+        const army = { army: c, rules: S.armyRules[a.id] || [], strats: S.customStrats.filter((x) => x.armyId === a.id).map((x) => { const y = Object.assign({}, x); delete y.id; delete y.armyId; return y; }) };
+        await frReq('/rest/v1/shared_lists', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ from_user: syCfg().s.uid, to_user: to, army }) });
+        FR.sendMsg = `Liste envoyée à ${f.pseudo}. Elle apparaîtra dans ses listes dès qu'il ouvrira l'appli.`;
+      } catch (e) { FR.sendErr = true; FR.sendMsg = 'Envoi impossible : ' + e.message; }
+      FR.sending = false; render();
     },
     fbKind(v) { FB.kind = v === 'idee' ? 'idee' : 'bug'; FB.ok = ''; FB.err = ''; },
     async armyTts(id) {

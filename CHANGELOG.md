@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.116 — 2026-12-08
+- Listes : bouton 📤 « Envoyer à un ami » à côté de PDF/TTS. Au clic, choix de l'ami (amis acceptés). La liste (unités, règles, stratagèmes perso, état du Creator) est déposée sur le serveur puis ajoutée aux listes du destinataire sous « nom d'origine (pseudo de l'expéditeur) » dès qu'il ouvre l'appli ; elle est ensuite effacée du serveur.
+- Supabase : nouvelle table shared_lists (envoi réservé aux amis acceptés, lecture/suppression par l'expéditeur ou le destinataire).
+
 ## 1.69.115 — 2026-12-05
 - Livret PDF : marge de gauche 8 mm ; haut, bas et droite revenus à 6,3 mm (remplace les 10 mm de la 1.69.114). La moitié droite est calée sur la marge de droite.
 

@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.115';
+var APP_VERSION = '1.69.116';
 var APP_RELEASES = [
+  { v:'1.69.116', date:'2026-12-08', notes:['Listes : bouton 📤 « Envoyer à un ami » — choix de l’ami parmi tes amis ; la liste arrive dans ses listes sous « nom de la liste (ton pseudo) »'] },
   { v:'1.69.115', date:'2026-12-05', notes:['Livret PDF : marge de gauche 8 mm ; haut, bas et droite revenus à 6,3 mm'] },
   { v:'1.69.114', date:'2026-12-05', notes:['Livret PDF : marges extérieures portées à 10 mm (au lieu de 6,3 mm) pour que rien ne soit coupé à l’impression'] },
   { v:'1.69.113', date:'2026-12-05', notes:['Creator : options « sans doublons » respectées — ex. Crisis Sunforge/Fireknife/Starscythe : 2 drones différents par figurine (3 figurines → au plus 3 d’un même type, 6 au total)','Drone gardien des Strike/Breacher Teams limité à 1 ; missiles autoguidés des Broadsides et armes du Nemesis Dreadknight sans doublons'] },
