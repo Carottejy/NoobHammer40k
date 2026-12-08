@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.117 — 2026-12-08
+- Export TTS : « profil sans nom » corrigé. 19 fiches récentes (La Lance Jumelle, Primat Tyranide avec Fouet Lacérant, La Terreur Rouge, Yaegirs, Chaudronniers Cognats de Fer, Sanctificateurs, Pillards Red Corsairs, Kravek Morne, Marchands de Sang…) ont un profil sans nom dans Wahapedia : le nom de l'unité est utilisé. Test ajouté.
+
 ## 1.69.116 — 2026-12-08
 - Listes : bouton 📤 « Envoyer à un ami » à côté de PDF/TTS. Au clic, choix de l'ami (amis acceptés). La liste (unités, règles, stratagèmes perso, état du Creator) est déposée sur le serveur puis ajoutée aux listes du destinataire sous « nom d'origine (pseudo de l'expéditeur) » dès qu'il ouvre l'appli ; elle est ensuite effacée du serveur.
 - Supabase : nouvelle table shared_lists (envoi réservé aux amis acceptés, lecture/suppression par l'expéditeur ou le destinataire).

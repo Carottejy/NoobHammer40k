@@ -104,3 +104,9 @@ test('nom de fichier : caractères interdits Windows retirés', () => {
   assert.equal(T.savedObject(d, JSON.stringify(d)).fileName, 'Liste NoobHammer - ABCDEFGHIJ.json');
   const o = JSON.parse(T.savedObject(d, JSON.stringify(d)).content).ObjectStates[0]; assert.equal(o.Nickname, 'Liste NoobHammer - A\\B/C:D*E?F"G<H>I|J');
 });
+test('profil sans nom dans la fiche (La Lance Jumelle) : nom de l\'unité utilisé', async () => {
+  const f = await W.faction('TAU'); const d = f.units.find((x) => x.id === '000004203'); let n = 0; const u = W.toApp(d, () => 'z' + (++n)); u.models = '1'; u.pts = d.pc.t[0][1][0][1];
+  const A = { id: 'tl', name: 'Lance', faction: f.name, detachments: [], total: { points: u.pts, models: 1, units: 1 }, units: [u], build: { fac: 'TAU', ch: '', limit: 2000, dets: [], units: [{ k: 'k1', id: d.id, models: 1, pts: u.pts, wg: {}, woff: [], aoff: [], sel: {} }] } };
+  const R = T.build(await T.prepare(A, W, { lang: 'fr' })); const D = R.data || R;
+  assert.equal(D.units[0].profiles[0].name, 'The Twin Lance'); assert.deepEqual(T.validate(D), []);
+});

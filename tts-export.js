@@ -61,7 +61,8 @@
   /* ---- profils ---- */
   function profilesOf(U) {
     const d = U.en, a = U.app || {};
-    if (d && (d.models || []).length) return d.models.map((m) => ({ name: name(m.name), M: inch(m.M), T: stat(m.T), SV: sv(m.Sv), W: stat(m.W), LD: stat(m.Ld), OC: stat(m.OC), invulnerableSave: inv(m.inv) }));
+    /* certaines fiches récentes ont un profil sans nom (ex. La Lance Jumelle) : on prend le nom de l'unité */
+    if (d && (d.models || []).length) return d.models.map((m) => ({ name: name(m.name) || name(d.name) || stripN(a.name), M: inch(m.M), T: stat(m.T), SV: sv(m.Sv), W: stat(m.W), LD: stat(m.Ld), OC: stat(m.OC), invulnerableSave: inv(m.inv) }));
     const ps = (a.profiles || []).length ? a.profiles : [{ name: stripN(a.name), M: a.M, T: a.T, W: a.W, Ld: a.Ld, OC: a.OC, sv: a.sv, inv: a.inv }];
     return ps.map((m) => ({ name: name(m.name || stripN(a.name)), M: inch(m.M), T: stat(m.T), SV: sv(m.sv || m.Sv), W: stat(m.W), LD: stat(m.Ld), OC: stat(m.OC), invulnerableSave: inv(m.inv) }));
   }
