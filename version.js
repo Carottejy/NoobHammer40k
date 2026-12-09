@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.117';
+var APP_VERSION = '1.69.118';
 var APP_RELEASES = [
+  { v:'1.69.118', date:'2026-12-09', notes:['Points : Inventaire du Munitorum v1.7 — 326 unités mises à jour dans 23 factions (unités et options d’équipement)','Nouvelle unité : Légionnaires Damnés (Agents de l’Imperium), 165 / 180 pts les 10 figurines'] },
   { v:'1.69.117', date:'2026-12-08', notes:['Export TTS : les fiches dont le profil n’a pas de nom (ex. La Lance Jumelle, La Terreur Rouge, Kravek Morne…) prennent le nom de l’unité au lieu de bloquer l’export'] },
   { v:'1.69.116', date:'2026-12-08', notes:['Listes : bouton 📤 « Envoyer à un ami » — choix de l’ami parmi tes amis ; la liste arrive dans ses listes sous « nom de la liste (ton pseudo) »'] },
   { v:'1.69.115', date:'2026-12-05', notes:['Livret PDF : marge de gauche 8 mm ; haut, bas et droite revenus à 6,3 mm'] },

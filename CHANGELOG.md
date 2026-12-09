@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.69.118 — 2026-12-09
+- Points mis à jour selon l'Inventaire du Munitorum v1.7 (nouvelle adresse 40k-rules.warhammer-community.com) : 326 unités dans 23 factions, paliers par nombre d'unités compris.
+- Options d'équipement payantes alignées : ajout des surcoûts poing tronçonneur / canon à plasma (Terminators), arquebuse laser (Eliminators), batteries Bellicatus et Skytalon (Impulsor), destructeur laser lourd (Repulsor Executioner), canon à venin lourd (Tyran des Ruches, Carnifex) ; suppression du surcoût multi-fuseur des Gladiator, Repulsor et Impulsor ; bouclier Praesidium du Capitaine-Rempart à 35.
+- Nouvelle unité : Légionnaires Damnés (Agents de l'Imperium, fiche Wahapedia), 10 figurines à 165 pts (1re unité) puis 180.
+
 ## 1.69.117 — 2026-12-08
 - Export TTS : « profil sans nom » corrigé. 19 fiches récentes (La Lance Jumelle, Primat Tyranide avec Fouet Lacérant, La Terreur Rouge, Yaegirs, Chaudronniers Cognats de Fer, Sanctificateurs, Pillards Red Corsairs, Kravek Morne, Marchands de Sang…) ont un profil sans nom dans Wahapedia : le nom de l'unité est utilisé. Test ajouté.
 
