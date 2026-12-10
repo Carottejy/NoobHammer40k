@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.127 — 2026-12-10
+- Optimisations : profil de l’arme ajouté quand l’optimisation donne une arme — Glaive de l’Imperium, Voleuse de Secrets, Tromblon Ratich’, Krunch !, Kass’ Tête (en français et en anglais).
+
 ## 1.69.126 — 2026-12-10
 - Détachements : 8 coûts en PDD corrigés (Munitorum v1.7) — Phalange Rubricae et Servitude du Malewarp 2, Compagnons Questoris 2, Pillards Renégats, Créations de Bile et Maraudeurs de Huron 2, Pari de la Faucheuse 2, Essaim Inépuisable 1.
 - Optimisation : Le Bâton Abominus 15 pts.

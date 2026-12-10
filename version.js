@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.126';
+var APP_VERSION = '1.69.127';
 var APP_RELEASES = [
+  { v:'1.69.127', date:'2026-12-10', notes:['Optimisations : profil de l’arme ajouté quand l’optimisation donne une arme — Glaive de l’Imperium, Voleuse de Secrets, Tromblon Ratich’, Krunch !, Kass’ Tête (en français et en anglais)'] },
   { v:'1.69.126', date:'2026-12-10', notes:['Détachements : 8 coûts en PDD corrigés (Munitorum v1.7) — Phalange Rubricae et Servitude du Malewarp 2, Compagnons Questoris 2, Pillards Renégats, Créations de Bile et Maraudeurs de Huron 2, Pari de la Faucheuse 2, Essaim Inépuisable 1','Optimisation : Le Bâton Abominus 15 pts'] },
   { v:'1.69.125', date:'2026-12-10', notes:['Points : Inventaire du Munitorum v1.7 — 26 coûts d’optimisations corrigés dans 11 factions (ex. Glaive de l’Imperium 30 pts, Assaut Furieux 15 pts, Nécromécanicien 40 pts)','Détachements : coût en Points de Détachement corrigé — Incursion Démoniaque 3 PDD ; Custodes : Veille de Dames du Néant, Champions Auriques et Lions de l’Empereur 1 PDD'] },
   { v:'1.69.124', date:'2026-12-10', notes:['Import de liste : les points viennent toujours de l’appli (Munitorum), plus jamais du texte importé — ex. Escouade d’Assaut Terminator 5 figurines avec boucliers tempête = 220 pts'] },
