@@ -1068,7 +1068,8 @@
       const full = Wahap.norm(String(d).replace(/\s*\(\d+\s*pts?\)\s*$/i, '')); const mine = strats.filter((s) => s.detachment && [k, full].includes(Wahap.norm(Wahap.T(s.detachment)))); mine.forEach((s) => used.add(s.id));
       const pms = fd ? [...new Set(BD.MATRIX[fd])].map((id) => (BD.PM[id] || {}).n).filter(Boolean).sort() : [];
       const fdHtml = fd ? `<div class="bwr"><b>Mission : ${esc(BD.FD[fd].n)}</b> <span class="muted">(${esc(BD.FD[fd].e)})</span><div class="muted">${esc(BD.FD[fd].d)}</div>${pms.length ? `<div class="muted" style="margin-top:4px"><b>Missions primaires possibles :</b> ${esc(pms.join(' · '))}</div>` : ''}</div>` : '<div class="muted">Mission : non reconnue pour ce détachement.</div>';
-      return `<details class="note"><summary><b>${esc(nm)}</b>${fd ? ' · ' + esc(BD.FD[fd].n) : ''}${mine.length ? ' · ' + mine.length + ' strat.' : ''}</summary>${fdHtml}${mine.length ? '<h3>Stratagèmes</h3>' + mine.map(sline).join('') : '<p class="muted">Aucun stratagème enregistré pour ce détachement.</p>'}</details>`;
+      const dd = detEnOf(a, nm);
+      return `<details class="note"><summary><b>${esc(dd ? T0(dd.name) : nm)}</b>${dd && dd.e && Wahap.norm(dd.e) !== Wahap.norm(T0(dd.name)) ? ` <span class="muted">(${esc(dd.e)})</span>` : ''}${fd ? ' · ' + esc(BD.FD[fd].n) : ''}${mine.length ? ' · ' + mine.length + ' strat.' : ''}</summary>${fdHtml}${mine.length ? '<h3>Stratagèmes</h3>' + mine.map(sline).join('') : '<p class="muted">Aucun stratagème enregistré pour ce détachement.</p>'}</details>`;
     }).join('');
     const rest = strats.filter((s) => !used.has(s.id));
     return out + (rest.length ? `<details class="note"><summary><b>Autres stratagèmes</b> · ${rest.length}</summary>${rest.map(sline).join('')}</details>` : '');
@@ -1763,7 +1764,11 @@
   const canEnh = (d) => !kwOf(d).includes('heros epique');
   const enhType = (en, d) => { const t = T0(en.text || ''); const ch = kwOf(d).includes('personnage'); if (/^\s*Figurines?\b/i.test(t)) return ch; if (/^\s*Unit[ée]s?\b/i.test(t)) return !ch; return true; };
   const enhOk = (en, d) => enhType(en, d) && Kw.ok(T0(en.text), Object.assign({}, d, { chapter: B.ch && B.ch !== 'codex' ? B.ch : '' }), 'enh');
-  const bEnhs = (f) => { const o = []; f.detachments.filter((d) => B.dets.includes(d.id)).forEach((d) => (d.enh || []).forEach((e) => o.push({ key: d.id + '|' + T0(e.name), name: T0(e.name), en: e.e || (e.name && e.name.en) || '', cost: +e.cost || 0, text: e.text, det: T0(d.name) }))); return abc(o, (x) => x.name); };
+  const bEnhs = (f) => { const o = [], alias = {}; f.detachments.filter((d) => B.dets.includes(d.id)).forEach((d) => (d.enh || []).forEach((e) => { const key = d.id + '|' + T0(e.name); (e.old || []).forEach((n) => { alias[d.id + '|' + n] = key; }); o.push({ key, name: T0(e.name), en: e.e || (e.name && e.name.en) || '', cost: +e.cost || 0, text: e.text, det: T0(d.name) }); }));
+    /* noms officiels : une amélioration renommée garde ses anciens noms (e.old) pour les listes déjà enregistrées */
+    B.units.forEach((u) => { if (u.enh && alias[u.enh]) u.enh = alias[u.enh]; }); return abc(o, (x) => x.name); };
+  const detAll = (d) => [T0(d.name)].concat(d.old || []);
+  const detEnOf = (a, nm) => { const k = Wahap.norm(Wahap.T(nm)); for (const id of detEditFac(a)) { const f = Wahap.cached(id); const d = f && (f.detachments || []).find((x) => detAll(x).some((n) => Wahap.norm(Wahap.T(n)) === k)); if (d) return d; } return null; };
   const T0 = (x) => Wahap.T(x);
   const bSizes = (d, ord) => { const t = d.pc && d.pc.t.slice().sort((a, b) => a[0] - b[0]).find((x) => ord <= x[0]); return t ? t[1] : []; };
   const bOrd = (e) => B.units.filter((x) => x.id === e.id).indexOf(e) + 1;
@@ -1879,11 +1884,11 @@
     const ids = detEditFac(a); const fs = ids.map((id) => Wahap.cached(id));
     if (fs.some((f) => !f)) { ids.forEach((id) => { if (!Wahap.cached(id)) Wahap.faction(id).then(render).catch(() => {}); }); return '<div class="card"><p class="muted">Chargement des détachements…</p></div>'; }
     const dets = fs.reduce((t, f) => t.concat(f.detachments || []), []); const cur = (a.detachments || []).map((x) => Wahap.norm(Wahap.T(detStrip(x))));
-    const known = new Set(dets.map((d) => Wahap.norm(Wahap.T(d.name))));
+    const known = new Set(dets.flatMap((d) => detAll(d).map((n) => Wahap.norm(Wahap.T(n)))));
     let h = '<div class="card"><h2>Détachements</h2>';
     const extra = (a.detachments || []).map((x, i) => ({ x, i })).filter((o) => !known.has(Wahap.norm(Wahap.T(detStrip(o.x)))));
     if (extra.length) h += '<div class="row" style="margin-bottom:6px">' + extra.map((o) => `<button class="btn small" data-act="aDetDel" data-val="${o.i}">${esc(o.x)} ✕</button>`).join('') + '</div>';
-    h += '<div class="row" style="flex-wrap:wrap;gap:6px">' + dets.map((d) => { const on = cur.includes(Wahap.norm(Wahap.T(d.name))); return `<button class="btn small ${on ? '' : 'ghost'}" data-act="aDetToggle" data-val="${esc(d.id)}">${on ? '✓ ' : ''}${esc(Wahap.T(d.name))}${d.dp ? ' (' + d.dp + ')' : ''}</button>`; }).join('') + '</div></div>';
+    h += '<div class="row" style="flex-wrap:wrap;gap:6px">' + dets.map((d) => { const on = detAll(d).some((n) => cur.includes(Wahap.norm(Wahap.T(n)))); return `<button class="btn small ${on ? '' : 'ghost'}" data-act="aDetToggle" data-val="${esc(d.id)}">${on ? '✓ ' : ''}${esc(Wahap.T(d.name))}${d.dp ? ' (' + d.dp + ')' : ''}</button>`; }).join('') + '</div></div>';
     return h;
   }
   function viewBuild() {
@@ -1933,7 +1938,7 @@
     const f = bfac();
     if (!f) { if (B.facErr === B.fac) return h + `<div class="card"><div class="warn">Faction introuvable (fichier data/wahapedia/${esc(B.fac)}.js manquant ?).${B.facMsg ? '<br><small>' + esc(B.facMsg) + '</small>' : ''}</div><button class="btn small" data-act="bRetry">Réessayer</button></div>`; if (!B.facLoad) { B.facLoad = true; Wahap.faction(B.fac).then(() => { B.facLoad = false; B.facMsg = ''; if (!Wahap.cached(B.fac)) B.facErr = B.fac; try { render(); } catch (er) { B.facMsg = 'Erreur d\'affichage : ' + (er && er.message || er); try { console.error(er); } catch (x) { /* */ } B.facErr = B.fac; render(); } }).catch((er) => { try { console.error(er); } catch (x) { /* */ } B.facLoad = false; B.facMsg = 'Chargement : ' + (er && er.message || er); B.facErr = B.fac; render(); }); } return h + '<div class="card"><p class="muted">Chargement de la faction…</p></div>'; }
     const dp = f.detachments.filter((d) => B.dets.includes(d.id)).reduce((s, d) => s + (+d.dp || 0), 0);
-    h += `<div class="card">${fh('det', 'Détachements' + (B.dets.length ? ' · ' + dp + ' pt(s)' : ''))}<div ${B.fold.det ? 'hidden' : ''}><div class="detlist" style="margin-top:8px">${f.detachments.filter((d) => chOkDet(d) || B.dets.includes(d.id)).map((d) => { const on = B.dets.includes(d.id), op = B.fold['x' + d.id] === true; return `<div class="detrow ${on ? 'on' : ''}"><button class="detsel" data-act="bDet" data-val="${d.id}" aria-pressed="${on}"><span class="detck">${on ? '✔' : ''}</span><span class="detnm">${esc(T0(d.name))}</span><span class="muted">${+d.dp ? esc(d.dp) + ' pt' + (+d.dp > 1 ? 's' : '') : 'abordage'}</span></button><button class="btn small ghost detinfo" data-act="bFold" data-val="x${d.id}" aria-label="Détail du détachement" title="Détail">${op ? '✖️' : '📖'}</button></div>${op ? `<div class="note">${detMissionHtml(d.name)}${(d.abilities || []).map((a) => `<div style="margin-top:6px"><b>${wt(a.name)}</b><div>${wt(a.text)}</div></div>`).join('') || '<div class="muted">Aucune règle de détachement.</div>'}</div>` : ''}`; }).join('')}</div>${chList() && B.ch ? `<p class="muted">${f.detachments.filter((d) => !chOkDet(d)).length} détachement(s) masqué(s) pour : ${esc(chLabel())}.</p>` : ''}
+    h += `<div class="card">${fh('det', 'Détachements' + (B.dets.length ? ' · ' + dp + ' pt(s)' : ''))}<div ${B.fold.det ? 'hidden' : ''}><div class="detlist" style="margin-top:8px">${f.detachments.filter((d) => chOkDet(d) || B.dets.includes(d.id)).map((d) => { const on = B.dets.includes(d.id), op = B.fold['x' + d.id] === true; return `<div class="detrow ${on ? 'on' : ''}"><button class="detsel" data-act="bDet" data-val="${d.id}" aria-pressed="${on}"><span class="detck">${on ? '✔' : ''}</span><span class="detnm">${esc(T0(d.name))}${d.e && Wahap.norm(d.e) !== Wahap.norm(T0(d.name)) ? ` <span class="muted">(${esc(d.e)})</span>` : ''}</span><span class="muted">${+d.dp ? esc(d.dp) + ' pt' + (+d.dp > 1 ? 's' : '') : 'abordage'}</span></button><button class="btn small ghost detinfo" data-act="bFold" data-val="x${d.id}" aria-label="Détail du détachement" title="Détail">${op ? '✖️' : '📖'}</button></div>${op ? `<div class="note">${detMissionHtml(d.name)}${(d.abilities || []).map((a) => `<div style="margin-top:6px"><b>${wt(a.name)}</b><div>${wt(a.text)}</div></div>`).join('') || '<div class="muted">Aucune règle de détachement.</div>'}</div>` : ''}`; }).join('')}</div>${chList() && B.ch ? `<p class="muted">${f.detachments.filter((d) => !chOkDet(d)).length} détachement(s) masqué(s) pour : ${esc(chLabel())}.</p>` : ''}
       </div></div>`;
     const pts = B.units.reduce((s, e) => s + bCost(f, e), 0), over = B.limit && pts > B.limit;
     if (B.warlord && !B.units.some((x) => x.k === B.warlord)) B.warlord = '';
@@ -3653,7 +3658,7 @@
         const fac = facs[0]; await Wahap.faction(fac); const f = Wahap.cached(fac); if (!f || a.units.some((u) => !bdef1(f, u.wahapId))) return fail();
         const b = Object.assign(bdef(), { fac, name: a.name || '' });
         if (CHAPTERS[fac] && a.chapter) { const c = CHAPTERS[fac].find((x) => x[0] === a.chapter || nz(x[1]) === nz(a.chapter)); if (c) b.ch = c[0]; }
-        b.dets = (a.detachments || []).map((en) => { const n = String(en).replace(/\s*\(\s*\d+\s*pts?\s*\)\s*$/i, ''); const d = f.detachments.find((x) => nz(T0(x.name)) === nz(n) || nz(x.e) === nz(n)); return d && d.id; }).filter(Boolean);
+        b.dets = (a.detachments || []).map((en) => { const n = String(en).replace(/\s*\(\s*\d+\s*pts?\s*\)\s*$/i, ''); const d = f.detachments.find((x) => detAll(x).some((y) => nz(y) === nz(n)) || nz(x.e) === nz(n)); return d && d.id; }).filter(Boolean);
         const tot = (a.total && +a.total.points) || a.units.reduce((t, u) => t + (+u.pts || 0), 0);
         const fm = FORMATS.find((x) => +x[0] > 0 && +x[0] >= tot) || FORMATS[FORMATS.length - 1]; b.fmt = fm[0]; b.limit = +fm[0] || tot;
         const idmap = {};
