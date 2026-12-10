@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.121';
+var APP_VERSION = '1.69.122';
 var APP_RELEASES = [
+  { v:'1.69.122', date:'2026-12-10', notes:['Listes : détachements toujours affichés « nom du détachement (mission) », dans la langue choisie','Les détachements renommés retrouvent leur mission (listes, Creator, batailles)'] },
   { v:'1.69.121', date:'2026-12-10', notes:['Bouton FR/EN : listes, fiches, batailles et Creator passent aussi en anglais (noms d’unités, armes, aptitudes, mots-clés, détachements, améliorations, règles de détachement)','Stratagèmes de base et phases en anglais ; drapeaux de langue sur les pages Listes et Batailles ; principaux libellés traduits'] },
   { v:'1.69.120', date:'2026-12-10', notes:['Listes enregistrées : noms des unités, détachements et améliorations mis aux noms officiels automatiquement (les noms personnalisés sont conservés)'] },
   { v:'1.69.119', date:'2026-12-10', notes:['Noms français officiels (site Warhammer 40,000 FR/EN) : 407 unités, 138 détachements et 440 améliorations renommés','Détachements : nom anglais affiché à côté du nom français (Creator et page de liste)','Les listes existantes gardent leurs améliorations malgré les changements de nom'] },

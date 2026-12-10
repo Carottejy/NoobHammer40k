@@ -1099,19 +1099,20 @@
   function detMissionHtml(name) {
     const nm = bwDet(Wahap.T ? Wahap.T(name) : name); const fd = BD.NAMEFD[Wahap.norm(nm)] || '';
     if (!fd) return '';
-    const pms = [...new Set(BD.MATRIX[fd])].map((id) => (BD.PM[id] || {}).n).filter(Boolean).sort();
-    return `<div class="bwr" style="margin-top:6px"><b>Mission associée : ${esc(BD.FD[fd].n)}</b> <span class="muted">(${esc(BD.FD[fd].e)})</span><div class="muted">${esc(BD.FD[fd].d)}</div>${pms.length ? `<div class="muted" style="margin-top:4px"><b>Missions primaires possibles :</b> ${esc(pms.join(' · '))}</div>` : ''}</div>`;
+    const pms = [...new Set(BD.MATRIX[fd])].map((id) => { const p = BD.PM[id] || {}; return L(p.n, p.e || p.n); }).filter(Boolean).sort();
+    return `<div class="bwr" style="margin-top:6px"><b>${L('Mission associée', 'Mission')} : ${esc(L(BD.FD[fd].n, BD.FD[fd].e))}</b>${Wahap.lang === 'en' ? '' : `<div class="muted">${esc(BD.FD[fd].d)}</div>`}${pms.length ? `<div class="muted" style="margin-top:4px"><b>${L('Missions primaires possibles', 'Possible primary missions')} :</b> ${esc(pms.join(' · '))}</div>` : ''}</div>`;
   }
   function detRecap(a) {
     const strats = S.customStrats.filter((s) => s.armyId === a.id); const used = new Set();
     const sline = (s) => `<details class="note"><summary><b>${esc(s.name)}</b> · ${s.cp} PC · ${esc((s.phases || []).map((x) => phaseLabel(x)).join(' / '))}</summary>${s.when ? `<div class="muted"><b>${L('Quand', 'When')} :</b> ${esc(s.when)}</div>` : ''}${s.target ? `<div class="muted"><b>${L('Cible', 'Target')} :</b> ${esc(s.target)}</div>` : ''}<div>${esc(s.effect || s.text || '—')}</div></details>`;
     const out = (a.detachments || []).map((d) => {
-      const nm = bwDet(d); const k = Wahap.norm(nm); const fd = BD.NAMEFD[k] || '';
+      const nm = bwDet(d); const k = Wahap.norm(nm); const dd = detEnOf(a, nm);
+      /* mission : on essaie le nom enregistré, puis les noms actuels, anciens et anglais du détachement */
+      const fd = [nm].concat(dd ? detAll(dd).concat(dd.e ? [dd.e] : []) : []).map((n) => BD.NAMEFD[Wahap.norm(Wahap.T(n))]).find(Boolean) || '';
       const full = Wahap.norm(String(d).replace(/\s*\(\d+\s*pts?\)\s*$/i, '')); const mine = strats.filter((s) => s.detachment && [k, full].includes(Wahap.norm(Wahap.T(s.detachment)))); mine.forEach((s) => used.add(s.id));
-      const pms = fd ? [...new Set(BD.MATRIX[fd])].map((id) => (BD.PM[id] || {}).n).filter(Boolean).sort() : [];
-      const fdHtml = fd ? `<div class="bwr"><b>Mission : ${esc(BD.FD[fd].n)}</b> <span class="muted">(${esc(BD.FD[fd].e)})</span><div class="muted">${esc(BD.FD[fd].d)}</div>${pms.length ? `<div class="muted" style="margin-top:4px"><b>Missions primaires possibles :</b> ${esc(pms.join(' · '))}</div>` : ''}</div>` : '<div class="muted">Mission : non reconnue pour ce détachement.</div>';
-      const dd = detEnOf(a, nm);
-      return `<details class="note"><summary><b>${esc(dd ? T0(dd.name) : nm)}</b>${dd && dd.e && Wahap.norm(dd.e) !== Wahap.norm(T0(dd.name)) ? ` <span class="muted">(${esc(dd.e)})</span>` : ''}${fd ? ' · ' + esc(BD.FD[fd].n) : ''}${mine.length ? ' · ' + mine.length + ' strat.' : ''}</summary>${fdHtml}${mine.length ? '<h3>Stratagèmes</h3>' + mine.map(sline).join('') : '<p class="muted">Aucun stratagème enregistré pour ce détachement.</p>'}</details>`;
+      const pms = fd ? [...new Set(BD.MATRIX[fd])].map((id) => { const p = BD.PM[id] || {}; return L(p.n, p.e || p.n); }).filter(Boolean).sort() : [];
+      const fdHtml = fd ? `<div class="bwr"><b>Mission : ${esc(L(BD.FD[fd].n, BD.FD[fd].e))}</b>${Wahap.lang === 'en' ? '' : `<div class="muted">${esc(BD.FD[fd].d)}</div>`}${pms.length ? `<div class="muted" style="margin-top:4px"><b>${L('Missions primaires possibles', 'Possible primary missions')} :</b> ${esc(pms.join(' · '))}</div>` : ''}</div>` : `<div class="muted">${L('Mission : non reconnue pour ce détachement.', 'Mission: not recognised for this detachment.')}</div>`;
+      return `<details class="note"><summary><b>${esc(dd ? L(T0(dd.name), dd.e || T0(dd.name)) : nm)}</b>${fd ? ' (' + esc(L(BD.FD[fd].n, BD.FD[fd].e)) + ')' : ''}${mine.length ? ' · ' + mine.length + ' strat.' : ''}</summary>${fdHtml}${mine.length ? '<h3>' + L('Stratagèmes', 'Stratagems') + '</h3>' + mine.map(sline).join('') : '<p class="muted">' + L('Aucun stratagème enregistré pour ce détachement.', 'No stratagem saved for this detachment.') + '</p>'}</details>`;
     }).join('');
     const rest = strats.filter((s) => !used.has(s.id));
     return out + (rest.length ? `<details class="note"><summary><b>Autres stratagèmes</b> · ${rest.length}</summary>${rest.map(sline).join('')}</details>` : '');
@@ -1814,7 +1815,7 @@
     /* noms officiels : une amélioration renommée garde ses anciens noms (e.old) pour les listes déjà enregistrées */
     B.units.forEach((u) => { if (u.enh && alias[u.enh]) u.enh = alias[u.enh]; }); return abc(o, (x) => x.name); };
   const detAll = (d) => [T0(d.name)].concat(d.old || []);
-  const detEnOf = (a, nm) => { const k = Wahap.norm(Wahap.T(nm)); for (const id of detEditFac(a)) { const f = Wahap.cached(id); const d = f && (f.detachments || []).find((x) => detAll(x).some((n) => Wahap.norm(Wahap.T(n)) === k)); if (d) return d; } return null; };
+  const detEnOf = (a, nm) => { const k = Wahap.norm(Wahap.T(nm)); for (const id of detEditFac(a)) { const f = Wahap.cached(id); const d = f && (f.detachments || []).find((x) => detAll(x).concat(x.e ? [x.e] : []).some((n) => Wahap.norm(Wahap.T(n)) === k)); if (d) return d; } return null; };
   const T0 = (x) => Wahap.T(x);
   const bSizes = (d, ord) => { const t = d.pc && d.pc.t.slice().sort((a, b) => a[0] - b[0]).find((x) => ord <= x[0]); return t ? t[1] : []; };
   const bOrd = (e) => B.units.filter((x) => x.id === e.id).indexOf(e) + 1;
@@ -4011,7 +4012,9 @@
   }
   render();
   if (!window.UNIT_IMG) window.__imgReady = () => { window.__imgReady = null; render(); };
-  Wahap.ready().then(renameLists).catch(() => {});
+  /* détachements renommés : leur nouveau nom français retrouve la même mission */
+  const fdAlias = () => { const ix = Wahap.index(); Object.entries((ix && ix.dren) || {}).forEach(([o, n]) => { const k = BD.NAMEFD[Wahap.norm(o)]; if (k && !BD.NAMEFD[Wahap.norm(n)]) BD.NAMEFD[Wahap.norm(n)] = k; }); };
+  Wahap.ready().then(() => { fdAlias(); renameLists(); render(); }).catch(() => {});
   setTimeout(async () => { try { await syncRun(false); } catch (e) { /* hors ligne */ } Wahap.ready().then(renameLists).catch(() => {}); }, 800);
   setTimeout(() => frLoad(true), 1500);
   setInterval(() => { if (document.visibilityState === 'visible') frLoad(true); }, 20000);

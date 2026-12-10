@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.122 — 2026-12-10
+- Récapitulatif des détachements : format « nom (mission) » en français comme en anglais ; nom anglais entre parenthèses retiré ; mission, missions primaires et libellés traduits en anglais.
+- Missions : les nouveaux noms officiels des détachements sont reliés à leur disposition de force (correction : mission absente en français après le renommage).
+
 ## 1.69.121 — 2026-12-10
 - Langue : en anglais, les listes enregistrées, l'armée adverse et les batailles sont affichées à partir d'une copie traduite à la volée (noms d'unités hors noms personnalisés, armes et leurs mots-clés, aptitudes, améliorations, mots-clés, équipement, détachements, règles de détachement). Les données enregistrées restent en français.
 - Creator : noms d'unités, d'armes, options d'armement, améliorations et détachements dans la langue choisie (calculs inchangés).
