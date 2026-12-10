@@ -159,13 +159,24 @@
   function frF(fac) { const f = Wahap.cached(fac); if (!f && !facWait[fac]) { facWait[fac] = 1; Wahap.faction(fac).then(() => { delete facWait[fac]; render(); }).catch(() => { delete facWait[fac]; }); } return f; }
   function idFac(id) { const ix = Wahap.index(); if (!ix) return null; if (!idFacM || idFacM.ix !== ix) { idFacM = new Map(ix.units.map((x) => [x.id, x])); idFacM.ix = ix; } return idFacM.get(id) || null; }
   function enhEn(f, g, nm) { for (let i = 0; i < (f.detachments || []).length; i++) { const d = f.detachments[i]; const j = (d.enh || []).findIndex((e) => T0(e.name) === nm || (e.old || []).includes(nm)); if (j >= 0) { const de = (g.detachments || []).find((x) => x.id === d.id); const ee = de && de.enh[j]; return ee ? { name: T0(ee.name), text: T0(ee.text) } : null; } } return null; }
+  /* optimisations qui donnent une arme : profil ajouté aux armes de l'unité (marqué enhW) */
+  function enhWpn(u) {
+    const ix = Wahap.index(); const map = (ix && ix.ewp) || {}; if (!u) return false;
+    const w = u.enhancement && map[String(u.enhancement).replace(/[’]/g, "'").trim()];
+    const old = (u.weapons || []).filter((x) => x.enhW);
+    if (w && old.length === 1 && old[0].name === w.name) return false;
+    if (!w && !old.length) return false;
+    u.weapons = (u.weapons || []).filter((x) => !x.enhW);
+    if (w) u.weapons.push({ name: w.name, range: w.range, A: w.A, skill: w.skill, S: w.S, AP: w.AP, D: w.D, abilities: w.abilities, type: w.type, e: w.e, enhW: true });
+    return true;
+  }
   function locUnit(u) {
     const x = u && u.wahapId && idFac(u.wahapId); if (!x) return u;
     const f = frF(x.f), g = enF(x.f); if (!f || !g) return u;
     const d = f.units.find((y) => y.id === u.wahapId), de = g._m.get(u.wahapId); if (!d || !de) return u;
     const c = Object.assign({}, u); const mm = String(u.name || '').match(/^(.*?)(\s#\d+)?$/);
     if ([T0(d.name)].concat(x.o || []).includes(mm[1])) c.name = T0(de.name) + (mm[2] || '');
-    c.weapons = (u.weapons || []).map((w) => { const i = (d.weapons || []).findIndex((z) => (w.e ? z.e === w.e : T0(z.name) === w.name) && (!w.type || z.type === w.type)); const ze = i >= 0 && de.weapons[i]; return ze ? Object.assign({}, w, { name: T0(ze.name), abilities: ze.ab || '', range: w.range === 'Mêlée' ? 'Melee' : w.range }) : w; });
+    c.weapons = (u.weapons || []).map((w) => { if (w.enhW) { const ew = ((Wahap.index() || {}).ewp || {})[w.name]; return ew ? Object.assign({}, w, { name: ew.e, abilities: ew.abEn, range: w.range === 'Mêlée' ? 'Melee' : w.range }) : w; } const i = (d.weapons || []).findIndex((z) => (w.e ? z.e === w.e : T0(z.name) === w.name) && (!w.type || z.type === w.type)); const ze = i >= 0 && de.weapons[i]; return ze ? Object.assign({}, w, { name: T0(ze.name), abilities: ze.ab || '', range: w.range === 'Mêlée' ? 'Melee' : w.range }) : w; });
     const fa = (d.abilities || []).filter((a) => a.name), ea = (de.abilities || []).filter((a) => a.name);
     c.abilities = (u.abilities || []).map((ab) => {
       const i = fa.findIndex((a) => T0(a.name) + (a.param ? ' ' + a.param : '') === ab.name);
@@ -2144,7 +2155,7 @@
       const d = bdef1(f, e.id); const d2 = Object.assign({}, d, { weapons: bFinal(d, e).weapons, abilities: (d.abilities || []).filter((a, j) => !(e.aoff || []).includes(j)) });
       const u = Wahap.toApp(d2, uid); ovApply(u, e, d2.weapons.map((w) => (d.weapons || []).indexOf(w))); if (e.ov && ovCount(e)) u.ov = JSON.parse(JSON.stringify(e.ov)); if (B.ch && B.ch !== 'codex' && !u.factionKw.includes(B.ch)) u.factionKw.push(B.ch); idmap[e.k] = u.id; if (e.nm) u.name = e.nm; if (B.warlord === e.k) u.warlord = true; u.pts = bCost(f, e); u.ptsNote = bWg(f, e) ? 'dont équipements ' + bWg(f, e) + ' pts' : ''; u.models = String(e.models || ''); u.options = bChosen(f, e); try { u.wq = wrBaseQty(d, e).map((x) => ({ k: x.key, q: x.q })); } catch (x) { u.wq = null; } u.section = bgrp(d); u.role = d.support ? 'support' : (d.leads || []).length ? 'leader' : '';
       const en = bEnhs(f).find((x) => x.key === e.enh);
-      if (en) { u.enhancement = en.name; u.options = [en.name]; u.abilities.push({ name: 'Amélioration — ' + en.name, text: T0(en.text), phases: AlnPdf.phasesFromText(T0(en.text), en.name), en: Wahap.isEn(en.text) }); }
+      if (en) { u.enhancement = en.name; u.options = [en.name]; u.abilities.push({ name: 'Amélioration — ' + en.name, text: T0(en.text), phases: AlnPdf.phasesFromText(T0(en.text), en.name), en: Wahap.isEn(en.text) }); enhWpn(u); }
       return u;
     });
     B.units.forEach((e, i) => { if (e.to && idmap[e.to]) units[i].attachedTo = idmap[e.to]; });
@@ -4073,6 +4084,7 @@
         const d = byId[u.wahapId]; const m = String(u.name || '').match(/^(.*?)(\s#\d+)?$/);
         if (d && m && d.o.includes(m[1]) && d.n !== m[1]) { u.name = d.n + (m[2] || ''); n++; }
         if (u.enhancement && eren[u.enhancement]) { const o = u.enhancement; u.enhancement = eren[o]; n++; (u.abilities || []).forEach((ab) => { if (ab.name === 'Amélioration — ' + o) ab.name = 'Amélioration — ' + u.enhancement; }); }
+        if (enhWpn(u)) n++;
       });
       if (Array.isArray(a.detachments)) a.detachments = a.detachments.map(det);
     });

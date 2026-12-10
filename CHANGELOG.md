@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.128 — 2026-12-10
+- Listes : quand une optimisation donne une arme (Glaive de l’Imperium, Voleuse de Secrets, Tromblon Ratich’, Krunch !, Kass’ Tête), son profil s’ajoute aux armes de l’unité — Creator, import et listes déjà enregistrées, en français et en anglais.
+
 ## 1.69.127 — 2026-12-10
 - Optimisations : profil de l’arme ajouté quand l’optimisation donne une arme — Glaive de l’Imperium, Voleuse de Secrets, Tromblon Ratich’, Krunch !, Kass’ Tête (en français et en anglais).
 
