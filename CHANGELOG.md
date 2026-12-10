@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.69.121 — 2026-12-10
+- Langue : en anglais, les listes enregistrées, l'armée adverse et les batailles sont affichées à partir d'une copie traduite à la volée (noms d'unités hors noms personnalisés, armes et leurs mots-clés, aptitudes, améliorations, mots-clés, équipement, détachements, règles de détachement). Les données enregistrées restent en français.
+- Creator : noms d'unités, d'armes, options d'armement, améliorations et détachements dans la langue choisie (calculs inchangés).
+- Stratagèmes : stratagèmes de base, phases et libellés en anglais. Drapeaux FR/EN sur Mes Listes, une liste ouverte et Batailles. Onglets, titres et en-têtes de fiche (M, T, Sv, W, Ld, OC, Weapon, Range…) traduits.
+
 ## 1.69.120 — 2026-12-10
 - Listes enregistrées (et armée adverse, listes reçues ou synchronisées) : renommage automatique aux noms officiels au démarrage — unités (y compris « Nom #2 »), détachements, améliorations et leur aptitude, détachement des stratagèmes perso. Une unité renommée à la main n'est pas touchée.
 - Index : anciens noms d'unités (o), table des détachements (dren) et des améliorations (eren) renommés.

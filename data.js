@@ -88,3 +88,18 @@ const TARGET_KEYWORDS = [
   ['infantry', 'Infanterie'], ['vehicle', 'Véhicule'], ['monster', 'Monstre'], ['character', 'Personnage'],
   ['swarm', 'Nuée'], ['fly', 'Volant'], ['titanic', 'Titanesque'],
 ];
+
+/* Version anglaise (paraphrasée) des stratagèmes de base, utilisée quand l'appli est en anglais */
+const CORE_STRATS_EN = {
+  command_reroll: { name: 'Command Re-roll', when: 'Any phase, just after you make an advance, charge, damage, hazard, hit, wound or saving roll for a friendly unit/model, or roll for the number of attacks of a weapon.', effect: 'Re-roll that roll. If several dice were rolled together, re-roll one of them (a charge roll is re-rolled in full).', tip: 'The same unit cannot be targeted by the same stratagem twice in a phase.' },
+  insane_bravery: { name: 'Insane Bravery', when: 'Battle-shock step of your Command phase, just before you take a battle-shock test for a friendly unit.', effect: 'That battle-shock test is automatically passed.', tip: 'Once per battle.' },
+  epic_challenge: { name: 'Epic Challenge', when: 'Fight phase, just after a friendly CHARACTER unit is selected to fight.', effect: 'One CHARACTER model in that unit has [PRECISION] on its melee weapons until the end of the phase.', tip: '' },
+  explosives: { name: 'Explosives', when: 'Your Shooting phase, with an unengaged EXPLOSIVES/GRENADES unit that is eligible to shoot and did not advance this turn.', effect: 'Select one EXPLOSIVES/GRENADES model and one unengaged, visible enemy unit within 8": roll 6D6, each 4+ inflicts 1 mortal wound.', tip: '' },
+  rapid_ingress: { name: 'Rapid Ingress', when: 'End of your OPPONENT’S Movement phase, with a friendly unit in strategic reserves (excluding AIRCRAFT).', effect: 'That unit makes an ingress move.', tip: 'Not in the first battle round.' },
+  fire_overwatch: { name: 'Fire Overwatch', when: 'End of your OPPONENT’S Movement phase, with an unengaged friendly unit (excluding TITANIC).', effect: 'That unit snap shoots: one visible enemy unit within 24" only, hits only on an unmodified 6, no re-rolls.', tip: 'Snap shooting: only a visible unit within 24" can be targeted.' },
+  smokescreen: { name: 'Smokescreen', when: 'Start of your OPPONENT’S Shooting phase, with a friendly SMOKE unit.', effect: 'Until the end of the phase, the target has cover against attacks if it is the SMOKE unit or is not fully visible because of SMOKE models.', tip: 'Useless if the attacker has [IGNORES COVER] or [TORRENT].' },
+  heroic_intervention: { name: 'Heroic Intervention', when: 'End of your OPPONENT’S Charge phase, with an unengaged friendly unit within 12" of an enemy (a VEHICLE only if it is a CHARACTER/WALKER).', effect: 'Your unit declares and resolves a charge. “Leap to defend” mode: only enemy units that charged. “Into the fray” mode (+1 CP): charge roll capped at 6, any enemy unit within 6".', tip: '' },
+  counteroffensive: { name: 'Counter-offensive', when: 'Fight step of your OPPONENT’S Fight phase, just after an enemy unit has resolved its attacks.', effect: 'One eligible friendly unit has Fights First until the end of the phase and must be the next unit you select to fight.', tip: 'Cannot be used during your own turn.' },
+  crushing_impact: { name: 'Crushing Impact', when: 'Your Charge phase, just after a friendly MONSTER/VEHICLE unit ends a charge move.', effect: 'Select one engaged enemy unit and one model of your unit engaged with it: roll as many D6 as its Toughness; each 5+ = 1 mortal wound to the enemy (max 6), each 1 = 1 mortal wound to your unit.', tip: '' },
+};
+const PHASES_EN = { command: 'Command', move: 'Movement', shoot: 'Shooting', charge: 'Charge', fight: 'Fight', all: 'Always', def: 'Defence' };
