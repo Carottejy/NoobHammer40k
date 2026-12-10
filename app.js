@@ -839,7 +839,7 @@
     } else {
       let text = '';
       try { text = await readPdf(file); } catch (x) { S.ui.enemyMsg = 'Impossible de lire ce PDF (' + (err || (x && x.message) || 'erreur') + ').'; render(); return; }
-      const r = Importer.parseList(text); const ar = makeArmy(r, Importer.parseAlnPage(text));
+      const r = Importer.parseList(text, impOpts()); const ar = makeArmy(r, Importer.parseAlnPage(text));
       if (!ar.units.length) { S.ui.enemyMsg = 'Aucune unité reconnue dans ce PDF.'; render(); return; }
       S.enemy = Object.assign(ar, { rules: [], strats: [] }); S.ui.enemyMsg = `Armée adverse importée (lecture générique) : ${ar.units.length} unité(s).`;
     }
@@ -1499,6 +1499,15 @@
     return pdfToText(buf);
   }
   /* Import texte : complète chaque unité depuis les codex (profil, armes, aptitudes, mots-clés) comme le Creator, attache les meneurs et rapproche le détachement */
+  /* noms de l'export officiel ≠ noms de la base (« Lance-flammes Léger » / « Lance-flammes à main », « Sergent Terminator » / « Terminator Sergeant ») */
+  const IMP_SYN = { gantelet: 'poing', leger: 'main', legers: 'main', novice: 'neophyte' };
+  const impToks = (s) => Importer.norm(s).replace(/['’-]/g, ' ').split(' ').filter((t) => t.length > 2 && !['des', 'les', 'avec', 'the', 'and', 'with'].includes(t)).map((t) => IMP_SYN[t] || t);
+  const impSim = (a, b) => { const x = impToks(a), y = impToks(b); if (!x.length || !y.length) return 0; if (x[0] !== y[0]) return 0; const sh = x.filter((t) => y.includes(t)).length; return sh / Math.max(x.length, y.length); };
+  function impKey(pool, names, taken) {
+    const nk = Importer.norm; for (const n of names) { const k = nk(n || ''); if (k && pool[k] != null) return k; }
+    let best = '', bs = 0; Object.keys(pool).forEach((k) => { if (taken && taken.has(k)) return; const v = Math.max(...names.filter(Boolean).map((n) => impSim(n, k))); if (v > bs) { bs = v; best = k; } });
+    return bs >= 0.5 ? best : '';
+  }
   async function enrichFromBase(a, r) {
     await Wahap.ready();
     const hint = Wahap.facIds(a.faction); const ix = Wahap.index();
@@ -1523,7 +1532,16 @@
       const app = Wahap.toApp(d, () => u.id); const counts = src.counts || {};
       let models = 0;
       if (!src.counts) models = +u.models || 0;
-      else if ((d.models || []).length > 1) (d.models || []).forEach((m) => { models += counts[nk(m.name)] || 0; });
+      else if (src.mc && Object.keys(src.mc).length) models = Object.values(src.mc).reduce((x, y) => x + y, 0);
+      else {
+        /* figurines = lignes de l'export qui ne sont ni une arme ni un équipement de la fiche */
+        const gear = new Set(); const pool0 = Object.assign({}, counts);
+        const gnames = (d.weapons || []).flatMap((w) => [T0(w.name).replace(/\s[–-]\s.*$/, ''), String(w.e || '').replace(/\s[–-]\s.*$/, '')]).concat((d.wr || []).flatMap((rr) => (rr.alts || []).flat().flatMap((it) => [T0(it.n || ''), it.e || ''])));
+        Object.keys(pool0).forEach((k) => { if (gnames.some((n) => n && (nk(n) === k || impSim(n, k) >= 0.5))) gear.add(k); });
+        ['close combat weapon', 'arme de corps a corps'].forEach((k) => gear.add(k));
+        Object.keys(counts).forEach((k) => { if (!gear.has(k)) models += +counts[k] || 0; });
+        if ((d.models || []).length > 1 && !models) (d.models || []).forEach((m) => { models += counts[nk(m.name)] || 0; });
+      }
       if (!models) models = Math.max(1, ...Object.values(counts).map((v) => +v || 0));
       Object.assign(u, app, { id: u.id, pts: src.pts != null ? src.pts : u.pts, section: src.section || app.section, models: String(models), options: src.options || [], enhancement: '', hasProfile: true, wahapId: d.id });
       if (src.warlord) u.warlord = true; if (src.attRole === 'leader') u.role = 'leader';
@@ -1551,6 +1569,14 @@
     lines.push(`+ ${nOk}/${a.units.length} unité(s) complétée(s) depuis les codex` + (nAtt ? `, ${nAtt} meneur(s) attaché(s)` : '') + '.');
     if (miss.length) lines.push('Introuvables dans les codex : ' + [...new Set(miss)].join(', '));
     return lines.join('\n');
+  }
+  /* noms connus pour découper une liste de l'appli officielle collée sur une seule ligne */
+  const FAC_FR = ['Space Marines', 'Adepta Sororitas', 'Adeptus Custodes', 'Adeptus Mechanicus', 'Astra Militarum', 'Chevaliers Impériaux', 'Agents de l’Imperium', 'Grey Knights', 'Chaos Space Marines', 'Death Guard', 'Thousand Sons', 'World Eaters', 'Emperor’s Children', 'Démons du Chaos', 'Chevaliers du Chaos', 'Aeldari', 'Drukhari', 'Cultes Genestealers', 'Empire T’au', 'Nécrons', 'Orks', 'Tyranides', 'Ligues de Votann'];
+  function impOpts() {
+    const ix = Wahap.index(); if (!ix) return {};
+    const heads = FAC_FR.concat(ix.factions.map((f) => f.name));
+    Object.values(CHAPTERS).forEach((l) => l.forEach((c) => { heads.push(c[0]); heads.push(c[1].replace(/\s*\(.*$/, '')); const m = c[1].match(/\(([^)]+)\)/); if (m) heads.push(m[1]); }));
+    return { names: ix.units.flatMap((u) => [u.n, u.e].concat(u.o || [])).filter(Boolean), heads };
   }
   function makeArmy(r, blocks) {
     const withProfile = (blocks || []).filter((b) => b.stats || b.weapons.length);
@@ -1610,7 +1636,7 @@
       try { text = await readPdf(file); } catch (e) { S.ui[key] = 'Impossible de lire ce PDF (' + (err || (e && e.message) || 'erreur') + ').'; render(); return; }
       if (text.replace(/\s/g, '').length < 40) { S.ui[key] = 'Ce PDF ne contient pas de texte exploitable (scan ou image ?).'; render(); return; }
       if (mode === 'enrich') { applyPage(text); render(); return; }
-      const r = Importer.parseList(text); const a = makeArmy(r, Importer.parseAlnPage(text));
+      const r = Importer.parseList(text, impOpts()); const a = makeArmy(r, Importer.parseAlnPage(text));
       if (!a.units.length) { S.ui.importMsg = 'Aucune unité reconnue dans ce PDF.'; render(); return; }
     S.armies.push(a); S.armyId = a.id; S.play.unitId = a.units[0].id; S.play.nModelsUnit = null;
       S.ui.importMsg = `Armée « ${a.name} » créée (lecture générique) : ${a.units.length} unité(s).`; render(); return;
@@ -2129,6 +2155,49 @@
     if (oi >= 0) { S.customStrats = S.customStrats.filter((x) => x.armyId !== rid); S.armies[oi] = a; } else S.armies.push(a);
     S.armyId = a.id; S.armyRules[a.id] = []; dets.forEach((d) => addDetTo(a, d));
     S.play.unitId = null; S.play.nModelsUnit = null; S.play.weaponIdx = 0; return a;
+  }
+  /* Liste texte de l'appli officielle : on reconstruit la liste dans le Creator avec les options d'armement comptées dans l'export */
+  async function importToBuild(a, r) {
+    await Wahap.ready(); const ix = Wahap.index(); const nz = Wahap.norm, nk = Importer.norm;
+    const ents = a.units.map((u) => u.wahapId && ix.units.find((x) => x.id === u.wahapId)); if (!ents.length || ents.some((x) => !x)) return '';
+    const facs = [...new Set(ents.map((x) => x.f))]; if (facs.length !== 1) return '';
+    const fac = facs[0]; await Wahap.faction(fac); const f = Wahap.cached(fac); if (!f) return '';
+    const saved = JSON.parse(JSON.stringify(B)); let nOpt = 0;
+    try {
+      const b = { fac, name: r.name || a.name || '' };
+      if (CHAPTERS[fac] && (r.chapter || a.chapter)) { const c = CHAPTERS[fac].find((x) => nz(x[1]) === nz(r.chapter || a.chapter) || x[0] === (r.chapter || a.chapter)); if (c) b.ch = c[0]; }
+      b.dets = (a.detachments || []).map((en) => { const n = String(en).replace(/\s*\(\s*\d+\s*pts?\s*\)\s*$/i, ''); const d = f.detachments.find((x) => detAll(x).some((y) => nz(y) === nz(n)) || nz(x.e) === nz(n)); return d && d.id; }).filter(Boolean);
+      const tot = (r.total && +r.total.points) || a.units.reduce((t, u) => t + (+u.pts || 0), 0);
+      const fm = FORMATS.find((x) => +x[0] > 0 && +x[0] >= tot) || FORMATS[FORMATS.length - 1]; b.fmt = fm[0]; b.limit = +fm[0] || tot;
+      Object.assign(B, bdef(), b);
+      B.units = a.units.map((u, i) => {
+        const d = bdef1(f, u.wahapId); const src = r.units[i] || {};
+        const e = { k: uid(), id: u.wahapId, models: parseInt(u.models, 10) || 1, pts: 0, wg: {}, to: '', enh: '', woff: [], aoff: [], sel: {} };
+        const pool = Object.assign({}, src.counts || {}); const base = new Set(wrBase(d).map((w) => wbn(w.e || w.name)));
+        const key = (it) => impKey(pool, [T0(it.n || ''), it.e]);
+        wrRules(d).forEach((rr, ri) => {
+          if (rr.k === 't') return; const n = wrNum(e); const cap = wrCap(rr, n); let used = 0;
+          e.sel[ri] = (rr.alts || []).map(() => 0);
+          (rr.alts || []).forEach((alt, ai) => {
+            const own = alt.filter((it) => !(it.w && base.has(it.w))); if (!own.length) return;
+            const ks = own.map(key); if (ks.some((k) => !k)) return;
+            const c = Math.min(...own.map((it, j) => Math.floor((+pool[ks[j]] || 0) / (it.q || 1))), wrAltCap(rr, n, ai), cap - used); if (c <= 0) return;
+            e.sel[ri][ai] = c; used += c; nOpt += c; own.forEach((it, j) => { pool[ks[j]] -= c * (it.q || 1); });
+          });
+        });
+        if (nz(u.name) !== nz(T0(d.name))) e.nm = u.name;
+        return e;
+      });
+      const byG = {}; a.units.forEach((u, i) => { const s2 = r.units[i]; if (s2 && s2.group) (byG[s2.group] = byG[s2.group] || []).push(i); });
+      Object.values(byG).forEach((ids) => { const g = ids.find((i) => !['leader', 'support'].includes((r.units[i] || {}).attRole)); if (g == null) return; ids.forEach((i) => { if (i !== g) B.units[i].to = B.units[g].k; }); });
+      a.units.forEach((u, i) => {
+        const e = B.units[i]; const src = r.units[i] || {}; if (src.warlord) B.warlord = e.k;
+        const want = src.enhancement || u.enhancement; const en = want && bEnhs(f).find((x) => nz(x.name) === nz(want) || nz(x.en) === nz(want)); if (en) e.enh = en.key;
+        try { if (src.pts && bCost(f, e) !== +src.pts) { const extra = bCost(f, e) - bBase(f, e); const w2 = +src.pts - extra; if (w2 > 0) e.pts = w2; } } catch (x) { /* points automatiques */ }
+      });
+      const na = bBuildArmy(a.id); na.name = a.name; na.alnUrl = a.alnUrl || '';
+      return `+ Liste reconstruite dans le Creator : ${nOpt} option(s) d'armement reprise(s)` + (B.units.some((e) => e.enh) ? ', amélioration(s) comprise(s)' : '') + '.';
+    } finally { Object.assign(B, bdef(), saved); bsave(); }
   }
   /* Armées importées (PDF/ALN) : détachements, règles, stratagèmes et améliorations remplacés par la version française de la base */
   const frBusy = new Set();
@@ -3023,7 +3092,7 @@
           linkParsed(en.units, res.units); calcSetEnemy(en); CALC.msg = `Liste adverse importée : ${en.units.length} unité(s).`;
           Wahap.fill(en.units, Wahap.facIds(res.faction)).then((n) => { if (n) { CALC.msg += ` + ${n} unité(s) complétée(s) depuis la base.`; render(); } }).catch(() => {});
         } else {
-          const text = await readPdf(file); const r = Importer.parseList(text); const ar = makeArmy(r, Importer.parseAlnPage(text));
+          const text = await readPdf(file); const r = Importer.parseList(text, impOpts()); const ar = makeArmy(r, Importer.parseAlnPage(text));
           if (!ar.units.length) CALC.msg = 'Aucune unité reconnue dans ce PDF.'; else { calcSetEnemy(Object.assign(ar, { rules: [], strats: [] })); CALC.msg = `Liste adverse importée (lecture générique) : ${ar.units.length} unité(s).`; }
         }
       }
@@ -3387,7 +3456,7 @@
     aim(id, el) { S.play.targetUnitId = (S.tab === 'calc' && S.play.targetUnitId === id) ? null : id; syncTarget(); if (el && el.dataset.go) { S.tab = 'game'; S.inGame = true; } },
     removeEnemy() { if (!confirm('Retirer l\'armée adverse ?')) return; S.enemy = null; S.play.targetUnitId = null; },
     importEnemyList() {
-      const r = Importer.parseList(document.getElementById('enemyText').value);
+      const r = Importer.parseList(document.getElementById('enemyText').value, impOpts());
       if (!r.units.length) { S.ui.enemyMsg = 'Aucune unité reconnue. Il me faut des lignes du type « Boyz (10) : 90 pts ».'; return; }
       S.enemy = Object.assign(makeArmy(r, null), { rules: [], strats: [] }); S.play.targetUnitId = null;
       S.ui.enemyMsg = `Armée adverse importée : ${S.enemy.units.length} unité(s). Sans profils : ajoute un PDF ALN pour avoir armes et aptitudes.`;
@@ -3399,7 +3468,7 @@
     ngFriend(v) { S.ui = Object.assign({}, S.ui, { ng: Object.assign({}, S.ui.ng, { friend: v }) }); },
     calcOpSrc(v) { CALC.opSrc = v; CALC.msg = ''; if (v === 'def' && CALC.defTab === 'base' && !(CALC.enemy && CALC.defBasics && CALC.enemy.units === CALC.defBasics)) return actions.calcDefBase(); },
     calcImportText() {
-      const r = Importer.parseList((document.getElementById('calcEnemyText') || {}).value || '');
+      const r = Importer.parseList((document.getElementById('calcEnemyText') || {}).value || '', impOpts());
       if (!r.units.length) { CALC.msg = 'Aucune unité reconnue. Il me faut des lignes du type « Boyz (10) : 90 pts ».'; return; }
       calcSetEnemy(Object.assign(makeArmy(r, null), { rules: [], strats: [] })); CALC.opLib = ''; CALC.defFac = ''; CALC.msg = `Liste adverse importée : ${CALC.enemy.units.length} unité(s). Sans profils : importe plutôt un PDF ALN.`; CALC.open = !CALC.armyId;
     },
@@ -3758,13 +3827,13 @@
       S.editUnit = null;
     },
     importList() {
-      const r = Importer.parseList(document.getElementById('importText').value);
+      const r = Importer.parseList(document.getElementById('importText').value, impOpts());
       if (!r.units.length) { S.ui.importMsg = 'Aucune unité reconnue. Il me faut des lignes du type « Escouade Aggressor (6) : 180 pts ».'; return; }
       const a = makeArmy(r, null);
       S.armies.push(a); S.armyId = a.id; S.play.unitId = a.units[0].id; S.play.nModelsUnit = null;
       S.ui.importMsg = `Armée « ${a.name} » créée : ${a.units.length} unité(s), ${a.detachments.length} détachement(s)${r.total ? ', ' + r.total.points + ' pts' : ''}.`;
       S.ui.profMsg = '';
-      if (r.units.some((u) => u.counts) || !a.alnUrl) enrichFromBase(a, r).then((m) => { S.ui.importMsg += '\n' + m; render(); }).catch(() => {});
+      if (r.units.some((u) => u.counts) || !a.alnUrl) enrichFromBase(a, r).then(async (m) => { S.ui.importMsg += '\n' + m; if (r.units.some((u) => u.counts)) { const m2 = await importToBuild(a, r).catch(() => ''); if (m2) S.ui.importMsg += '\n' + m2; } render(); }).catch(() => {});
       else if (a.alnUrl) runFetch(true);
     },
     fetchProfiles() { runFetch(false); },

@@ -34,6 +34,7 @@ const Importer = (() => {
           if (det) { res.detachments.push(det[1].trim() + ' (' + det[2] + ' pts)'); continue; }
           if (n0 === 1) { if (hd) { res.name = hd[1].trim(); res.total = { points: +hd[2], models: null, units: null }; } else res.name = line; continue; }
           if (n0 === 2) { res.faction = line; continue; }
+          if (n0 === 3 && !/\(\d+\s*points?\)/i.test(line)) { res.chapter = line; continue; }
           continue; /* mission / format de partie : ignoré */
         }
         pre = false;
@@ -49,10 +50,16 @@ const Importer = (() => {
       if (!last) continue;
       const t = line.replace(/^[•*-]\s*/, '').trim(); if (!t) continue;
       const at = t.match(/^attach[ée]e? en tant que\s*:\s*(.+)$/i);
-      if (at) { last.attRole = /meneur/i.test(at[1]) ? 'leader' : 'guard'; continue; }
+      if (at) { last.attRole = /meneur|leader/i.test(at[1]) ? 'leader' : /appui|support/i.test(at[1]) ? 'support' : 'guard'; continue; }
+      const opt = t.match(/^(?:optimisation|amélioration|enhancement)\s*:\s*(.+?)(?:\s*\((?:amélioration|enhancement|optimisation)\))?$/i);
+      if (opt) { last.enhancement = opt[1].trim(); last.options.push(opt[1].trim()); continue; }
       if (/^seigneur de guerre$|^warlord$/i.test(t)) { last.warlord = true; continue; }
       const c = t.match(/^(\d+)\s*x\s+(.+)$/i);
+      const bul = /^[•*-]/.test(line);
+      /* « • Nx Figurine » est suivi d'une ligne « • Nx Arme » : la ligne précédente était une figurine */
+      let wpn = false; if (c && bul && last.prevBul) { const [pk, pn] = last.prevBul; last.mc = last.mc || {}; last.mc[pk] = (last.mc[pk] || 0) + pn; wpn = true; }
       if (c) { const k = norm(c[2]); last.counts[k] = (last.counts[k] || 0) + +c[1]; }
+      last.prevBul = c && bul && !wpn ? [norm(c[2]), +c[1]] : null;
       last.options.push(t);
     }
     if (!res.units.length) res.warnings.push('Aucune unité reconnue.');
@@ -60,10 +67,48 @@ const Importer = (() => {
   }
 
   /* ---------- Liste (texte ou BBCode) ---------- */
-  function parseList(raw) {
+  /* Liste collée sur une ligne : noms connus (unités, factions, chapitres) pour retrouver les coupures */
+  function splitKnown(text, opts) {
+    const fold = (x) => norm(x).replace(/[’`]/g, "'");
+    const names = (opts.names || []).map((n) => fold(n)).filter((n) => n.length > 2).sort((x, y) => y.length - x.length);
+    const heads = (opts.heads || []).map((n) => fold(n)).filter(Boolean).sort((x, y) => y.length - x.length);
+    let t = text.replace(/\s+/g, ' ').trim();
+    const det = t.match(/\(\d+\s*points?\s+de\s+d[ée]tachement\)/i); if (!det) return null;
+    let head = t.slice(0, det.index + det[0].length), body = t.slice(det.index + det[0].length);
+    const out = [];
+    const h1 = head.match(/^(.+?\(\d+\s*points?\))\s*(.*)$/i); if (!h1) return null;
+    out.push(h1[1]); let rest = h1[2];
+    for (let k = 0; k < 2; k++) { const f = fold(rest); const h = heads.find((x) => f.startsWith(x + ' ')); if (!h) break; const w = h.split(' ').length; const ws = rest.split(' '); out.push(ws.slice(0, w).join(' ')); rest = ws.slice(w).join(' '); }
+    out.push(rest);
+    /* mission / format puis « Unités Attachées » */
+    const ua = body.search(/unit[ée]s? attach[ée]es?|unit[ée] \d+ attach[ée]e/i);
+    if (ua > 0) { body.slice(0, ua).replace(/\s+([^()]+?\(\d+\s*points?\))/g, '\n$1').split('\n').forEach((x) => out.push(x)); body = body.slice(ua); }
+    body = body.replace(/\s*•\s*/g, '\n• ').replace(/(Unit[ée]s? Attach[ée]es?)\s+/gi, '\n$1\n').replace(/\s+(Unit[ée] \d+ Attach[ée]e)\s+/gi, '\n$1\n').replace(/\s+(Export[ée] avec)/gi, '\n$1');
+    /* unité : le plus long nom connu qui précède « (N points) » */
+    body = body.replace(/([^\n]*?)\s*\((\d+)\s*points?\)/gi, (m, pre, pts) => {
+      const f = fold(pre); const nm = names.find((x) => f === x || f.endsWith(' ' + x));
+      if (!nm) return m;
+      const w = nm.split(' ').length, ws = pre.trim().split(' ');
+      const before = ws.slice(0, ws.length - w).join(' ');
+      return (before ? before + '\n' : '') + ws.slice(ws.length - w).join(' ') + ' (' + pts + ' points)';
+    });
+    body = body.replace(/(\d+x [^•\n]+?)\s+(?=\d+x )/g, '$1\n');
+    return out.concat(body.split('\n')).map((l) => l.replace(/\s+/g, ' ').trim());
+  }
+
+  function parseList(raw, opts) {
     const { text, urls } = stripBBCode(raw);
     const lines = text.split('\n').map((l) => l.replace(/\t/g, ' ').replace(/\s+/g, ' ').trim());
     if (isNative(lines)) return parseNative(lines);
+    /* liste de l'appli officielle collée sans retours à la ligne */
+    if (lines.filter(Boolean).length < 6 && /attach[ée]e? en tant que/i.test(text)) {
+      const l1 = opts && opts.names ? splitKnown(text, opts) : null;
+      if (l1 && isNative(l1)) return parseNative(l1);
+      const t2 = text.replace(/\s*•\s*/g, '\n• ').replace(/\s+(Unit[ée]s? Attach[ée]es?)\s+/gi, '\n$1\n').replace(/\s+(Unit[ée] \d+ Attach[ée]e)\s+/gi, '\n$1\n')
+        .replace(/\s+(Export[ée] avec)/gi, '\n$1').replace(/(\d+x [^•\n]+?)\s+(?=\d+x )/g, '$1\n').replace(/\s+([^•\n()]{3,60}\(\d+ points?\))/g, '\n$1');
+      const l2 = t2.split('\n').map((l) => l.replace(/\s+/g, ' ').trim());
+      if (isNative(l2)) return parseNative(l2);
+    }
     const res = { name: '', faction: '', detachments: [], units: [], url: null, total: null, warnings: [] };
     let section = '', inDet = false, last = null, first = true;
     for (const line of lines) {

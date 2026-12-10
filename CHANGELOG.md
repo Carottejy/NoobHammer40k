@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.123 — 2026-12-10
+- Import de liste (appli officielle) : options d’équipement, améliorations, meneurs et appuis attachés, chapitre, seigneur de guerre et détachements repris — la liste est reconstruite dans le Creator.
+- Import : nombre de figurines lu depuis l’export ; liste collée sur une seule ligne reconnue ; Lieutenant / Capitaines : l’option néo-volkite remplace bien le bolter de maître.
+
 ## 1.69.122 — 2026-12-10
 - Récapitulatif des détachements : format « nom (mission) » en français comme en anglais ; nom anglais entre parenthèses retiré ; mission, missions primaires et libellés traduits en anglais.
 - Missions : les nouveaux noms officiels des détachements sont reliés à leur disposition de force (correction : mission absente en français après le renommage).
