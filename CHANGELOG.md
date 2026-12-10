@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.125 — 2026-12-10
+- Points : Inventaire du Munitorum v1.7 — 26 coûts d’optimisations corrigés dans 11 factions (ex. Glaive de l’Imperium 30 pts, Assaut Furieux 15 pts, Nécromécanicien 40 pts).
+- Détachements : coût en Points de Détachement corrigé — Incursion Démoniaque 3 PDD ; Custodes : Veille de Dames du Néant, Champions Auriques et Lions de l’Empereur 1 PDD.
+
 ## 1.69.124 — 2026-12-10
 - Import de liste : les points viennent toujours de l’appli (Munitorum), plus jamais du texte importé — ex. Escouade d’Assaut Terminator 5 figurines avec boucliers tempête = 220 pts.
 

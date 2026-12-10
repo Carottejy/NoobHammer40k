@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.124';
+var APP_VERSION = '1.69.125';
 var APP_RELEASES = [
+  { v:'1.69.125', date:'2026-12-10', notes:['Points : Inventaire du Munitorum v1.7 — 26 coûts d’optimisations corrigés dans 11 factions (ex. Glaive de l’Imperium 30 pts, Assaut Furieux 15 pts, Nécromécanicien 40 pts)','Détachements : coût en Points de Détachement corrigé — Incursion Démoniaque 3 PDD ; Custodes : Veille de Dames du Néant, Champions Auriques et Lions de l’Empereur 1 PDD'] },
   { v:'1.69.124', date:'2026-12-10', notes:['Import de liste : les points viennent toujours de l’appli (Munitorum), plus jamais du texte importé — ex. Escouade d’Assaut Terminator 5 figurines avec boucliers tempête = 220 pts'] },
   { v:'1.69.123', date:'2026-12-10', notes:['Import de liste (appli officielle) : options d’équipement, améliorations, meneurs et appuis attachés, chapitre, seigneur de guerre et détachements repris — la liste est reconstruite dans le Creator','Import : nombre de figurines lu depuis l’export ; liste collée sur une seule ligne reconnue ; Lieutenant / Capitaines : l’option néo-volkite remplace bien le bolter de maître'] },
   { v:'1.69.122', date:'2026-12-10', notes:['Listes : détachements toujours affichés « nom du détachement (mission) », dans la langue choisie','Les détachements renommés retrouvent leur mission (listes, Creator, batailles)'] },
