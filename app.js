@@ -2734,7 +2734,7 @@
       }
       frReq('/rest/v1/shared_lists?id=eq.' + r.id, { method: 'DELETE' }).catch(() => {});
     });
-    if (got.length) { S.ui = Object.assign({}, S.ui, { importMsg: got.join('\n') }); save(); FR.sig = ''; }
+    if (got.length) { S.ui = Object.assign({}, S.ui, { importMsg: got.join('\n') }); save(); FR.sig = ''; renameLists(); }
   }
   const frDo = async (fn, ok) => { FR.err = ''; FR.msg = ''; while (FR.busy) await new Promise((r) => setTimeout(r, 100)); try { await fn(); FR.msg = ok || ''; } catch (e) { FR.err = e.message; } FR.sig = ''; await frLoad(); render(); };
   function frInvitesHtml() {
@@ -3944,9 +3944,29 @@
   setTimeout(remoteCheck, 4000); setInterval(remoteCheck, 30 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(remoteCheck, 1500); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncRun(false); });
+  /* listes enregistrées : noms officiels (unités, détachements, améliorations) d'après les anciens noms gardés dans l'index */
+  function renameLists() {
+    const ix = Wahap.index(); if (!ix || !ix.units) return 0;
+    const byId = {}; ix.units.forEach((x) => { if (x.o) byId[x.id] = x; });
+    const dren = ix.dren || {}, eren = ix.eren || {}; let n = 0;
+    const det = (s) => { const m = String(s).match(/^(.*?)(\s*\(\d+\s*pts?\))?$/); const nm = m[1].trim(); return dren[nm] ? (n++, dren[nm] + (m[2] || '')) : s; };
+    const all = S.armies.concat(S.enemy ? [S.enemy] : []);
+    all.forEach((a) => {
+      (a.units || []).forEach((u) => {
+        const d = byId[u.wahapId]; const m = String(u.name || '').match(/^(.*?)(\s#\d+)?$/);
+        if (d && m && d.o.includes(m[1]) && d.n !== m[1]) { u.name = d.n + (m[2] || ''); n++; }
+        if (u.enhancement && eren[u.enhancement]) { const o = u.enhancement; u.enhancement = eren[o]; n++; (u.abilities || []).forEach((ab) => { if (ab.name === 'Amélioration — ' + o) ab.name = 'Amélioration — ' + u.enhancement; }); }
+      });
+      if (Array.isArray(a.detachments)) a.detachments = a.detachments.map(det);
+    });
+    S.customStrats.forEach((x) => { if (x.detachment && dren[x.detachment]) { x.detachment = dren[x.detachment]; n++; } });
+    if (n) { save(); render(); }
+    return n;
+  }
   render();
   if (!window.UNIT_IMG) window.__imgReady = () => { window.__imgReady = null; render(); };
-  setTimeout(() => syncRun(false), 800);
+  Wahap.ready().then(renameLists).catch(() => {});
+  setTimeout(async () => { try { await syncRun(false); } catch (e) { /* hors ligne */ } Wahap.ready().then(renameLists).catch(() => {}); }, 800);
   setTimeout(() => frLoad(true), 1500);
   setInterval(() => { if (document.visibilityState === 'visible') frLoad(true); }, 20000);
 })();

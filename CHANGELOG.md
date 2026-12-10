@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.69.120 — 2026-12-10
+- Listes enregistrées (et armée adverse, listes reçues ou synchronisées) : renommage automatique aux noms officiels au démarrage — unités (y compris « Nom #2 »), détachements, améliorations et leur aptitude, détachement des stratagèmes perso. Une unité renommée à la main n'est pas touchée.
+- Index : anciens noms d'unités (o), table des détachements (dren) et des améliorations (eren) renommés.
+
 ## 1.69.119 — 2026-12-10
 - Noms alignés sur les pages officielles 40k-rules.warhammer-community.com /fr et /en (correspondance par identifiant de fiche) : 407 unités (ex. Prophète → Grand Prophète, Défileur → Profanateur, Scions Tempestus → Pupilles du Tempestus), 138 détachements (ex. Host de Guerre → Ost de Guerre) et 440 améliorations.
 - Détachements : le nom anglais est affiché entre parenthèses dans le Creator et dans le récapitulatif des listes.

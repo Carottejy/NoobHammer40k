@@ -1,6 +1,7 @@
 /* Numéro de version + notes de version. À mettre à jour à chaque publication (sw.js s'en sert pour renouveler le cache). */
-var APP_VERSION = '1.69.119';
+var APP_VERSION = '1.69.120';
 var APP_RELEASES = [
+  { v:'1.69.120', date:'2026-12-10', notes:['Listes enregistrées : noms des unités, détachements et améliorations mis aux noms officiels automatiquement (les noms personnalisés sont conservés)'] },
   { v:'1.69.119', date:'2026-12-10', notes:['Noms français officiels (site Warhammer 40,000 FR/EN) : 407 unités, 138 détachements et 440 améliorations renommés','Détachements : nom anglais affiché à côté du nom français (Creator et page de liste)','Les listes existantes gardent leurs améliorations malgré les changements de nom'] },
   { v:'1.69.118', date:'2026-12-09', notes:['Points : Inventaire du Munitorum v1.7 — 326 unités mises à jour dans 23 factions (unités et options d’équipement)','Nouvelle unité : Légionnaires Damnés (Agents de l’Imperium), 165 / 180 pts les 10 figurines'] },
   { v:'1.69.117', date:'2026-12-08', notes:['Export TTS : les fiches dont le profil n’a pas de nom (ex. La Lance Jumelle, La Terreur Rouge, Kravek Morne…) prennent le nom de l’unité au lieu de bloquer l’export'] },
