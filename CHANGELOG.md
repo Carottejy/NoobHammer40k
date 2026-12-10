@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.69.124 — 2026-12-10
+- Import de liste : les points viennent toujours de l’appli (Munitorum), plus jamais du texte importé — ex. Escouade d’Assaut Terminator 5 figurines avec boucliers tempête = 220 pts.
+
 ## 1.69.123 — 2026-12-10
 - Import de liste (appli officielle) : options d’équipement, améliorations, meneurs et appuis attachés, chapitre, seigneur de guerre et détachements repris — la liste est reconstruite dans le Creator.
 - Import : nombre de figurines lu depuis l’export ; liste collée sur une seule ligne reconnue ; Lieutenant / Capitaines : l’option néo-volkite remplace bien le bolter de maître.

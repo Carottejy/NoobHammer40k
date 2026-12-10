@@ -1543,7 +1543,8 @@
         if ((d.models || []).length > 1 && !models) (d.models || []).forEach((m) => { models += counts[nk(m.name)] || 0; });
       }
       if (!models) models = Math.max(1, ...Object.values(counts).map((v) => +v || 0));
-      Object.assign(u, app, { id: u.id, pts: src.pts != null ? src.pts : u.pts, section: src.section || app.section, models: String(models), options: src.options || [], enhancement: '', hasProfile: true, wahapId: d.id });
+      let pAuto = 0; try { const fd = facs.find((x) => x.units.includes(d)); pAuto = fd ? bAuto(fd, { id: d.id, models }) : 0; } catch (x) { /* base */ }
+      Object.assign(u, app, { id: u.id, pts: pAuto || app.pts || u.pts, section: src.section || app.section, models: String(models), options: src.options || [], enhancement: '', hasProfile: true, wahapId: d.id });
       if (src.warlord) u.warlord = true; if (src.attRole === 'leader') u.role = 'leader';
       nOk++;
     });
@@ -2193,7 +2194,7 @@
       a.units.forEach((u, i) => {
         const e = B.units[i]; const src = r.units[i] || {}; if (src.warlord) B.warlord = e.k;
         const want = src.enhancement || u.enhancement; const en = want && bEnhs(f).find((x) => nz(x.name) === nz(want) || nz(x.en) === nz(want)); if (en) e.enh = en.key;
-        try { if (src.pts && bCost(f, e) !== +src.pts) { const extra = bCost(f, e) - bBase(f, e); const w2 = +src.pts - extra; if (w2 > 0) e.pts = w2; } } catch (x) { /* points automatiques */ }
+        /* points : toujours ceux de l'appli (Munitorum), jamais ceux écrits dans le texte importé */
       });
       const na = bBuildArmy(a.id); na.name = a.name; na.alnUrl = a.alnUrl || '';
       return `+ Liste reconstruite dans le Creator : ${nOpt} option(s) d'armement reprise(s)` + (B.units.some((e) => e.enh) ? ', amélioration(s) comprise(s)' : '') + '.';
@@ -3833,7 +3834,7 @@
       S.armies.push(a); S.armyId = a.id; S.play.unitId = a.units[0].id; S.play.nModelsUnit = null;
       S.ui.importMsg = `Armée « ${a.name} » créée : ${a.units.length} unité(s), ${a.detachments.length} détachement(s)${r.total ? ', ' + r.total.points + ' pts' : ''}.`;
       S.ui.profMsg = '';
-      if (r.units.some((u) => u.counts) || !a.alnUrl) enrichFromBase(a, r).then(async (m) => { S.ui.importMsg += '\n' + m; if (r.units.some((u) => u.counts)) { const m2 = await importToBuild(a, r).catch(() => ''); if (m2) S.ui.importMsg += '\n' + m2; } render(); }).catch(() => {});
+      if (r.units.some((u) => u.counts) || !a.alnUrl) enrichFromBase(a, r).then(async (m) => { S.ui.importMsg += '\n' + m; if (r.units.some((u) => u.counts)) { const m2 = await importToBuild(a, r).catch(() => ''); if (m2) S.ui.importMsg += '\n' + m2; const a2 = S.armies.find((x) => x.id === a.id); if (a2 && a2.total) S.ui.importMsg = S.ui.importMsg.replace(/, \d+ pts\./, ', ' + a2.total.points + ' pts (points de l’appli).'); } render(); }).catch(() => {});
       else if (a.alnUrl) runFetch(true);
     },
     fetchProfiles() { runFetch(false); },
